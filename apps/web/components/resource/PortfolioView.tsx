@@ -23,22 +23,26 @@ export function PortfolioView({ portfolio }: { portfolio: InvestmentPortfolio | 
     <div className="flex flex-col gap-4">
       <div className="border-border-subtle flex flex-wrap items-center gap-4 rounded-md border px-3 py-2">
         <div>
-          <Text variant="caption" tone="subtle">
+          <Text className="block" variant="caption" tone="subtle">
             Market value
           </Text>
-          <Text variant="body-m">{formatMoney(portfolio.marketValue)}</Text>
+          <Text className="block" variant="body-m">
+            {formatMoney(portfolio.marketValue)}
+          </Text>
         </div>
         <div>
-          <Text variant="caption" tone="subtle">
+          <Text className="block" variant="caption" tone="subtle">
             Cost basis
           </Text>
-          <Text variant="body-m">{formatMoney(portfolio.costBasis)}</Text>
+          <Text className="block" variant="body-m">
+            {formatMoney(portfolio.costBasis)}
+          </Text>
         </div>
         <div>
-          <Text variant="caption" tone="subtle">
+          <Text className="block" variant="caption" tone="subtle">
             Gain
           </Text>
-          <Text variant="body-m">
+          <Text className="block" variant="body-m">
             {formatGain(portfolio.gain)} ({portfolio.gainPercent}%)
           </Text>
         </div>
@@ -51,7 +55,7 @@ export function PortfolioView({ portfolio }: { portfolio: InvestmentPortfolio | 
 
       <div className="flex flex-col gap-2">
         <Text variant="caption" tone="subtle">
-          ALLOCATION
+          Allocation
         </Text>
         {portfolio.allocation.map((slice) => (
           <div key={slice.type} className="flex items-center gap-2">
@@ -75,7 +79,7 @@ export function PortfolioView({ portfolio }: { portfolio: InvestmentPortfolio | 
 
       <div className="flex flex-col gap-1">
         <Text variant="caption" tone="subtle">
-          POSITIONS
+          Positions
         </Text>
         {portfolio.positions.map((p) => (
           <div

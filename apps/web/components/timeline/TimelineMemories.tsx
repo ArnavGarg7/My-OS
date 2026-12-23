@@ -38,10 +38,10 @@ export function TimelineMemories() {
           <li key={m.id} className="border-border flex items-start gap-2 rounded-md border p-2">
             <Icon size={14} aria-hidden className="text-accent mt-0.5 shrink-0" />
             <div className="min-w-0 flex-1">
-              <Text variant="body-s" className="truncate">
+              <Text variant="body-s" className="block truncate">
                 {m.title}
               </Text>
-              <Text variant="caption" tone="subtle" className="capitalize">
+              <Text variant="caption" tone="subtle" className="block capitalize">
                 {m.memoryType} · {new Date(m.at).toLocaleDateString()}
               </Text>
             </div>

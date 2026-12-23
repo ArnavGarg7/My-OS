@@ -15,8 +15,10 @@ export function HealthMorningSlot() {
     <section className="border-border flex items-start gap-3 rounded-lg border p-4">
       <HeartPulse size={18} aria-hidden className="text-fg-subtle mt-0.5" />
       <div>
-        <Text variant="heading-s">Health</Text>
-        <Text variant="body-s" tone="subtle">
+        <Text className="block" variant="heading-s">
+          Health
+        </Text>
+        <Text className="block" variant="body-s" tone="subtle">
           {health.headline ?? "No health signal yet."}
         </Text>
       </div>

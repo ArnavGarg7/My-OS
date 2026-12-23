@@ -44,6 +44,12 @@ export const goalRouter = router({
   createObjective: protectedProcedure
     .input(createObjectiveSchema)
     .mutation(({ ctx, input }) => service.createObjective(ctx.db, input)),
+  addStep: protectedProcedure
+    .input(createObjectiveSchema.pick({ goalId: true, title: true }))
+    .mutation(({ ctx, input }) => service.addStep(ctx.db, input)),
+  deleteObjective: protectedProcedure
+    .input(goalActionSchema.pick({ id: true }))
+    .mutation(({ ctx, input }) => service.deleteObjective(ctx.db, input.id)),
   createKeyResult: protectedProcedure
     .input(createKeyResultSchema)
     .mutation(({ ctx, input }) => service.createKeyResult(ctx.db, input)),

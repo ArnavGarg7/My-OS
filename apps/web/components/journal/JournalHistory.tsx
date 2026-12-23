@@ -45,10 +45,10 @@ export function JournalHistory({
             >
               <Icon size={16} aria-hidden className="text-fg-subtle mt-0.5 shrink-0" />
               <div className="min-w-0 flex-1">
-                <Text variant="body-s" className="truncate font-medium">
+                <Text variant="body-s" className="block truncate font-medium">
                   {entry.title || "Untitled entry"}
                 </Text>
-                <Text variant="caption" tone="subtle" className="truncate">
+                <Text variant="caption" tone="subtle" className="block truncate">
                   {ENTRY_LABEL[entry.entryType]} · {new Date(entry.createdAt).toLocaleDateString()}
                 </Text>
               </div>

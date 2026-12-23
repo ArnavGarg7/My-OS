@@ -54,10 +54,10 @@ export function WeatherWidget() {
         <div className="flex items-center gap-3">
           <Icon size={28} className="text-accent" aria-hidden />
           <div className="min-w-0">
-            <Text variant="heading-s">
+            <Text className="block" variant="heading-s">
               {data.tempC}°C · {data.location}
             </Text>
-            <Text variant="caption" tone="subtle" className="capitalize">
+            <Text variant="caption" tone="subtle" className="block capitalize">
               {data.description} · feels {data.feelsLikeC}°C
             </Text>
           </div>

@@ -20,8 +20,10 @@ export function QuickTomorrow() {
     <div className="border-border flex items-center gap-3 rounded-md border p-3">
       <MoonStar size={18} aria-hidden className="text-accent shrink-0" />
       <div className="min-w-0 flex-1">
-        <Text variant="body-s">Plan tomorrow</Text>
-        <Text variant="caption" tone="subtle">
+        <Text className="block" variant="body-s">
+          Plan tomorrow
+        </Text>
+        <Text className="block" variant="caption" tone="subtle">
           {c
             ? c.ready
               ? "Tomorrow is ready"

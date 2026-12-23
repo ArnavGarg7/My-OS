@@ -21,10 +21,13 @@ export function ReviewView({ review }: { review: Review }) {
           {review.periodStart} → {review.periodEnd}
         </Text>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <ScoreTile label="Overall" score={s.overall} />
-          <ScoreTile label="Productivity" score={s.productivity} />
-          <ScoreTile label="Focus" score={s.focus} />
-          <ScoreTile label="Health" score={s.health} />
+          <ScoreTile label="Overall" score={s.tracked.length > 0 ? s.overall : null} />
+          <ScoreTile
+            label="Productivity"
+            score={s.tracked.includes("productivity") ? s.productivity : null}
+          />
+          <ScoreTile label="Focus" score={s.tracked.includes("focus") ? s.focus : null} />
+          <ScoreTile label="Health" score={s.tracked.includes("health") ? s.health : null} />
         </div>
       </div>
 

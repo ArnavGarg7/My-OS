@@ -34,10 +34,10 @@ export function SubscriptionsCard({
             <li key={s.id} className="flex items-center gap-2">
               <Repeat size={14} aria-hidden className="text-fg-subtle shrink-0" />
               <div className="min-w-0 flex-1">
-                <Text variant="body-s" className="truncate">
+                <Text variant="body-s" className="block truncate">
                   {s.name}
                 </Text>
-                <Text variant="caption" tone="subtle">
+                <Text className="block" variant="caption" tone="subtle">
                   {CYCLE_LABEL[s.billingCycle]} · next{" "}
                   {new Date(s.nextPayment).toLocaleDateString()}
                 </Text>

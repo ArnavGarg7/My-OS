@@ -32,7 +32,7 @@ export const Progress = forwardRef<
       value={value}
       aria-label="Progress"
       className={cn(
-        "bg-inset relative w-full overflow-hidden rounded-full",
+        "bg-overlay relative w-full overflow-hidden rounded-full",
         size === "sm" ? "h-1" : "h-2",
         className,
       )}

@@ -15,6 +15,8 @@ export interface HealthAnalyticsInput {
   recoveryScore: number; // 0–100
   workoutCount: number;
   workoutTargetPerWeek?: number;
+  /** False when nothing was logged, so the numbers above are only built-in defaults. */
+  hasData?: boolean;
 }
 
 export interface FinanceAnalyticsInput {
@@ -23,6 +25,10 @@ export interface FinanceAnalyticsInput {
   budgetAdherence: number; // 0–100 (100 = fully within budget)
   savingsRate: number; // 0–100
   subscriptionCost: number;
+  /** False when there is no income and no budget to measure spending against. */
+  hasData?: boolean;
+  /** False when no budget is set, so there is nothing to adhere to. */
+  hasBudget?: boolean;
 }
 
 export interface GoalAnalyticsInput {
@@ -149,6 +155,9 @@ export interface Forecast {
 }
 
 /** The composite scoreboard for a period. */
+export type ScoreArea =
+  "productivity" | "focus" | "planner" | "health" | "goals" | "finance" | "journal";
+
 export interface ScoreBoard {
   productivity: number;
   focus: number;
@@ -157,7 +166,10 @@ export interface ScoreBoard {
   goals: number;
   finance: number;
   journal: number;
+  /** Weighted mean of the TRACKED areas only — an unused module never drags it down. */
   overall: number;
+  /** Areas with something logged. A score for any other area means nothing and is not shown. */
+  tracked: ScoreArea[];
 }
 
 /** A full period review (weekly/monthly/quarterly/yearly). */

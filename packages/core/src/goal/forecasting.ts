@@ -2,6 +2,9 @@ import { AHEAD_PACE_RATIO, BEHIND_PACE_RATIO } from "./constants";
 import { goalProgress } from "./progress";
 import type { Goal, GoalForecast } from "./types";
 
+/** Below this expected progress (%), little or none is normal. */
+const MIN_EXPECTED_TO_JUDGE = 5;
+
 /**
  * Forecast engine (Sprint 2.12). Rule-based, deterministic — velocity from
  * progress achieved over elapsed days, an estimated completion date, and an
@@ -36,6 +39,8 @@ export function forecastGoal(goal: Goal, now: Date): GoalForecast {
     const pace = expectedByNow > 0 ? progress / expectedByNow : progress > 0 ? 2 : 1;
     if (progress >= 100) status = "on_track";
     else if (pace >= AHEAD_PACE_RATIO) status = "ahead";
+    // Too early to judge: a goal set today is not already behind.
+    else if (expectedByNow < MIN_EXPECTED_TO_JUDGE) status = "on_track";
     else if (pace < BEHIND_PACE_RATIO) status = "behind";
     else status = "on_track";
   }

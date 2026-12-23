@@ -190,3 +190,7 @@ export async function insertLink(
   if (!row) throw new Error("Failed to insert link");
   return row;
 }
+
+export async function deleteObjective(db: Database, id: string): Promise<void> {
+  await db.delete(goalObjectives).where(eq(goalObjectives.id, id));
+}

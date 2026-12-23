@@ -25,7 +25,9 @@ export function computeFinance(input?: FinanceAnalyticsInput): FinanceMetrics {
     subscriptionCost: 0,
   };
   const netCashFlow = round(f.totalIncome - f.totalExpense, 2);
-  const score = clampScore(f.budgetAdherence * 0.6 + f.savingsRate * 0.4);
+  const score = clampScore(
+    f.hasBudget === false ? f.savingsRate : f.budgetAdherence * 0.6 + f.savingsRate * 0.4,
+  );
 
   return {
     totalIncome: round(f.totalIncome, 2),

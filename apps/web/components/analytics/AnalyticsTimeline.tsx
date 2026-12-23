@@ -3,7 +3,10 @@
 import type { ReportType } from "@myos/core/analytics";
 import { Text } from "@myos/ui";
 import { trpc } from "@/lib/trpc/client";
-import { BarSeries, MetricBar } from "./AnalyticsCharts";
+import { MetricBar } from "./AnalyticsCharts";
+
+const sourceLabel = (s: string) =>
+  s === "life" ? "Habits & routines" : s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * AnalyticsTimeline (Sprint 2.14). Activity distribution derived from the
@@ -14,25 +17,39 @@ export function AnalyticsTimeline({ period }: { period: ReportType }) {
   const q = trpc.analytics.timeline.useQuery({ type: period });
   const t = q.data;
   if (!t) return null;
+  if (t.totalEvents === 0) {
+    return (
+      <Text variant="body-m" tone="muted">
+        Nothing logged in this period.
+      </Text>
+    );
+  }
   const bars = Object.entries(t.bySource)
     .sort((a, b) => b[1] - a[1])
     .map(([label, value]) => ({ label, value }));
 
   return (
     <div className="flex flex-col gap-3">
-      <MetricBar label="Total events" value={t.totalEvents} />
+      <MetricBar label="Things logged" value={t.totalEvents} />
       <MetricBar label="Daily average" value={t.dailyAverage} />
       <MetricBar label="Active days" value={t.activeDays} />
       {t.peakDay ? (
         <Text variant="caption" tone="subtle">
-          Peak day: {t.peakDay.date} ({t.peakDay.count} events)
+          Busiest day: {t.peakDay.date} ({t.peakDay.count})
         </Text>
       ) : null}
-      <div>
+      <div className="flex flex-col gap-2 pt-2">
         <Text variant="label" tone="subtle">
-          By source
+          Where it came from
         </Text>
-        <BarSeries data={bars} ariaLabel="events by source" />
+        {bars.map((b) => (
+          <MetricBar
+            key={b.label}
+            label={sourceLabel(b.label)}
+            value={b.value}
+            percent={(b.value / t.totalEvents) * 100}
+          />
+        ))}
       </div>
     </div>
   );

@@ -91,7 +91,7 @@ export function RelationshipPage({
     <div className="flex flex-col gap-3">
       <div className="border-border-subtle flex flex-col gap-2 rounded-md border p-3">
         <Text variant="caption" tone="subtle">
-          ADD A CONTACT
+          Add a contact
         </Text>
         <TypePicker
           ariaLabel="Relationship type"
@@ -162,7 +162,7 @@ export function RelationshipPage({
             {selectedId ? (
               <div className="flex flex-wrap items-center gap-2">
                 <Text variant="caption" tone="subtle">
-                  FOLLOW UP ON
+                  Follow up on
                 </Text>
                 <Input
                   aria-label="Follow-up date"

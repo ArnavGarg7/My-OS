@@ -32,7 +32,7 @@ export function ProjectTimeline({ project }: { project: Project }) {
           <Text variant="body-s" className={m.completed ? "line-through" : ""}>
             {m.title}
           </Text>
-          <Text variant="caption" tone="subtle">
+          <Text className="block" variant="caption" tone="subtle">
             {m.dueDate ? new Date(m.dueDate).toLocaleDateString() : "No date"}
           </Text>
           {m.completed && <Progress value={100} className="mt-1" />}

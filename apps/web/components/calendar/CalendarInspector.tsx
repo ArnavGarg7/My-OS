@@ -38,8 +38,10 @@ export function CalendarInspector({
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <Text variant="heading-s">{event.title}</Text>
-        <Text variant="caption" tone="subtle">
+        <Text className="block" variant="heading-s">
+          {event.title}
+        </Text>
+        <Text className="block" variant="caption" tone="subtle">
           {event.allDay ? "All day" : `${dt(event.startAt)} · ${duration} min`}
         </Text>
       </div>

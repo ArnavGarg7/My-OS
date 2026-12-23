@@ -10,7 +10,7 @@ import { RoutineTimeline } from "./RoutineTimeline";
  */
 export function RoutinePage({ life }: { life: UseLife }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <RoutineBuilder onCreate={life.createRoutine} />
       <RoutineTimeline routines={life.routines} onComplete={life.completeRoutine} />
     </div>

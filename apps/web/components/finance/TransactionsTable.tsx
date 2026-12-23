@@ -35,10 +35,10 @@ export function TransactionsTable({
           <li key={t.id} className="flex items-center gap-3 py-2">
             <Icon size={15} aria-hidden className={cn("shrink-0", DIRECTION_TONE[t.direction])} />
             <div className="min-w-0 flex-1">
-              <Text variant="body-s" className="truncate">
+              <Text variant="body-s" className="block truncate">
                 {t.merchant || t.category}
               </Text>
-              <Text variant="caption" tone="subtle">
+              <Text className="block" variant="caption" tone="subtle">
                 {t.category} · {new Date(t.occurredAt).toLocaleDateString()}
               </Text>
             </div>

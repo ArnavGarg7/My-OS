@@ -30,7 +30,7 @@ export function GoalTimeline({ goal }: { goal: Goal }) {
             <Text variant="body-s" className={p >= 100 ? "line-through" : ""}>
               {o.title}
             </Text>
-            <Text variant="caption" tone="subtle">
+            <Text className="block" variant="caption" tone="subtle">
               {p}%
             </Text>
           </li>

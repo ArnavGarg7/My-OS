@@ -236,10 +236,12 @@ function Analytics() {
   const a = q.data;
   const metric = (label: string, value: number | string) => (
     <div className="border-border bg-elevated rounded border px-4 py-2">
-      <Text variant="body-s" className="text-fg-muted">
+      <Text variant="body-s" className="text-fg-muted block">
         {label}
       </Text>
-      <Text variant="heading-s">{value}</Text>
+      <Text className="block" variant="heading-s">
+        {value}
+      </Text>
     </div>
   );
   return (
@@ -271,8 +273,10 @@ function Settings() {
         {q.data?.automations.map((a) => (
           <div key={a.id} className="flex items-center justify-between gap-2 py-2">
             <div className="min-w-0">
-              <Text variant="body-m">{a.name}</Text>
-              <Text variant="body-s" className="text-fg-muted">
+              <Text className="block" variant="body-m">
+                {a.name}
+              </Text>
+              <Text variant="body-s" className="text-fg-muted block">
                 {a.description}
               </Text>
             </div>

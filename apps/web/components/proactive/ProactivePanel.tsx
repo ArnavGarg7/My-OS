@@ -79,10 +79,10 @@ export function ProactivePanel() {
         </Text>
       ) : interventions.length === 0 ? (
         <div className="border-border rounded-lg border border-dashed px-4 py-6 text-center">
-          <Text variant="body-m" className="font-medium">
+          <Text variant="body-m" className="block font-medium">
             You&rsquo;re clear.
           </Text>
-          <Text variant="body-s" tone="subtle" className="mt-1">
+          <Text variant="body-s" tone="subtle" className="mt-1 block">
             My OS will surface something here when your schedule, workload, or decisions need
             attention.
           </Text>

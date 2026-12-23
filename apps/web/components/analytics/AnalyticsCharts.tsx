@@ -16,19 +16,46 @@ import {
  * visualisations: a score tile, a labelled metric bar, a trend badge and an SVG
  * sparkline/bar series. Editorial — no chart-library card explosion.
  */
-export function ScoreTile({ label, score }: { label: string; score: number }) {
-  return (
-    <div className="border-border flex flex-col gap-1 rounded-md border p-3">
-      <div className="flex items-center gap-1.5">
-        <span aria-hidden className={cn("size-1.5 rounded-full", scoreDot(score))} />
+export function ScoreTile({
+  label,
+  score,
+  onClick,
+}: {
+  label: string;
+  /** Null when nothing has been logged — shown as a dash, never as a bad score. */
+  score: number | null;
+  onClick?: () => void;
+}) {
+  const body = (
+    <>
+      <span className="flex items-center gap-1.5">
+        <span
+          aria-hidden
+          className={cn("size-1.5 rounded-full", score === null ? "bg-border" : scoreDot(score))}
+        />
         <Text variant="caption" tone="subtle">
           {label}
         </Text>
-      </div>
-      <Text variant="heading-m" className={cn("tabular-nums", scoreTone(score))}>
-        {formatScore(score)}
+      </span>
+      <Text
+        variant="heading-m"
+        className={cn("tabular-nums", score === null ? "text-fg-subtle" : scoreTone(score))}
+      >
+        {score === null ? "–" : formatScore(score)}
       </Text>
-    </div>
+    </>
+  );
+  const box = "border-border flex flex-col gap-1 rounded-md border p-3 text-left";
+  return onClick ? (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(box, "hover:border-accent hover:bg-elevated transition-colors")}
+    >
+      {body}
+    </button>
+  ) : (
+    <div className={box}>{body}</div>
   );
 }
 

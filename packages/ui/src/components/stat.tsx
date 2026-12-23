@@ -50,7 +50,15 @@ export const StatBlock = forwardRef<HTMLDivElement, StatBlockProps>(function Sta
     <div ref={ref} className={cn("flex flex-col gap-1", className)} {...props}>
       <span className="text-label text-fg-subtle">{label}</span>
       <div className="flex items-baseline gap-2">
-        <span className="text-heading-l text-fg font-mono tabular-nums">{value}</span>
+        <span
+          className={cn(
+            "text-heading-l text-fg tabular-nums",
+            // The mono font has no ₹, so money would mix two fonts at two sizes.
+            typeof value === "string" && value.includes("₹") ? "font-sans" : "font-mono",
+          )}
+        >
+          {value}
+        </span>
         {delta}
       </div>
     </div>

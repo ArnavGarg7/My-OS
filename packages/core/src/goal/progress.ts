@@ -1,5 +1,5 @@
 import { PROGRESS_WEIGHTS } from "./constants";
-import { weightedObjectivesProgress } from "./objectives";
+import { objectiveProgress, weightedObjectivesProgress } from "./objectives";
 import { habitsProgress } from "./habits";
 import type { Goal, GoalProgress } from "./types";
 
@@ -42,7 +42,9 @@ export function goalProgress(goal: Goal): GoalProgress {
     overall,
     objectivesPercent,
     habitsPercent,
-    completedObjectives: goal.objectives.filter((o) => o.status === "completed").length,
+    completedObjectives: goal.objectives.filter(
+      (o) => o.status === "completed" || objectiveProgress(o) >= 100,
+    ).length,
     totalObjectives: goal.objectives.length,
   };
 }

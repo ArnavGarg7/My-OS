@@ -60,7 +60,7 @@ export function AssetEditor({
   return (
     <div className="border-border-subtle flex flex-col gap-2 rounded-md border p-3">
       <Text variant="caption" tone="subtle">
-        ADD AN ASSET
+        Add an asset
       </Text>
       <TypePicker ariaLabel="Asset type" options={ASSET_OPTIONS} value={type} onChange={setType} />
       <div className="flex flex-wrap items-center gap-2">

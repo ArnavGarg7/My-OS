@@ -33,8 +33,10 @@ export function TimelineSnapshots() {
         <li key={s.snapshotType} className="flex items-start gap-2">
           <CalendarRange size={14} aria-hidden className="text-fg-subtle mt-0.5 shrink-0" />
           <div className="min-w-0">
-            <Text variant="body-s">{TYPE_LABEL[s.snapshotType] ?? s.snapshotType}</Text>
-            <Text variant="caption" tone="subtle">
+            <Text className="block" variant="body-s">
+              {TYPE_LABEL[s.snapshotType] ?? s.snapshotType}
+            </Text>
+            <Text className="block" variant="caption" tone="subtle">
               {s.summary}
             </Text>
           </div>

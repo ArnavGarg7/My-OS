@@ -65,7 +65,7 @@ export function NetworkingView({
       {relationships.length > 0 ? (
         <div className="border-border-subtle flex flex-col gap-2 rounded-md border p-3">
           <Text variant="caption" tone="subtle">
-            LOG A NETWORKING EVENT
+            Log a networking event
           </Text>
           <TypePicker
             ariaLabel="Event kind"
@@ -128,7 +128,7 @@ export function NetworkingView({
       {ranked.length > 0 ? (
         <div className="flex flex-col gap-1">
           <Text variant="caption" tone="subtle">
-            MOST CONNECTED
+            Most connected
           </Text>
           {ranked.map((x) => (
             <div key={x.relationship.id} className="flex items-center justify-between">

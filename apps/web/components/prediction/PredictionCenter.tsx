@@ -298,8 +298,10 @@ function PredictionTimeline() {
             <div className="flex items-center gap-2">
               <Badge variant={pt.when === "current" ? "accent" : "neutral"}>{pt.when}</Badge>
               <div>
-                <Text variant="body-m">{pt.label}</Text>
-                <Text variant="body-s" className="text-fg-muted">
+                <Text className="block" variant="body-m">
+                  {pt.label}
+                </Text>
+                <Text variant="body-s" className="text-fg-muted block">
                   {pt.detail}
                 </Text>
               </div>

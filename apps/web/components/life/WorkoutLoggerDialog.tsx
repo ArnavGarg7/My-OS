@@ -138,7 +138,7 @@ export function WorkoutLoggerDialog() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-4 sm:grid-cols-[1fr_1fr]">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_1fr]">
             {/* Picker */}
             <div className="space-y-2">
               {view === "category" ? (

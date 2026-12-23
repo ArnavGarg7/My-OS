@@ -68,8 +68,21 @@ describe("computeScores", () => {
     expect(s.overall).toBeLessThanOrEqual(Math.max(...subs));
     expect(s.overall).toBeGreaterThanOrEqual(Math.min(...subs));
   });
-  it("degrades to low scores with no data", () => {
-    const s = computeScores([], 7, {});
-    expect(s.overall).toBeLessThan(20);
+  it("tracks nothing, and claims nothing, with no data", () => {
+    const s = computeScores([], 7, {
+      health: { ...domain.health, hasData: false },
+      finance: { ...domain.finance, hasData: false },
+    });
+    expect(s.tracked).toEqual([]);
+    expect(s.overall).toBe(0);
+  });
+  it("an unused area does not drag the overall score down", () => {
+    const s = computeScores([], 7, { goals: domain.goals });
+    expect(s.tracked).toEqual(["goals"]);
+    expect(s.overall).toBe(s.goals);
+  });
+  it("finance without a budget is scored on savings alone", () => {
+    const s = computeScores([], 7, { finance: { ...domain.finance, hasBudget: false } });
+    expect(s.finance).toBe(domain.finance.savingsRate);
   });
 });

@@ -74,11 +74,11 @@ export function OnboardingForm({
       }}
       className="border-border bg-surface shadow-e2 w-full max-w-md rounded-xl border p-6"
     >
-      <Text variant="heading-m" className="mb-1">
+      <Text variant="heading-m" className="mb-1 block">
         Welcome to My OS
       </Text>
-      <Text variant="body-s" className="text-fg-subtle mb-5">
-        A few basics so the OS fits you. You can change all of this later in Preferences.
+      <Text variant="body-s" className="text-fg-subtle mb-5 block">
+        A few basics to set things up. You can change all of this later in Preferences.
       </Text>
 
       <div className="flex flex-col gap-4">

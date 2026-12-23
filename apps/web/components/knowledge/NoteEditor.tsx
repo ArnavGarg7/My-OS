@@ -30,22 +30,27 @@ export function NoteEditor({
       <Input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="Note title"
+        placeholder="Title (optional)"
         aria-label="Note title"
       />
       <Textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
-        placeholder="Write markdown… use [[Wiki Links]] and #tags"
-        rows={8}
+        placeholder="Write something down…"
+        rows={6}
         aria-label="Note content"
       />
       <div className="flex items-center justify-between">
         <Text variant="caption" tone="subtle">
-          Supports headings, code, lists, [[links]] and #tags.
+          Add #tags to group notes, or [[a title]] to link one.
         </Text>
-        <Button size="sm" variant="primary" onClick={submit} disabled={pending}>
-          Create note
+        <Button
+          size="sm"
+          variant="primary"
+          onClick={submit}
+          disabled={pending || (!title.trim() && !content.trim())}
+        >
+          Save note
         </Button>
       </div>
     </div>

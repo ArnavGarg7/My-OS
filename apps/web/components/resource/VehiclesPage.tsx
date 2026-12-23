@@ -71,7 +71,7 @@ export function VehiclesPage({
     <div className="flex flex-col gap-3">
       <div className="border-border-subtle flex flex-col gap-2 rounded-md border p-3">
         <Text variant="caption" tone="subtle">
-          ADD A VEHICLE
+          Add a vehicle
         </Text>
         <TypePicker
           ariaLabel="Vehicle type"
@@ -124,7 +124,7 @@ export function VehiclesPage({
       {renewals.length > 0 ? (
         <div className="flex flex-col gap-1">
           <Text variant="caption" tone="subtle">
-            RENEWALS DUE
+            Renewals due
           </Text>
           {renewals.map((r) => (
             <div

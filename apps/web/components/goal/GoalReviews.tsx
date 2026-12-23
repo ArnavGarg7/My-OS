@@ -42,8 +42,10 @@ export function GoalReviews({
             <li key={r.id} className="border-border flex items-start gap-2 rounded-md border p-2">
               <ClipboardCheck size={14} aria-hidden className="text-fg-subtle mt-0.5" />
               <div className="min-w-0">
-                <Text variant="body-s">{r.summary}</Text>
-                <Text variant="caption" tone="subtle" className="capitalize">
+                <Text className="block" variant="body-s">
+                  {r.summary}
+                </Text>
+                <Text variant="caption" tone="subtle" className="block capitalize">
                   {r.reviewPeriod} · {r.progressSnapshot}% ·{" "}
                   {new Date(r.reviewedAt).toLocaleDateString()}
                 </Text>

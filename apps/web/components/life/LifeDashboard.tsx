@@ -1,18 +1,8 @@
 "use client";
 
-import {
-  Badge,
-  PageHeader,
-  StatBlock,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  Text,
-} from "@myos/ui";
-import { PageContainer, PageLoading } from "@/components/framework";
+import { Badge, PageHeader, Text } from "@myos/ui";
+import { PageContainer, PageLoading, PageTabs, QuickStats } from "@/components/framework";
 import { useLife } from "./use-life";
-import { HabitsPage } from "./HabitsPage";
 import { RoutinePage } from "./RoutinePage";
 import { MedicationTracker } from "./MedicationTracker";
 import { SupplementTracker } from "./SupplementTracker";
@@ -25,16 +15,12 @@ import { DoctorAppointments } from "./DoctorAppointments";
 import { PersonalGrowth } from "./PersonalGrowth";
 import { RECOMMENDATION_BADGE, RECOMMENDATION_LABEL, ReadinessIcon } from "./life-icons";
 
-/**
- * LifeDashboard (Sprint 4.2). The /life route — My OS as a Personal Life Operating
- * System. Readiness header + portfolio, then tabs for habits, routines, health, growth.
- * Editorial; reuses the design system. Deterministic throughout.
- */
+/** Routines & care (/life). Habits are not here: they have their own page. */
 export function LifeDashboard() {
   const life = useLife();
 
   if (life.isLoading && life.habits.length === 0 && !life.summary) {
-    return <PageLoading label="Loading your life platform…" />;
+    return <PageLoading label="Opening your routines…" />;
   }
 
   const r = life.readiness;
@@ -71,69 +57,73 @@ export function LifeDashboard() {
       ) : null}
 
       {life.portfolio ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <StatBlock label="Habits" value={String(life.portfolio.activeHabits)} />
-          <StatBlock label="Best streak" value={String(life.portfolio.bestStreak)} />
-          <StatBlock label="Routines" value={String(life.portfolio.activeRoutines)} />
-          <StatBlock label="Meds" value={String(life.portfolio.activeMedications)} />
-          <StatBlock label="Workouts/wk" value={String(life.portfolio.workoutsThisWeek)} />
-          <StatBlock label="Vision" value={String(life.portfolio.visionItems)} />
-        </div>
+        <QuickStats
+          items={[
+            { label: "Routines", value: life.portfolio.activeRoutines },
+            { label: "Medicines", value: life.portfolio.activeMedications },
+            { label: "Workouts this week", value: life.portfolio.workoutsThisWeek },
+            { label: "Vision board", value: life.portfolio.visionItems },
+          ]}
+        />
       ) : null}
 
-      <Tabs defaultValue="habits">
-        <TabsList>
-          <TabsTrigger value="habits">Habits</TabsTrigger>
-          <TabsTrigger value="routines">Routines</TabsTrigger>
-          <TabsTrigger value="workouts">Workouts</TabsTrigger>
-          <TabsTrigger value="health">Health</TabsTrigger>
-          <TabsTrigger value="body">Body</TabsTrigger>
-          <TabsTrigger value="growth">Growth</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="habits">
-          <HabitsPage life={life} />
-        </TabsContent>
-        <TabsContent value="routines">
-          <RoutinePage life={life} />
-        </TabsContent>
-        <TabsContent value="workouts">
-          <div className="mb-4">
-            <WorkoutLoggerDialog />
-          </div>
-          <div className="grid gap-6 lg:grid-cols-2">
-            <WorkoutPrograms workouts={life.workouts} onLog={life.logWorkout} />
-            <ExerciseLibrary workouts={life.workouts} />
-          </div>
-        </TabsContent>
-        <TabsContent value="health">
-          <div className="grid gap-6 lg:grid-cols-2">
-            <MedicationTracker
-              medications={life.medications}
-              onAdd={life.createMedication}
-              onLog={life.logMedication}
-            />
-            <SupplementTracker supplements={life.supplements} onAdd={life.createSupplement} />
-            <InjuryLog injuries={life.injuries} onAdd={life.createInjury} />
-            <DoctorAppointments
-              appointments={life.appointments}
-              onAdd={life.createAppointment}
-              onComplete={life.completeAppointment}
-            />
-          </div>
-        </TabsContent>
-        <TabsContent value="body">
-          <BodyComposition body={life.body} onLog={life.logBody} />
-        </TabsContent>
-        <TabsContent value="growth">
-          <PersonalGrowth
-            vision={life.vision}
-            reviews={life.reviews}
-            onAddVision={life.createVision}
-            onStartReview={life.createReview}
-          />
-        </TabsContent>
-      </Tabs>
+      <PageTabs
+        main={[
+          { value: "routines", label: "Routines", content: <RoutinePage life={life} /> },
+          {
+            value: "workouts",
+            label: "Workouts",
+            content: (
+              <>
+                <div className="mb-4">
+                  <WorkoutLoggerDialog />
+                </div>
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                  <WorkoutPrograms workouts={life.workouts} onLog={life.logWorkout} />
+                  <ExerciseLibrary workouts={life.workouts} />
+                </div>
+              </>
+            ),
+          },
+          {
+            value: "health",
+            label: "Medicines & doctor",
+            content: (
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                <MedicationTracker
+                  medications={life.medications}
+                  onAdd={life.createMedication}
+                  onLog={life.logMedication}
+                />
+                <SupplementTracker supplements={life.supplements} onAdd={life.createSupplement} />
+                <InjuryLog injuries={life.injuries} onAdd={life.createInjury} />
+                <DoctorAppointments
+                  appointments={life.appointments}
+                  onAdd={life.createAppointment}
+                  onComplete={life.completeAppointment}
+                />
+              </div>
+            ),
+          },
+          {
+            value: "body",
+            label: "Body",
+            content: <BodyComposition body={life.body} onLog={life.logBody} />,
+          },
+          {
+            value: "growth",
+            label: "Vision",
+            content: (
+              <PersonalGrowth
+                vision={life.vision}
+                reviews={life.reviews}
+                onAddVision={life.createVision}
+                onStartReview={life.createReview}
+              />
+            ),
+          },
+        ]}
+      />
     </PageContainer>
   );
 }

@@ -64,8 +64,10 @@ export function ProjectContextPanel() {
         <div className="flex items-center gap-2">
           <Deadline size={14} aria-hidden className="text-fg-subtle" />
           <div>
-            <Text variant="body-s">{next.title}</Text>
-            <Text variant="caption" tone="subtle">
+            <Text className="block" variant="body-s">
+              {next.title}
+            </Text>
+            <Text className="block" variant="caption" tone="subtle">
               Next milestone
               {next.dueDate ? ` · ${new Date(next.dueDate).toLocaleDateString()}` : ""}
             </Text>
@@ -77,12 +79,12 @@ export function ProjectContextPanel() {
         <div className="flex items-center gap-2">
           <Forecast size={14} aria-hidden className="text-fg-subtle" />
           <div>
-            <Text variant="body-s">
+            <Text className="block" variant="body-s">
               {summary.forecast.onTrack
                 ? "On track"
                 : `~${summary.forecast.predictedDelayDays}d behind`}
             </Text>
-            <Text variant="caption" tone="subtle">
+            <Text className="block" variant="caption" tone="subtle">
               {summary.forecast.velocityPerDay}/day · {summary.forecast.remainingTasks} left
             </Text>
           </div>

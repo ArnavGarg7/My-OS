@@ -78,7 +78,7 @@ export function InsurancePage({
     <div className="flex flex-col gap-3">
       <div className="border-border-subtle flex flex-col gap-2 rounded-md border p-3">
         <Text variant="caption" tone="subtle">
-          ADD A POLICY
+          Add a policy
         </Text>
         <TypePicker
           ariaLabel="Insurance type"
@@ -138,16 +138,20 @@ export function InsurancePage({
         <>
           <div className="border-border-subtle flex flex-wrap items-center gap-4 rounded-md border px-3 py-2">
             <div>
-              <Text variant="caption" tone="subtle">
+              <Text className="block" variant="caption" tone="subtle">
                 Total cover
               </Text>
-              <Text variant="body-m">{formatMoney(totalCoverage(policies, now))}</Text>
+              <Text className="block" variant="body-m">
+                {formatMoney(totalCoverage(policies, now))}
+              </Text>
             </div>
             <div>
-              <Text variant="caption" tone="subtle">
+              <Text className="block" variant="caption" tone="subtle">
                 Annual premium
               </Text>
-              <Text variant="body-m">{formatMoney(annualPremium(policies, now))}</Text>
+              <Text className="block" variant="body-m">
+                {formatMoney(annualPremium(policies, now))}
+              </Text>
             </div>
             {Object.entries(byType).map(([t, amount]) => (
               <Badge key={t} size="sm" variant="neutral">
@@ -159,7 +163,7 @@ export function InsurancePage({
           {renewals.length > 0 ? (
             <div className="flex flex-col gap-1">
               <Text variant="caption" tone="subtle">
-                RENEWING SOON
+                Renewing soon
               </Text>
               {renewals.map((r) => (
                 <div key={r.id} className="flex items-center justify-between">

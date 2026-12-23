@@ -174,6 +174,15 @@ describe("RoutineBuilder + RoutineTimeline", () => {
     });
   });
 
+  it("starts from a ready-made routine", async () => {
+    const onCreate = vi.fn();
+    render(<RoutineBuilder onCreate={onCreate} />);
+    await userEvent.click(screen.getByRole("button", { name: "Morning routine" }));
+    await userEvent.click(screen.getByRole("button", { name: /Create routine/ }));
+    expect(onCreate.mock.calls[0]![0].name).toBe("Morning routine");
+    expect(onCreate.mock.calls[0]![0].steps).toHaveLength(3);
+  });
+
   it("lists routines with steps + total duration", () => {
     render(<RoutineTimeline routines={[makeRoutine()]} onComplete={vi.fn()} />);
     expect(screen.getByText("Morning Routine")).toBeInTheDocument();

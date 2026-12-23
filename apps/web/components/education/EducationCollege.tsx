@@ -139,14 +139,14 @@ function TimetableSection({
                       className="border-border bg-surface group relative rounded-md border p-2"
                       style={c.course?.color ? { borderLeft: `3px solid ${c.course.color}` } : {}}
                     >
-                      <Text variant="body-s" className="pr-4 font-medium">
+                      <Text variant="body-s" className="block pr-4 font-medium">
                         {c.course?.title ?? "Class"}
                       </Text>
-                      <Text variant="caption" tone="subtle">
+                      <Text className="block" variant="caption" tone="subtle">
                         {c.start}–{c.end}
                       </Text>
                       {c.location ? (
-                        <Text variant="caption" tone="subtle">
+                        <Text className="block" variant="caption" tone="subtle">
                           {c.location}
                         </Text>
                       ) : null}
@@ -520,7 +520,7 @@ function AssignmentsSection({
                 >
                   {a.title}
                 </Text>
-                <Text variant="caption" tone="subtle">
+                <Text className="block" variant="caption" tone="subtle">
                   {a.courseId ? (courseById.get(a.courseId)?.title ?? "—") : "General"} · due{" "}
                   {fmtDate(a.dueAt)}
                   {a.grade ? ` · ${a.grade}` : ""}
@@ -682,10 +682,10 @@ function ExamsSection({
               className="border-border bg-surface flex items-center gap-3 rounded-md border px-3 py-2"
             >
               <div className="min-w-0 flex-1">
-                <Text variant="body-s" className="font-medium">
+                <Text variant="body-s" className="block font-medium">
                   {e.title}
                 </Text>
-                <Text variant="caption" tone="subtle">
+                <Text className="block" variant="caption" tone="subtle">
                   {e.courseId ? (courseById.get(e.courseId)?.title ?? "—") : "General"} ·{" "}
                   {fmtDateTime(e.examAt)}
                   {e.location ? ` · ${e.location}` : ""}
@@ -831,7 +831,7 @@ function TargetsSection({ edu }: { edu: ReturnType<typeof useEducation> }) {
                 >
                   {t.title}
                 </Text>
-                <Text variant="caption" tone="subtle">
+                <Text className="block" variant="caption" tone="subtle">
                   {fmtDate(t.targetDate)} · {t.category}
                 </Text>
               </div>

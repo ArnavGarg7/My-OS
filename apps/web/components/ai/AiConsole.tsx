@@ -139,8 +139,10 @@ function ProvidersTab() {
           {providers.data?.models.map((m) => (
             <div key={m.id} className="flex items-center justify-between py-2">
               <div>
-                <Text variant="body-m">{m.label}</Text>
-                <Text variant="body-s" className="text-fg-muted">
+                <Text className="block" variant="body-m">
+                  {m.label}
+                </Text>
+                <Text variant="body-s" className="text-fg-muted block">
                   {m.provider} · {m.capabilities.join(", ")}
                 </Text>
               </div>
@@ -299,10 +301,12 @@ function TelemetryTab() {
 function Metric({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="border-border bg-elevated rounded border p-3">
-      <Text variant="body-s" className="text-fg-muted">
+      <Text variant="body-s" className="text-fg-muted block">
         {label}
       </Text>
-      <Text variant="heading-s">{value}</Text>
+      <Text className="block" variant="heading-s">
+        {value}
+      </Text>
     </div>
   );
 }
