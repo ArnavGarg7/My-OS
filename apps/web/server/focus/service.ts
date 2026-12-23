@@ -230,14 +230,15 @@ export async function recommendations(db: Database, tz: string): Promise<FocusRe
     repo.getActive(db).catch(() => null),
     buildHealthSignals(db, dateFor(tz), new Date()).catch(() => null),
   ]);
-  const readiness = health
-    ? buildReadiness({
-        score: health.readiness,
-        hydrationPercent: health.hydrationPercent,
-        recovery: health.recovery,
-        sleepMinutes: health.sleepMinutes,
-      })
-    : null;
+  const readiness =
+    health && health.readiness !== null
+      ? buildReadiness({
+          score: health.readiness,
+          hydrationPercent: health.hydrationPercent,
+          recovery: health.recovery,
+          sleepMinutes: health.sleepMinutes,
+        })
+      : null;
   return buildRecommendations(session, new Date(), readiness);
 }
 

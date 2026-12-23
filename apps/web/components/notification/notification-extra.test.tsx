@@ -82,7 +82,7 @@ describe("NotificationFilters active state", () => {
   it("fires each filter change", async () => {
     const onChange = vi.fn();
     render(<NotificationFilters filter="active" onChange={onChange} />);
-    await userEvent.click(screen.getByText("Queued"));
+    await userEvent.click(screen.getByText("Later"));
     await userEvent.click(screen.getByText("All"));
     expect(onChange).toHaveBeenCalledWith("queued");
     expect(onChange).toHaveBeenCalledWith("all");

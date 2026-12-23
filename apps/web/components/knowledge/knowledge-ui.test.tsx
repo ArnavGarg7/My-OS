@@ -50,6 +50,27 @@ describe("NoteViewer", () => {
     expect(screen.getByText("Heading")).toBeInTheDocument();
   });
 
+  it("edits in place, and deletes only after a second tap", async () => {
+    const onSave = vi.fn();
+    const onDelete = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <NoteViewer
+        note={makeNote({ title: "ML", content: "text" })}
+        onSave={onSave}
+        onDelete={onDelete}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    await user.type(screen.getByLabelText("Note text"), " more");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(onSave).toHaveBeenCalledWith({ title: "ML", content: "text more" });
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    expect(onDelete).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Delete for good" }));
+    expect(onDelete).toHaveBeenCalledOnce();
+  });
+
   it("renders wiki links inline", () => {
     render(<NoteViewer note={makeNote({ content: "See [[Backprop]] here" })} />);
     expect(screen.getByText("Backprop")).toBeInTheDocument();

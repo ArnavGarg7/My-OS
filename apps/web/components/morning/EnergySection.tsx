@@ -16,14 +16,16 @@ export function EnergySection({
     <div className="flex flex-col gap-4">
       <div className="text-body-s flex flex-wrap gap-x-10 gap-y-2">
         <span className="text-fg-subtle">
-          Morning phase <span className="text-fg capitalize">{data.phase}</span>
+          It’s <span className="text-fg capitalize">{data.phase}</span>
         </span>
         <span className="text-fg-subtle">
-          Working window <span className="text-fg font-mono">{data.workingWindow}</span>
+          Your day <span className="text-fg font-mono">{data.workingWindow}</span>
         </span>
-        <span className="text-fg-subtle">
-          Today's mode <span className="text-fg">{data.mode}</span>
-        </span>
+        {data.mode !== "Undefined" ? (
+          <span className="text-fg-subtle">
+            Suggested pace <span className="text-fg">{data.mode}</span>
+          </span>
+        ) : null}
       </div>
       <div className="flex items-center gap-2">
         {ENERGY_LEVELS.map((level) => (

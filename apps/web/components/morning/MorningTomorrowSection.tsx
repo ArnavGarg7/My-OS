@@ -19,9 +19,7 @@ export function MorningTomorrowSection() {
       {c && c.priorityCount > 0 ? (
         <div className="flex items-center gap-2">
           <MoonStar size={16} aria-hidden className="text-fg-subtle" />
-          <Text variant="body-m">
-            {c.priorityCount} priorities set last night · readiness {c.readinessScore}
-          </Text>
+          <Text variant="body-m">{c.priorityCount} priorities set last night</Text>
         </div>
       ) : (
         <Text variant="body-s" tone="subtle">

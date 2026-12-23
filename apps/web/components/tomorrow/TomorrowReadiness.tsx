@@ -14,14 +14,18 @@ export function TomorrowReadiness({ readiness }: { readiness: Readiness }) {
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-2">
         <MoonStar size={18} aria-hidden className={cn(readinessTone(readiness.score))} />
-        <Text variant="heading-s" className={cn("tabular-nums", readinessTone(readiness.score))}>
-          {readiness.score}
-        </Text>
+        {readiness.healthReadiness !== null ? (
+          <Text variant="heading-s" className={cn("tabular-nums", readinessTone(readiness.score))}>
+            {readiness.score}
+          </Text>
+        ) : (
+          <Text variant="heading-s">How full tomorrow looks</Text>
+        )}
         <Badge size="sm" variant="neutral" className="capitalize">
           {readiness.intensity}
         </Badge>
       </div>
-      <Progress value={readiness.score} />
+      {readiness.healthReadiness !== null ? <Progress value={readiness.score} /> : null}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatBlock label="Sleep target" value={minutesLabel(readiness.sleepTargetMinutes)} />
         <StatBlock label="Workload" value={minutesLabel(readiness.expectedWorkloadMinutes)} />

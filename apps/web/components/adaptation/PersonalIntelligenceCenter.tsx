@@ -12,20 +12,14 @@ import {
   Sunrise,
   type LucideIcon,
 } from "lucide-react";
+import { Badge, Button, Card, EmptyState, Progress, Text, cn } from "@myos/ui";
 import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  Progress,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  Text,
-  cn,
-} from "@myos/ui";
-import { PageContainer, PageContent, PageHeader, PageLoading } from "@/components/framework";
+  PageContainer,
+  PageContent,
+  PageHeader,
+  PageLoading,
+  PageTabs,
+} from "@/components/framework";
 import { trpc } from "@/lib/trpc/client";
 
 /**
@@ -64,50 +58,97 @@ export function PersonalIntelligenceCenter() {
   return (
     <PageContainer aurora>
       <PageHeader
-        title="Personal Intelligence"
-        description="What the OS has learned about you, from your own behaviour and feedback — deterministic, evidence-backed and fully under your control. The system adapts; it never guesses, and the AI never learns on its own."
+        title="What it learned"
+        description="What the app has picked up from how you use it. You can switch off anything here."
       />
       <PageContent stagger>
-        <Tabs defaultValue="profile">
-          <TabsList>
-            <TabsTrigger value="profile">Profile</TabsTrigger>
-            <TabsTrigger value="preferences">Preferences</TabsTrigger>
-            <TabsTrigger value="habits">Habits</TabsTrigger>
-            <TabsTrigger value="routines">Routines</TabsTrigger>
-            <TabsTrigger value="estimation">Estimation</TabsTrigger>
-            <TabsTrigger value="insights">Insights</TabsTrigger>
-            <TabsTrigger value="reviews">Reviews</TabsTrigger>
-            <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            <TabsTrigger value="settings">Settings</TabsTrigger>
-          </TabsList>
-          <TabsContent value="profile">
-            <Profile />
-          </TabsContent>
-          <TabsContent value="preferences">
-            <Preferences />
-          </TabsContent>
-          <TabsContent value="habits">
-            <Habits />
-          </TabsContent>
-          <TabsContent value="routines">
-            <Routines />
-          </TabsContent>
-          <TabsContent value="estimation">
-            <Estimation />
-          </TabsContent>
-          <TabsContent value="insights">
-            <Insights />
-          </TabsContent>
-          <TabsContent value="reviews">
-            <Reviews />
-          </TabsContent>
-          <TabsContent value="analytics">
-            <Analytics />
-          </TabsContent>
-          <TabsContent value="settings">
-            <Settings />
-          </TabsContent>
-        </Tabs>
+        <PageTabs
+          main={[
+            {
+              value: "profile",
+              label: "About you",
+              content: (
+                <>
+                  <Profile />
+                </>
+              ),
+            },
+            {
+              value: "insights",
+              label: "Patterns",
+              content: (
+                <>
+                  <Insights />
+                </>
+              ),
+            },
+            {
+              value: "estimation",
+              label: "Time estimates",
+              content: (
+                <>
+                  <Estimation />
+                </>
+              ),
+            },
+            {
+              value: "settings",
+              label: "Controls",
+              content: (
+                <>
+                  <Settings />
+                </>
+              ),
+            },
+          ]}
+          more={[
+            {
+              value: "preferences",
+              label: "Preferences",
+              content: (
+                <>
+                  <Preferences />
+                </>
+              ),
+            },
+            {
+              value: "habits",
+              label: "Habits",
+              content: (
+                <>
+                  <Habits />
+                </>
+              ),
+            },
+            {
+              value: "routines",
+              label: "Routines",
+              content: (
+                <>
+                  <Routines />
+                </>
+              ),
+            },
+            {
+              value: "reviews",
+              label: "Reviews",
+              content: (
+                <>
+                  <Reviews />
+                </>
+              ),
+            },
+            {
+              value: "analytics",
+              label: "Numbers",
+              content: (
+                <>
+                  <Analytics />
+                </>
+              ),
+            },
+          ]}
+        />
       </PageContent>
     </PageContainer>
   );
@@ -138,7 +179,7 @@ function Estimation() {
     return (
       <Empty
         icon={Scale}
-        title="Not enough evidence yet"
+        title="Not enough finished tasks yet"
         text={
           e?.detail ??
           "Once you complete tasks that have an estimate and focus time, My OS learns how your estimates compare to reality."
@@ -190,50 +231,41 @@ function Profile() {
   const q = trpc.adaptation.profile.useQuery();
   if (q.isLoading) return <PageLoading />;
   const cats = q.data ? Object.entries(q.data.byCategory) : [];
-  return q.data ? (
+  return q.data && cats.length > 0 ? (
     <div className="flex flex-col gap-3">
       <Card className="flex flex-col gap-2 p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5">
-            <Text variant="heading-s">Profile maturity</Text>
+            <Text variant="heading-s">How well it knows you</Text>
             <Text variant="body-s" className="text-fg-muted">
-              {q.data.fieldCount} learned field{q.data.fieldCount === 1 ? "" : "s"} across{" "}
-              {cats.length} categories.
+              {q.data.fieldCount} learned field{q.data.fieldCount === 1 ? "" : "s"} so far.
             </Text>
           </div>
           <Text variant="heading-m">{Math.round(q.data.maturity * 100)}%</Text>
         </div>
         <Progress value={Math.round(q.data.maturity * 100)} />
       </Card>
-      {cats.length === 0 ? (
-        <Empty
-          icon={Fingerprint}
-          title="Nothing learned yet"
-          text="As you use the OS, confident preferences appear here with their evidence."
-        />
-      ) : (
-        cats.map(([category, fields]) => (
-          <Card key={category} className="flex flex-col gap-2 p-4">
-            <Text variant="body-m" className="capitalize">
-              {category.replace("_", " ")}
-            </Text>
-            {fields.map((f) => (
-              <div key={f.key} className="flex items-center justify-between gap-2">
-                <Text variant="body-s">
-                  {f.key.replace(/_/g, " ")}: <span className="text-fg">{String(f.value)}</span>
-                </Text>
-                <ConfidenceBadge level={f.confidence.level} />
-              </div>
-            ))}
-          </Card>
-        ))
-      )}
+      {cats.map(([category, fields]) => (
+        <Card key={category} className="flex flex-col gap-2 p-4">
+          <Text variant="body-m" className="capitalize">
+            {category.replace("_", " ")}
+          </Text>
+          {fields.map((f) => (
+            <div key={f.key} className="flex items-center justify-between gap-2">
+              <Text variant="body-s">
+                {f.key.replace(/_/g, " ")}: <span className="text-fg">{String(f.value)}</span>
+              </Text>
+              <ConfidenceBadge level={f.confidence.level} />
+            </div>
+          ))}
+        </Card>
+      ))}
     </div>
   ) : (
     <Empty
       icon={Fingerprint}
-      title="No profile yet"
-      text="Your learned profile will appear here."
+      title="Nothing learned yet"
+      text="Use the app for a week or two. Things like when you focus best will show up here."
     />
   );
 }
@@ -284,7 +316,7 @@ function Preferences() {
     <Empty
       icon={SlidersHorizontal}
       title="No preferences learned yet"
-      text="Confident, actionable preferences appear here once the OS has enough evidence."
+      text="These appear once there is enough to go on."
     />
   );
 }
@@ -319,8 +351,8 @@ function Habits() {
   ) : (
     <Empty
       icon={Repeat}
-      title="No habit models yet"
-      text="They form once enough completion history exists."
+      title="Nothing about habits yet"
+      text="Tick off habits for a couple of weeks to see how steady they are."
     />
   );
 }
@@ -347,8 +379,8 @@ function Routines() {
   ) : (
     <Empty
       icon={Sunrise}
-      title="No routines discovered yet"
-      text="They require repeated evidence before the OS is confident."
+      title="No routines spotted yet"
+      text="Things you do again and again at the same time will show up here."
     />
   );
 }
@@ -378,8 +410,8 @@ function Insights() {
   ) : (
     <Empty
       icon={Lightbulb}
-      title="No insights yet"
-      text="They appear once the OS is confident enough to explain a pattern."
+      title="No patterns yet"
+      text="They appear once something happens often enough to be sure."
     />
   );
 }
@@ -420,9 +452,11 @@ function Reviews() {
           <Section title="Emerging habits" items={weekly.data.emergingHabits} />
           <Section title="Risks" items={weekly.data.risks} />
           <Section title="Opportunities" items={weekly.data.opportunities} />
-          <Text variant="body-s" className="text-fg-muted">
-            Recommendation quality: {Math.round(weekly.data.recommendationQuality * 100)}%
-          </Text>
+          {weekly.data.recommendationQuality > 0 ? (
+            <Text variant="body-s" className="text-fg-muted">
+              Suggestions you found useful: {Math.round(weekly.data.recommendationQuality * 100)}%
+            </Text>
+          ) : null}
         </Card>
       ) : range === "monthly" && monthly.data ? (
         <Card className="flex flex-col gap-3 p-5">

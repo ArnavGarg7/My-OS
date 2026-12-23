@@ -18,7 +18,7 @@ describe("NotificationPreferences", () => {
     render(<NotificationPreferences preferences={defaultPreferences()} onUpdate={vi.fn()} />);
     expect(screen.getByText("Do not disturb")).toBeInTheDocument();
     expect(screen.getByText("Quiet hours")).toBeInTheDocument();
-    expect(screen.getByText("Weekend suppression")).toBeInTheDocument();
+    expect(screen.getByText("Quiet weekends")).toBeInTheDocument();
     expect(screen.getByText("Working hours only")).toBeInTheDocument();
   });
 
@@ -52,24 +52,19 @@ describe("NotificationPreferences", () => {
 });
 
 describe("NotificationSettings", () => {
-  it("renders the channel matrix header", () => {
+  it("only offers the phone, the one channel there is a choice about", () => {
     render(<NotificationSettings preferences={defaultPreferences()} onUpdate={vi.fn()} />);
-    expect(screen.getByText("Category")).toBeInTheDocument();
-    expect(screen.getByText("desktop")).toBeInTheDocument();
-    expect(screen.getByText("push")).toBeInTheDocument();
+    expect(screen.getByText("Also send to my phone")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Reminder desktop")).not.toBeInTheDocument();
   });
 
-  it("toggles a channel checkbox", async () => {
+  it("switches phone delivery for one kind", async () => {
     const onUpdate = vi.fn();
-    render(<NotificationSettings preferences={defaultPreferences()} onUpdate={onUpdate} />);
-    await userEvent.click(screen.getByLabelText("Reminder desktop"));
-    expect(onUpdate).toHaveBeenCalledWith({ category: { type: "reminder", desktop: true } });
-  });
-
-  it("reflects existing channel state", () => {
-    render(<NotificationSettings preferences={defaultPreferences()} onUpdate={vi.fn()} />);
-    // calendar.sound defaults true
-    expect((screen.getByLabelText("Calendar sound") as HTMLInputElement).checked).toBe(true);
+    const preferences = defaultPreferences();
+    const before = Boolean(preferences.categories.find((c) => c.type === "reminder")?.push);
+    render(<NotificationSettings preferences={preferences} onUpdate={onUpdate} />);
+    await userEvent.click(screen.getByLabelText("Reminder push"));
+    expect(onUpdate).toHaveBeenCalledWith({ category: { type: "reminder", push: !before } });
   });
 });
 

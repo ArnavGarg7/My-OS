@@ -42,14 +42,18 @@ export function StartPanel({
   onStart,
   pending,
   tasks = [],
+  defaultMinutes = 50,
 }: {
   onStart: (input: StartFocusInput) => void;
   pending: boolean;
+  /** The person's usual session length, from Settings. */
+  defaultMinutes?: number;
   /** Open tasks to anchor the session to (already ordered by priority). */
   tasks?: StartPanelTask[];
 }) {
   const [type, setType] = useState<SessionType>("deep_work");
-  const [minutes, setMinutes] = useState(50);
+  const [minutes, setMinutes] = useState(defaultMinutes);
+  const durations = [...new Set([...DURATIONS, defaultMinutes])].sort((a, b) => a - b);
   const [taskId, setTaskId] = useState<string>(NO_TASK);
 
   return (
@@ -99,7 +103,7 @@ export function StartPanel({
       </div>
 
       <div className="flex items-center gap-2">
-        {DURATIONS.map((d) => (
+        {durations.map((d) => (
           <Button
             key={d}
             size="sm"

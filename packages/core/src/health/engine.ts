@@ -71,13 +71,13 @@ export class HealthEngine {
     const s = this.summary(input);
     const sleepMinutes = s.sleep?.durationMinutes ?? 0;
     return {
-      readiness: s.readiness.score,
+      readiness: s.sleep ? s.readiness.score : null,
       recovery: s.recovery.status,
       sleepMinutes,
       energy: s.energy.level,
       hydrationPercent: s.hydration.completionPercent,
       lowSleep: sleepMinutes > 0 && sleepMinutes < MIN_HEALTHY_SLEEP_MINUTES,
-      highReadiness: s.readiness.score >= READINESS_BANDS.high,
+      highReadiness: s.sleep !== null && s.readiness.score >= READINESS_BANDS.high,
       nextWorkoutType: lastWorkoutType(input.recentWorkouts),
     };
   }

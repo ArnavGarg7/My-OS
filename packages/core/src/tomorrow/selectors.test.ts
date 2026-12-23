@@ -16,7 +16,7 @@ describe("stepList", () => {
     expect(list).toHaveLength(8);
     expect(list[0]!.step).toBe("review");
     expect(list[7]!.step).toBe("finalize");
-    expect(list[0]!.label).toBe("Today's Review");
+    expect(list[0]!.label).toBe("How today went");
   });
 });
 

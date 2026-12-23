@@ -27,7 +27,7 @@ export function biggestRisk(ctx: ChiefContext): string | null {
     const d = ctx.disruptions[0]!;
     return `Your plan was disrupted: ${d.detail}.`;
   }
-  if (uninterrupted.length === 1) {
+  if (uninterrupted.length === 1 && ctx.calendarEvents.length >= 3) {
     return "Only one uninterrupted focus block exists today — protect it.";
   }
   if (uninterrupted.length === 0 && ctx.tasks.some((t) => (t.estimateMin ?? 0) >= 60)) {
@@ -36,7 +36,8 @@ export function biggestRisk(ctx: ChiefContext): string | null {
   const overdue = ctx.tasks.filter(
     (t) => t.dueAt && new Date(t.dueAt).getTime() < new Date(ctx.now).getTime(),
   );
-  if (overdue.length > 0) return `${overdue.length} task(s) are overdue.`;
+  if (overdue.length > 0)
+    return overdue.length === 1 ? "1 task is overdue." : `${overdue.length} tasks are overdue.`;
   return null;
 }
 

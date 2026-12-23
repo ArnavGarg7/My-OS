@@ -8,7 +8,6 @@ import {
   Card,
   Field,
   Input,
-  MonoLabel,
   Select,
   SelectContent,
   SelectItem,
@@ -105,7 +104,7 @@ export function FoodLogger({ date }: { date: string }) {
     <Card variant="section" padding="md" className="space-y-3">
       <div className="flex items-center gap-2">
         <Sparkles size={15} aria-hidden className="text-accent" />
-        <MonoLabel tone="subtle">Log food</MonoLabel>
+        <Text variant="heading-s">What did you eat?</Text>
       </div>
 
       {/* Utterance input + voice + meal + planned */}
@@ -115,6 +114,8 @@ export function FoodLogger({ date }: { date: string }) {
             <Input
               value={text}
               onChange={(e) => setText(e.target.value)}
+              className="min-w-0 flex-1"
+              aria-label="What did you eat?"
               placeholder="e.g. 2 eggs and a bowl of rice"
               onKeyDown={(e) => {
                 if (e.key === "Enter") resolve();
@@ -145,14 +146,14 @@ export function FoodLogger({ date }: { date: string }) {
           </SelectContent>
         </Select>
         <Button onClick={resolve} loading={n.resolveMeal.isPending} disabled={!text.trim()}>
-          Resolve
+          Look up
         </Button>
       </div>
 
       <label className="text-body-s flex w-fit items-center gap-2">
         <input type="checkbox" checked={planned} onChange={(e) => setPlanned(e.target.checked)} />
         <Text variant="body-s" tone="muted">
-          Planned meal (not eaten yet)
+          I haven't eaten this yet
         </Text>
       </label>
 

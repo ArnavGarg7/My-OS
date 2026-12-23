@@ -67,10 +67,12 @@ export async function gatherWatcherInputs(
   // CalendarWatcher → meeting load + freed window (gap from now to the next meeting).
   const meetingsToday = meetings.filter((m) => localDateISO(new Date(m.startAt)) === date).length;
   const nextMeeting = meetings.find((m) => new Date(m.startAt).getTime() > now.getTime());
-  const windowEnd = nextMeeting
-    ? new Date(nextMeeting.startAt).getTime()
-    : now.getTime() + 120 * 60_000;
-  const freedMinutes = Math.max(0, Math.round((windowEnd - now.getTime()) / 60_000));
+  // A gap is only worth mentioning before a meeting and with something to do in it. An empty calendar
+  // is not a window that "just opened up".
+  const freedMinutes =
+    nextMeeting && deadlines.length > 0
+      ? Math.max(0, Math.round((new Date(nextMeeting.startAt).getTime() - now.getTime()) / 60_000))
+      : 0;
 
   // HealthWatcher → readiness (drives burnout risk + deep-work opportunity).
   const readiness = health ? health.readiness : null;

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { NotebookPen, ScrollText } from "lucide-react";
-import { Button } from "@myos/ui";
+import { Button, cn, EmptyState } from "@myos/ui";
 import { PageContainer, PageContent, PageLoading } from "@/components/framework";
 import { useModal } from "@/lib/framework";
 import { useShellStore } from "@/lib/shell/store";
@@ -37,6 +37,12 @@ export function JournalPage() {
 
   if (journal.isLoading) return <PageLoading label="Opening your journal…" />;
 
+  const writeFrom = (prompt: string) => {
+    setSeed(`${prompt}\n\n`);
+    setMode("write");
+    journal.select(null);
+  };
+
   const startReflection = () =>
     open(
       () => (
@@ -54,7 +60,7 @@ export function JournalPage() {
         <div className="border-border flex flex-wrap items-center gap-2 border-b p-3">
           <Button
             size="sm"
-            variant={mode === "write" ? "secondary" : "ghost"}
+            variant={mode === "write" ? "secondary" : "primary"}
             onClick={() => {
               setMode("write");
               journal.select(null);
@@ -67,9 +73,11 @@ export function JournalPage() {
             <ScrollText size={14} aria-hidden />
             Reflect
           </Button>
-          <div className="min-w-40 flex-1">
-            <JournalSearch value={journal.query} onChange={journal.setQuery} />
-          </div>
+          {journal.entries.length > 5 ? (
+            <div className="min-w-40 flex-1">
+              <JournalSearch value={journal.query} onChange={journal.setQuery} />
+            </div>
+          ) : null}
         </div>
 
         <div className="flex min-h-0 flex-1">
@@ -90,6 +98,21 @@ export function JournalPage() {
                 onArchive={() => journal.archive(journal.selected!.id)}
                 onDelete={() => journal.remove(journal.selected!.id)}
               />
+            ) : journal.entries.length === 0 ? (
+              <EmptyState
+                icon={NotebookPen}
+                title="How was today?"
+                description="A line or two is enough. Pick a question if you don't know where to start."
+                action={
+                  <div className="flex flex-col items-stretch gap-2">
+                    {journal.prompts.slice(0, 3).map((q) => (
+                      <Button key={q.id} variant="secondary" onClick={() => writeFrom(q.text)}>
+                        {q.text}
+                      </Button>
+                    ))}
+                  </div>
+                }
+              />
             ) : (
               <JournalHistory
                 entries={journal.view}
@@ -99,16 +122,14 @@ export function JournalPage() {
             )}
           </div>
 
-          <aside className="border-border hidden w-72 shrink-0 flex-col gap-5 overflow-y-auto border-l p-4 lg:flex">
+          <aside
+            className={cn(
+              "border-border hidden w-72 shrink-0 flex-col gap-5 overflow-y-auto border-l p-4",
+              journal.entries.length > 0 && "lg:flex",
+            )}
+          >
             <JournalQuickCapture onCapture={journal.create} />
-            <PromptSection
-              prompts={journal.prompts}
-              onPick={(text) => {
-                setSeed(text + "\n\n");
-                setMode("write");
-                journal.select(null);
-              }}
-            />
+            <PromptSection prompts={journal.prompts} onPick={writeFrom} />
           </aside>
         </div>
       </PageContent>

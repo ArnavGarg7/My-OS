@@ -65,12 +65,9 @@ export function useInbox() {
     onSuccess: (result) => {
       refresh();
       if (result.duplicates.length > 0) {
-        toaster.info(
-          "Captured — possible duplicate",
-          `Matched ${result.duplicates.length} recent item(s).`,
-        );
+        toaster.info("Saved. You may have this already", "Something very similar is in the inbox.");
       } else {
-        toaster.success("Captured to Inbox");
+        toaster.success("Saved to Inbox");
       }
     },
     onError: (e) => toaster.error("Couldn't capture", e.message),

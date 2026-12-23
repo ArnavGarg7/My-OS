@@ -179,7 +179,7 @@ describe("buildContext", () => {
     h.healthSignals.mockRejectedValue(new Error("db down"));
     const ctx = await service.buildContext(db, TZ, D("2026-07-07T20:00:00Z"));
     expect(ctx.review.tasksCompleted).toBe(0);
-    expect(ctx.review.healthReadiness).toBe(0);
+    expect(ctx.review.healthReadiness).toBeNull();
   });
 
   it("excludes completed tasks from carry-forward + priorities", async () => {

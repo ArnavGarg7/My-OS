@@ -138,7 +138,7 @@ export const NAV_SECTIONS: NavSection[] = [
         label: "Projects",
         href: "/projects",
         icon: FolderKanban,
-        description: "Goals, milestones, and momentum.",
+        description: "Bigger work with several parts.",
       },
       {
         label: "College",
@@ -174,7 +174,7 @@ export const NAV_SECTIONS: NavSection[] = [
         label: "Nutrition",
         href: "/nutrition",
         icon: Salad,
-        description: "Food log, calories & macros, water, weight, and nutrition goals.",
+        description: "Meals, water and weight.",
       },
       {
         label: "Finance",
@@ -186,7 +186,7 @@ export const NAV_SECTIONS: NavSection[] = [
         label: "Knowledge",
         href: "/knowledge",
         icon: Brain,
-        description: "Your second brain — notes, wiki, reading, and memory.",
+        description: "Notes, books, courses and flashcards.",
       },
       {
         label: "Routines & care",
@@ -213,18 +213,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: "What to do next, and why.",
       },
       {
-        label: "Overview",
-        href: "/command-center",
-        icon: LayoutGrid,
-        description: "Everything at a glance.",
-      },
-      {
-        label: "Signals",
-        href: "/signals",
-        icon: Radar,
-        description: "Risks and openings worth knowing about.",
-      },
-      {
         label: "Predictions",
         href: "/prediction",
         icon: TrendingUp,
@@ -240,13 +228,13 @@ export const NAV_SECTIONS: NavSection[] = [
         label: "Analytics",
         href: "/analytics",
         icon: BarChart3,
-        description: "How you are actually doing — focus, productivity, and trends.",
+        description: "Charts of what you've got done.",
       },
       {
         label: "Timeline",
         href: "/timeline",
         icon: Milestone,
-        description: "The story of your progress.",
+        description: "Everything you've done, in order.",
       },
       {
         label: "Life balance",
@@ -279,12 +267,6 @@ export const NAV_SECTIONS: NavSection[] = [
         description: "Link Google, GitHub and other services.",
       },
       {
-        label: "Automation",
-        href: "/automation",
-        icon: Zap,
-        description: "Rules that run on their own.",
-      },
-      {
         label: "AI Settings",
         href: "/ai/settings",
         icon: Bot,
@@ -301,6 +283,30 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/vault",
         icon: KeyRound,
         description: "End-to-end encrypted notes only you can read.",
+      },
+    ],
+  },
+  {
+    label: "Advanced",
+    blurb: "How the app works underneath. You rarely need these.",
+    items: [
+      {
+        label: "Overview",
+        href: "/command-center",
+        icon: LayoutGrid,
+        description: "Everything at a glance.",
+      },
+      {
+        label: "Signals",
+        href: "/signals",
+        icon: Radar,
+        description: "Risks and openings worth knowing about.",
+      },
+      {
+        label: "Automation",
+        href: "/automation",
+        icon: Zap,
+        description: "Rules that run on their own.",
       },
       {
         label: "Autopilot",

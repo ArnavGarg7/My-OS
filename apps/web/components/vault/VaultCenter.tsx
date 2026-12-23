@@ -43,7 +43,7 @@ export function VaultCenter() {
       <PageHeader
         eyebrow={<MonoLabel tone="subtle">System · Secure Vault</MonoLabel>}
         title="Secure Vault"
-        description="End-to-end encrypted notes. Encrypted on this device with your passphrase — the server only ever stores ciphertext, and the OS/AI can never read them. That also means: no search, and if you lose your passphrase and recovery code, the notes are gone."
+        description="Notes locked on this device with your own passphrase. Nobody else can read them, not even the server or the AI. They can't be searched, and if you lose both the passphrase and the recovery code, they are gone."
       />
       {!status.data?.setUp ? (
         <SetupPanel onDone={() => void status.refetch()} />

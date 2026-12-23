@@ -23,13 +23,13 @@ export function StudioSidebar({
       {state ? (
         <div className="border-border flex flex-col gap-1 border-t pt-3">
           <Text variant="label" tone="subtle">
-            Emerging plan
+            So far
           </Text>
           <Text variant="caption" tone="subtle">
-            {state.priorities.top.length} priorities · {state.carryForward.total} carrying
+            {state.priorities.top.length} priorities · {state.carryForward.total} to carry over
           </Text>
           <Text variant="caption" tone="subtle">
-            Readiness {state.readiness.score} · checklist {state.checklist.percent}%
+            Checklist {state.checklist.percent}%
           </Text>
         </div>
       ) : null}

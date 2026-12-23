@@ -125,16 +125,12 @@ export function NextActionHero({ data }: { data: NowData }) {
           <div className="flex flex-wrap items-center gap-2">
             {primary}
             <Button variant="secondary" onClick={() => setShowWhy((s) => !s)}>
-              {showWhy ? "Hide reasoning" : "Explain"}
+              {showWhy ? "Hide" : "Why this?"}
             </Button>
           </div>
           {data.provider.provider !== "local" ? (
             <MonoLabel tone="subtle">via {data.provider.provider}</MonoLabel>
-          ) : (
-            <MonoLabel tone="subtle" bead>
-              grounded · local
-            </MonoLabel>
-          )}
+          ) : null}
         </div>
 
         {showWhy ? (
@@ -162,7 +158,7 @@ export function NextActionHeroSkeleton() {
             Next action
           </span>
           <MonoLabel tone="subtle" bead>
-            the Chief is reading your day
+            Reading your day
           </MonoLabel>
         </div>
         <Skeleton className="h-7 w-2/3" />

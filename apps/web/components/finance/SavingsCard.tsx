@@ -20,7 +20,7 @@ export function SavingsCard({
   if (goals.length === 0) {
     return (
       <Text variant="body-s" tone="subtle">
-        No savings goals — set one to track your progress.
+        Saving for something? Add it and put money towards it.
       </Text>
     );
   }

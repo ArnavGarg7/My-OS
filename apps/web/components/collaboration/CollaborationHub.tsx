@@ -35,7 +35,7 @@ export function CollaborationHub() {
       <PageHeader
         eyebrow="Work"
         title="Collaboration"
-        description="Bring people into your OS. Share projects, assign work, and discuss it where the work lives."
+        description="Share a project with someone, hand out tasks and talk about them."
       />
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
@@ -102,7 +102,7 @@ function PeopleSection() {
       {list.length === 0 ? (
         <EmptyState
           icon={<Users2 size={20} aria-hidden />}
-          title="Your OS is still private."
+          title="Just you for now"
           body="Add someone above when you're ready to work together. Nothing you have is shared until you share it."
         />
       ) : (
@@ -183,7 +183,7 @@ function SharedWorkSection() {
       {shared.length === 0 ? (
         <EmptyState
           icon={<Share2 size={20} aria-hidden />}
-          title="Nothing shared yet."
+          title="Nothing shared yet"
           body="Share a project above to start collaborating. Your other projects stay private."
         />
       ) : (

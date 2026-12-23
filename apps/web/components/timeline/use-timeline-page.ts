@@ -16,16 +16,14 @@ export function useTimelinePage() {
 
   const [sources, setSources] = useState<TimelineSource[]>([]);
   const [grouping, setGrouping] = useState<Grouping>("day");
-  const [minImportance, setMinImportance] = useState(0);
   const [query, setQuery] = useState("");
 
   const feedInput = useMemo(
     () => ({
       grouping,
       ...(sources.length ? { sources } : {}),
-      ...(minImportance > 0 ? { minImportance } : {}),
     }),
-    [grouping, sources, minImportance],
+    [grouping, sources],
   );
 
   const feedQuery = trpc.timeline.feed.useQuery(feedInput);
@@ -37,6 +35,10 @@ export function useTimelinePage() {
   const searching = query.trim().length > 0;
   const groups = feedQuery.data?.groups ?? [];
   const events = searching ? (searchQuery.data ?? []) : (feedQuery.data?.events ?? []);
+
+  // From the unfiltered feed, so picking one filter does not hide the others.
+  const everything = trpc.timeline.feed.useQuery({ grouping });
+  const available = [...new Set((everything.data?.events ?? []).map((e) => e.source))];
 
   const toggleSource = (source: TimelineSource) =>
     setSources((prev) =>
@@ -53,15 +55,13 @@ export function useTimelinePage() {
     toggleSource,
     grouping,
     setGrouping,
-    minImportance,
-    setMinImportance,
+    available,
     query,
     setQuery,
     selectedId,
     select: (id: string | null) => setSelectedId(id),
     clearFilters: () => {
       setSources([]);
-      setMinImportance(0);
       setQuery("");
     },
   };

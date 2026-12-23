@@ -33,7 +33,7 @@ export function buildDayReview(input: DayReviewInput, planningDate: string): Day
     deepWorkMinutes: input.deepWorkMinutes,
     calendarCompletion: clamp(input.calendarCompletion),
     goalProgress: clamp(input.goalProgress),
-    healthReadiness: clamp(input.healthReadiness),
+    healthReadiness: input.healthReadiness === null ? null : clamp(input.healthReadiness),
     journalCompleted: input.journalCompleted,
     headline,
   };

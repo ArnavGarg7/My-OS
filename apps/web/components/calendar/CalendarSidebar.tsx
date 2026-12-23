@@ -33,22 +33,28 @@ export function CalendarSidebar({ cal }: { cal: ReturnType<typeof useCalendar> }
 
       <section className="flex flex-col gap-1">
         <Text variant="label" tone="subtle">
-          Free / Busy
+          How busy
         </Text>
         <Text variant="body-s" tone="muted">
-          {fb ? `${fb.busyPercent}% busy · ${fb.freeMinutes} min free` : "—"}
+          {fb && fb.busyPercent > 0
+            ? `${fb.busyPercent}% busy · ${Math.round(fb.freeMinutes / 30) / 2}h free`
+            : "Nothing booked"}
         </Text>
         <Text variant="caption" tone="subtle">
-          {fb ? `${fb.meetingMinutes} min meetings · ${fb.focusMinutes} min focus` : ""}
+          {fb && fb.busyPercent > 0
+            ? `${fb.meetingMinutes} min of meetings · ${fb.focusMinutes} min of focus`
+            : ""}
         </Text>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <Text variant="label" tone="subtle">
-          Conflicts
-        </Text>
-        <CalendarConflicts conflicts={cal.conflicts} />
-      </section>
+      {cal.conflicts.length > 0 ? (
+        <section className="flex flex-col gap-2">
+          <Text variant="label" tone="subtle">
+            Clashes
+          </Text>
+          <CalendarConflicts conflicts={cal.conflicts} />
+        </section>
+      ) : null}
 
       <CalendarExternal />
     </div>

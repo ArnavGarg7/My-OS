@@ -62,7 +62,7 @@ describe("DayReview", () => {
   it("renders the headline + key stats", () => {
     render(<DayReview review={review()} />);
     expect(screen.getByText("A strong day.")).toBeInTheDocument();
-    expect(screen.getByText("82%")).toBeInTheDocument();
+    expect(screen.getByText("77%")).toBeInTheDocument();
     expect(screen.getByText("2h 30m")).toBeInTheDocument();
   });
   it("shows journal done", () => {
@@ -321,14 +321,14 @@ describe("TomorrowChecklist", () => {
 describe("StudioStepper + StudioProgress", () => {
   it("renders all eight steps + highlights the active", () => {
     render(<StudioStepper current="priorities" onStep={vi.fn()} />);
-    expect(screen.getByText("Today's Review")).toBeInTheDocument();
-    const active = screen.getByText("Choose Priorities").closest("button");
+    expect(screen.getByText("How today went")).toBeInTheDocument();
+    const active = screen.getByText("Pick priorities").closest("button");
     expect(active).toHaveAttribute("aria-current", "step");
   });
   it("jumps to a step on click", async () => {
     const onStep = vi.fn();
     render(<StudioStepper current="priorities" onStep={onStep} />);
-    await userEvent.click(screen.getByText("Today's Review"));
+    await userEvent.click(screen.getByText("How today went"));
     expect(onStep).toHaveBeenCalledWith("review");
   });
   it("shows step position + percent", () => {

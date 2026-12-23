@@ -4,7 +4,7 @@ import { MoonStar } from "lucide-react";
 import { Badge, Progress, Text } from "@myos/ui";
 import { statusLabel } from "@myos/core/tomorrow";
 import { trpc } from "@/lib/trpc/client";
-import { STATUS_VARIANT, readinessTone } from "./tomorrow-icons";
+import { STATUS_VARIANT } from "./tomorrow-icons";
 
 /**
  * Tomorrow Studio context panel (Sprint 3.1). A compact snapshot of the emerging
@@ -35,10 +35,7 @@ export function StudioContextPanel() {
           </div>
           <div className="flex flex-col gap-1">
             <Text variant="body-s">
-              {c.priorityCount} priorities · {c.carryForwardCount} carrying
-            </Text>
-            <Text variant="caption" tone="subtle">
-              Readiness <span className={readinessTone(c.readinessScore)}>{c.readinessScore}</span>
+              {c.priorityCount} priorities · {c.carryForwardCount} to carry over
             </Text>
           </div>
           <div>
@@ -50,7 +47,7 @@ export function StudioContextPanel() {
         </div>
       ) : (
         <Text variant="body-s" tone="subtle">
-          Open Tomorrow Studio to plan your evening.
+          Open Tomorrow to plan your evening.
         </Text>
       )}
     </div>

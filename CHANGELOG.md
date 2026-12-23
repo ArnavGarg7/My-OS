@@ -16,16 +16,29 @@ All notable changes to My OS are documented here. The format follows
 
 - Goals have steps: add them, tick them off, and progress follows. Before, nothing could move a goal off 0%.
 - Ready-made routines to start from, and a length for each routine step.
+- Finance: add budgets, subscriptions and savings goals on the page. Before, there was no way to add them.
+- Knowledge: edit and delete notes.
 
 ### Changed
 
 - Goals, Knowledge, Routines & care, Resources and Analytics: zeros are hidden, rarely used tabs are under
   More, and an empty page says what to do first.
 - Analytics scores only what you log. Unused areas no longer show a red score or pull the overall one down.
-- Menu reduced to six everyday items; everything else is under More.
+- Menu reduced to six everyday items; everything else is under More, with the technical pages in Advanced.
+- The same clean-up on every other page: empty pages offer one thing to do, search and filters wait until
+  there is something to search, zeros are hidden, and wording is plain.
+- Readiness, habit consistency and life balance stay blank until there is data for them.
+- "Decisions waiting" counts only what something real triggered.
+- Settings that did nothing are gone (locale, currency, date format, compact mode, sounds, desktop alerts).
+  Focus length and Reduced motion now work.
+- AI Settings no longer shows a daily spending limit, because nothing enforced it.
 
 ### Fixed
 
+- The Add window was wider than the phone, which cut off its send button.
+- "Save something" in Inbox made a task instead of an inbox item.
+- The same alert popped up again each time the app was opened, and grouped alerts didn't say what about.
+- Prediction titles were cut to a letter or two on phones; untitled journal entries all looked alike.
 - Tasks, habits, water and spending added from Today or Ask AI were missing from Timeline and Analytics.
 - Spending inside a budget lowered the finance score; a goal set today was already "behind".
 - Headings and descriptions ran together on many pages.

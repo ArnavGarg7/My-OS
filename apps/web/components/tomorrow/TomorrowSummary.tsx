@@ -33,10 +33,9 @@ export function TomorrowSummary({
 }) {
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-3 gap-3">
         <StatBlock label="Priorities" value={String(state.priorities.top.length)} />
-        <StatBlock label="Carrying" value={String(state.carryForward.total)} />
-        <StatBlock label="Readiness" value={String(state.readiness.score)} />
+        <StatBlock label="Carrying over" value={String(state.carryForward.total)} />
         <StatBlock label="Checklist" value={`${state.checklist.percent}%`} />
       </div>
 
@@ -67,7 +66,7 @@ export function TomorrowSummary({
       <div className="flex flex-wrap gap-2">
         <Button onClick={onFinalize} disabled={!canFinalize || locked} loading={pending ?? false}>
           <Sunrise size={14} aria-hidden />
-          Finalize tomorrow
+          Finish
         </Button>
         <Button variant="secondary" onClick={onLock} disabled={!state.ready}>
           <Lock size={14} aria-hidden />

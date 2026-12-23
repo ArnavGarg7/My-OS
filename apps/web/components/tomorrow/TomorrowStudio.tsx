@@ -16,7 +16,6 @@ import { TomorrowReadiness } from "./TomorrowReadiness";
 import { TomorrowChecklist } from "./TomorrowChecklist";
 import { TomorrowSummary } from "./TomorrowSummary";
 import { FocusReviewStats } from "@/components/focus/FocusReviewStats";
-import { AutomationSuggestions } from "@/components/automation/AutomationSuggestions";
 import { TomorrowOrchestration } from "./TomorrowOrchestration";
 import { TomorrowKnowledge } from "./TomorrowKnowledge";
 import { TomorrowLife } from "./TomorrowLife";
@@ -44,7 +43,6 @@ export function TomorrowStudio() {
           <div className="flex flex-col gap-4">
             <DayReview review={state.review} />
             <FocusReviewStats />
-            <AutomationSuggestions />
           </div>
         );
       case "carry_forward":

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { Button, Input, Text } from "@myos/ui";
+import { Button, Input } from "@myos/ui";
 import { parseTransaction, type CreateTransactionInputSchema } from "@myos/core/finance";
 
 /**
@@ -40,8 +40,9 @@ export function QuickTransaction({
         <Input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Spent 450 on groceries…"
+          placeholder="spent 450 on groceries, or received 5000 from dad"
           aria-label="Quick transaction"
+          className="min-w-0 flex-1"
           onKeyDown={(e) => e.key === "Enter" && submit()}
           disabled={!accountId}
         />
@@ -50,11 +51,6 @@ export function QuickTransaction({
           Add
         </Button>
       </div>
-      {!accountId && (
-        <Text variant="caption" tone="subtle">
-          Select an account to log transactions.
-        </Text>
-      )}
     </div>
   );
 }

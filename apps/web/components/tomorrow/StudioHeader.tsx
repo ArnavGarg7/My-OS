@@ -20,13 +20,18 @@ export function StudioHeader({
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <MoonStar size={18} aria-hidden className="text-accent" />
-        <Text variant="heading-m">Tomorrow Studio</Text>
+        <Text variant="heading-m">Plan tomorrow</Text>
         <Badge size="sm" variant={STATUS_VARIANT[status]}>
           {statusLabel(status)}
         </Badge>
         {targetDate ? (
           <Text variant="caption" tone="subtle" className="ml-auto">
-            Planning {targetDate}
+            For{" "}
+            {new Date(`${targetDate}T12:00:00`).toLocaleDateString([], {
+              weekday: "long",
+              day: "numeric",
+              month: "short",
+            })}
           </Text>
         ) : null}
       </div>

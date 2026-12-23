@@ -17,18 +17,15 @@ import {
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
+import { Badge, Button, Card, EmptyState, Text } from "@myos/ui";
 import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  Text,
-} from "@myos/ui";
-import { PageContainer, PageContent, PageHeader, PageLoading } from "@/components/framework";
+  PageContainer,
+  PageContent,
+  PageHeader,
+  PageLoading,
+  PageTabs,
+  QuickStats,
+} from "@/components/framework";
 import { trpc, type RouterOutputs } from "@/lib/trpc/client";
 
 /**
@@ -106,33 +103,42 @@ export function PredictionCenter() {
     <PageContainer aurora>
       <PageHeader
         title="Predictions"
-        description="The Predictive Intelligence Engine — deterministic forecasts of what's likely to happen. The OS predicts; the AI only explains. Nothing here changes your plans."
+        description="What's likely to happen, worked out from your own history."
       />
       <PageContent stagger className="pb-10">
-        <Tabs defaultValue="feed" className="flex flex-col gap-6">
-          <TabsList className="self-start">
-            <TabsTrigger value="feed">Forecasts</TabsTrigger>
-            <TabsTrigger value="risks">Risks</TabsTrigger>
-            <TabsTrigger value="opportunities">Opportunities</TabsTrigger>
-            <TabsTrigger value="timeline">Timeline</TabsTrigger>
-            <TabsTrigger value="simulate">Simulate</TabsTrigger>
-          </TabsList>
-          <TabsContent value="feed">
-            <ForecastFeed />
-          </TabsContent>
-          <TabsContent value="risks">
-            <RiskForecasts />
-          </TabsContent>
-          <TabsContent value="opportunities">
-            <OpportunityForecasts />
-          </TabsContent>
-          <TabsContent value="timeline">
-            <PredictionTimeline />
-          </TabsContent>
-          <TabsContent value="simulate">
-            <ScenarioSimulator />
-          </TabsContent>
-        </Tabs>
+        <PageTabs
+          main={[
+            {
+              value: "feed",
+              label: "What to expect",
+              content: (
+                <>
+                  <ForecastFeed />
+                </>
+              ),
+            },
+            {
+              value: "simulate",
+              label: "What if",
+              content: (
+                <>
+                  <ScenarioSimulator />
+                </>
+              ),
+            },
+          ]}
+          more={[
+            {
+              value: "timeline",
+              label: "History",
+              content: (
+                <>
+                  <PredictionTimeline />
+                </>
+              ),
+            },
+          ]}
+        />
       </PageContent>
     </PageContainer>
   );
@@ -144,7 +150,7 @@ function ForecastCard({ p }: { p: Prediction }) {
   const OutlookIcon = OUTLOOK_ICON[p.outlook] ?? CircleDashed;
   return (
     <Card className="flex flex-col gap-2 p-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="bg-elevated text-fg-muted flex size-8 shrink-0 items-center justify-center rounded-md">
             <KindIcon size={16} aria-hidden />
@@ -153,19 +159,20 @@ function ForecastCard({ p }: { p: Prediction }) {
             <OutlookIcon size={12} aria-hidden className="mr-1 inline" />
             {OUTLOOK_LABEL[p.outlook] ?? p.outlook.replace("_", " ")}
           </Badge>
-          <Text variant="body-m" className="truncate">
-            {p.explanation.headline}
-          </Text>
         </div>
         <div className="flex items-center gap-1.5">
           <Badge variant="neutral">{KIND_LABEL[p.kind] ?? p.kind}</Badge>
           <ConfidenceBadge level={p.confidence.level} score={p.confidence.score} />
         </div>
       </div>
+      <Text variant="body-m" className="block">
+        {p.explanation.headline}
+      </Text>
       <div className="flex items-center gap-2">
         <Text variant="body-s" className="text-fg-muted">
-          horizon {p.horizonDays}d
-          {p.targetDate ? ` · by ${new Date(p.targetDate).toLocaleDateString()}` : ""}
+          {p.targetDate
+            ? `By ${new Date(p.targetDate).toLocaleDateString()}`
+            : `Next ${p.horizonDays} days`}
         </Text>
         <Button variant="ghost" size="sm" onClick={() => setOpen((o) => !o)}>
           {open ? "Hide" : "Why?"}
@@ -195,19 +202,6 @@ function ForecastCard({ p }: { p: Prediction }) {
   );
 }
 
-function Metric({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="border-border bg-elevated flex min-w-28 flex-col gap-0.5 rounded-lg border px-4 py-2.5">
-      <Text variant="body-s" className="text-fg-muted">
-        {label}
-      </Text>
-      <Text variant="heading-s" className="tabular-nums">
-        {value}
-      </Text>
-    </div>
-  );
-}
-
 function Empty({
   icon = TrendingUp,
   title,
@@ -226,12 +220,13 @@ function ForecastFeed() {
   const d = q.data;
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <Metric label="Forecasts" value={d?.counts.total ?? 0} />
-        <Metric label="At risk" value={d?.counts.risks ?? 0} />
-        <Metric label="Opportunities" value={d?.counts.opportunities ?? 0} />
-        <Metric label="On track" value={d?.counts.onTrack ?? 0} />
-      </div>
+      <QuickStats
+        items={[
+          { label: "At risk", value: d?.counts.risks ?? 0 },
+          { label: "On track", value: d?.counts.onTrack ?? 0 },
+          { label: "Openings", value: d?.counts.opportunities ?? 0 },
+        ]}
+      />
       {d && d.predictions.length > 0 ? (
         <div className="flex flex-col gap-3">
           {d.predictions.map((p) => (
@@ -240,49 +235,11 @@ function ForecastFeed() {
         </div>
       ) : (
         <Empty
-          title="No forecasts yet"
-          text="As your history accumulates, deterministic predictions appear here."
+          title="Nothing to predict yet"
+          text="Give a task or goal a due date and finish a few tasks. Then you'll see what is likely to be late."
         />
       )}
     </div>
-  );
-}
-
-function RiskForecasts() {
-  const q = trpc.prediction.current.useQuery();
-  if (q.isLoading) return <PageLoading />;
-  const risks = q.data?.risks ?? [];
-  return risks.length > 0 ? (
-    <div className="flex flex-col gap-3">
-      {risks.map((p) => (
-        <ForecastCard key={p.id} p={p} />
-      ))}
-    </div>
-  ) : (
-    <Empty
-      icon={AlertTriangle}
-      title="No forecast risks"
-      text="Deadlines, workload and habits all look likely to hold."
-    />
-  );
-}
-
-function OpportunityForecasts() {
-  const q = trpc.prediction.current.useQuery();
-  if (q.isLoading) return <PageLoading />;
-  const opps = q.data?.opportunities ?? [];
-  return opps.length > 0 ? (
-    <div className="flex flex-col gap-3">
-      {opps.map((p) => (
-        <ForecastCard key={p.id} p={p} />
-      ))}
-    </div>
-  ) : (
-    <Empty
-      icon={Sparkles}
-      title="No forecast opportunities"
-      text="Upcoming free time and healthy schedules will surface here."
-    />
   );
 }
 
@@ -291,7 +248,7 @@ function PredictionTimeline() {
   if (q.isLoading) return <PageLoading />;
   return (
     <Card className="flex flex-col gap-2 p-5">
-      <Text variant="heading-s">Prediction timeline (past → now → forecast)</Text>
+      <Text variant="heading-s">Past, now and next</Text>
       <div className="divide-border flex flex-col divide-y">
         {q.data?.points.map((pt, i) => (
           <div key={i} className="flex items-center justify-between py-2">
@@ -328,10 +285,9 @@ function ScenarioSimulator() {
   const sim = trpc.prediction.simulate.useMutation();
   return (
     <Card className="flex flex-col gap-3 p-5">
-      <Text variant="heading-s">Scenario simulator</Text>
+      <Text variant="heading-s">Try a change</Text>
       <Text variant="body-s" className="text-fg-muted">
-        Try a hypothetical change against your current forecast. Nothing is modified — this is a
-        pure what-if.
+        See what would happen. Nothing is actually changed.
       </Text>
       <div className="flex flex-wrap gap-2">
         {SCENARIOS.map((s) => (
@@ -371,7 +327,7 @@ function ScenarioSimulator() {
         </div>
       ) : sim.data && !sim.data.result ? (
         <Text variant="body-s" className="text-fg-muted">
-          No baseline forecast to simulate against yet.
+          There is nothing to compare with yet. This works once you have some forecasts.
         </Text>
       ) : null}
     </Card>

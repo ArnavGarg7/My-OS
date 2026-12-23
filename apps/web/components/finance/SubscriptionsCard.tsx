@@ -19,14 +19,14 @@ export function SubscriptionsCard({
   const active = subscriptions.filter((s) => s.active);
   return (
     <div className="flex flex-col gap-3">
-      {summary && (
+      {summary && active.length > 0 && (
         <Text variant="body-s" tone="subtle">
           {formatMoney(summary.monthlyRecurring)}/mo · {formatMoney(summary.yearlyRecurring)}/yr
         </Text>
       )}
       {active.length === 0 ? (
         <Text variant="body-s" tone="subtle">
-          No active subscriptions.
+          Add the things you pay for regularly, so you see them coming.
         </Text>
       ) : (
         <ul className="flex flex-col gap-1.5">

@@ -14,12 +14,11 @@ export function HealthProviderBridge({ children }: { children: ReactNode }) {
 
   const value = useMemo<HealthSlotSummary>(() => {
     const s = summary.data;
-    if (!s) {
+    // Without sleep the numbers are defaults, so the slot stays hidden.
+    if (!s || !s.sleep) {
       return { available: false, energy: null, recoveryPercent: null, headline: null };
     }
-    const sleepText = s.sleep
-      ? `${Math.floor(s.sleep.durationMinutes / 60)}h ${(s.sleep.durationMinutes % 60).toString().padStart(2, "0")}m`
-      : "—";
+    const sleepText = `${Math.floor(s.sleep.durationMinutes / 60)}h ${(s.sleep.durationMinutes % 60).toString().padStart(2, "0")}m`;
     return {
       available: true,
       energy: s.energy.level,

@@ -33,8 +33,8 @@ export function carryForwardHeadline(list: CarryForwardList): string {
   if (list.byKind.task) parts.push(`${list.byKind.task} task${list.byKind.task === 1 ? "" : "s"}`);
   if (list.byKind.milestone) parts.push(`${list.byKind.milestone} milestone(s)`);
   if (list.byKind.decision) parts.push(`${list.byKind.decision} decision(s)`);
-  if (list.byKind.inbox) parts.push(`${list.byKind.inbox} inbox item(s)`);
-  return parts.join(" · ") || `${list.total} item(s)`;
+  if (list.byKind.inbox) parts.push(`${list.byKind.inbox} from the inbox`);
+  return parts.join(" · ") || `${list.total} to carry over`;
 }
 
 export function priorityTitles(selection: PrioritySelection): string[] {

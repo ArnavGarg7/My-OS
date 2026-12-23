@@ -97,7 +97,7 @@ export class GoalEngine {
       behindGoals,
       habitsAtRisk,
       bestHabitStreak,
-      quarterEnding: isQuarterEnding(now),
+      quarterEnding: active.length > 0 && isQuarterEnding(now),
     };
   }
 }

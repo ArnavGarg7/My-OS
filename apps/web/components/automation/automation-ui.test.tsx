@@ -32,7 +32,7 @@ describe("automation-icons", () => {
 describe("AutomationCard", () => {
   const rule = makeRule({ name: "My rule", status: "enabled", priority: "high" });
 
-  it("renders name, status, priority + trigger summary", () => {
+  it("renders name + status without the internals", () => {
     render(
       <AutomationCard
         rule={rule}
@@ -45,8 +45,7 @@ describe("AutomationCard", () => {
     );
     expect(screen.getByText("My rule")).toBeInTheDocument();
     expect(screen.getByText("Enabled")).toBeInTheDocument();
-    expect(screen.getByText("high")).toBeInTheDocument();
-    expect(screen.getByText(/planner/)).toBeInTheDocument();
+    expect(screen.queryByText("high")).not.toBeInTheDocument();
   });
 
   it("fires run + toggle", async () => {

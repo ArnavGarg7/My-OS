@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { Expand, Minimize } from "lucide-react";
 import { Button } from "@myos/ui";
 import { PRIORITY_WEIGHT, selectOpen } from "@myos/core/task";
+import { useIdentity } from "@/lib/identity";
 import { trpc } from "@/lib/trpc/client";
 import type { UseFocus } from "./use-focus";
 import { StartPanel } from "./StartPanel";
@@ -24,6 +25,7 @@ import { ReadinessCard } from "./ReadinessCard";
  */
 export function FocusWorkspace({ focus }: { focus: UseFocus }) {
   const { active, timer } = focus;
+  const { identity } = useIdentity();
 
   // Resolve the anchored task's title so the session shows what it's FOR — the
   // one extra query only runs while a task-linked session is active.
@@ -54,9 +56,12 @@ export function FocusWorkspace({ focus }: { focus: UseFocus }) {
         <div className="flex justify-end">
           <FullscreenToggle focus={focus} />
         </div>
-        {focus.readiness ? <ReadinessCard readiness={focus.readiness} /> : null}
+        {focus.readiness && focus.readiness.sleepMinutes > 0 ? (
+          <ReadinessCard readiness={focus.readiness} />
+        ) : null}
         <StartPanel
           tasks={openTasks}
+          defaultMinutes={identity?.preferences.defaultFocusDuration ?? 50}
           onStart={(input) =>
             focus.start({
               type: input.type,
@@ -111,7 +116,9 @@ export function FocusWorkspace({ focus }: { focus: UseFocus }) {
 
       <div className="grid w-full gap-4 sm:grid-cols-2">
         <Recommendations items={focus.recommendations} />
-        {focus.readiness ? <ReadinessCard readiness={focus.readiness} /> : null}
+        {focus.readiness && focus.readiness.sleepMinutes > 0 ? (
+          <ReadinessCard readiness={focus.readiness} />
+        ) : null}
       </div>
     </div>
   );

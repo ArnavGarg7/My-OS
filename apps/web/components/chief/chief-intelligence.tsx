@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, Compass, Lightbulb, ListChecks } from "lucide-react";
 import { Badge, Button, Card, EmptyState, MonoLabel, Skeleton, Text } from "@myos/ui";
-import { selectActionable } from "@myos/core/decision";
+import { selectWaiting } from "@myos/core/decision";
 import { trpc, type RouterOutputs } from "@/lib/trpc/client";
 import { useIntelligenceAction } from "@/lib/intelligence/use-intelligence-action";
 
@@ -82,11 +82,7 @@ export function NowRecommendation({ data }: { data: NowData }) {
           </div>
           {data.provider.provider !== "local" ? (
             <MonoLabel tone="subtle">via {data.provider.provider}</MonoLabel>
-          ) : (
-            <MonoLabel tone="subtle" bead>
-              grounded · local
-            </MonoLabel>
-          )}
+          ) : null}
         </div>
 
         {showWhy ? (
@@ -373,11 +369,11 @@ export function ConsiderPanel() {
   );
 }
 
-/* ── PENDING DECISIONS — actionable only (Stage 1 selectActionable) ─────────── */
+/* ── PENDING DECISIONS — actionable only (Stage 1 selectWaiting) ─────────── */
 
 export function PendingDecisionsPanel() {
   const list = trpc.today.listDecisions.useQuery({});
-  const actionable = list.data ? selectActionable(list.data, new Date()) : [];
+  const actionable = list.data ? selectWaiting(list.data, new Date()) : [];
   if (list.isLoading || actionable.length === 0) return null;
 
   const top = actionable[0]!;
@@ -417,7 +413,7 @@ export function ChiefFrame({
   const summary =
     morning?.biggestRisk ??
     morning?.opportunity ??
-    "Here's what My OS understands about your day right now — grounded in your real tasks, calendar and focus.";
+    "Your day at a glance, from your own tasks, calendar and focus.";
   return (
     <header className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -425,10 +421,7 @@ export function ChiefFrame({
           <Compass size={12} aria-hidden className="mr-1 inline" />
           Chief of Staff
         </MonoLabel>
-        <span aria-hidden className="text-fg-disabled">
-          ·
-        </span>
-        <MonoLabel tone="subtle">{provider === "local" ? "grounded · local" : provider}</MonoLabel>
+        {provider !== "local" ? <MonoLabel tone="subtle">{provider}</MonoLabel> : null}
       </div>
       <div className="flex flex-col gap-1">
         <Text variant="display-l" className="tracking-tight" asChild>

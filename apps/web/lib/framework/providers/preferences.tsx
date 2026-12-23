@@ -1,18 +1,16 @@
 "use client";
 
-import { createContext, useContext, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from "react";
 import { usePersistentState } from "../hooks/use-persistent-state";
 import { STORAGE_KEYS } from "../persistence";
 
 /** Generic, persisted UI preferences (extend as features need them). */
 export interface Preferences {
   reduceMotion: boolean;
-  compactDensity: boolean;
 }
 
 const DEFAULT_PREFERENCES: Preferences = {
   reduceMotion: false,
-  compactDensity: false,
 };
 
 interface PreferencesContextValue {
@@ -28,6 +26,10 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     STORAGE_KEYS.preferences,
     DEFAULT_PREFERENCES,
   );
+
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-reduce-motion", preferences.reduceMotion);
+  }, [preferences.reduceMotion]);
 
   const value = useMemo<PreferencesContextValue>(
     () => ({

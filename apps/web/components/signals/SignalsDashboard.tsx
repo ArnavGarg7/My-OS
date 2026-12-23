@@ -1,19 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Radar, Sparkles, type LucideIcon } from "lucide-react";
+import { Radar, type LucideIcon } from "lucide-react";
+import { Badge, Button, Card, EmptyState as UIEmptyState, Text } from "@myos/ui";
 import {
-  Badge,
-  Button,
-  Card,
-  EmptyState as UIEmptyState,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  Text,
-} from "@myos/ui";
-import { PageContainer, PageContent, PageHeader, PageLoading } from "@/components/framework";
+  PageContainer,
+  PageContent,
+  PageHeader,
+  PageLoading,
+  PageTabs,
+  QuickStats,
+} from "@/components/framework";
 import { useIntelligenceAction } from "@/lib/intelligence/use-intelligence-action";
 import { trpc, type RouterOutputs } from "@/lib/trpc/client";
 
@@ -40,20 +37,6 @@ const SEVERITY_LABEL: Record<string, string> = {
   low: "Low",
   info: "Info",
 };
-const LEVEL: Record<string, "danger" | "warning" | "success" | "accent" | "neutral"> = {
-  critical: "danger",
-  important: "warning",
-  reminder: "accent",
-  suggestion: "success",
-  silent: "neutral",
-};
-const NOTIFY_LABEL: Record<string, string> = {
-  critical: "Critical",
-  important: "Important",
-  reminder: "Reminder",
-  suggestion: "Suggestion",
-  silent: "Silent",
-};
 /** Capitalize a bare enum token for display (e.g. "risks" -> "Risks"). */
 const cap = (s: string) => {
   const t = s.replace(/_/g, " ");
@@ -65,38 +48,34 @@ export function SignalsDashboard() {
     <PageContainer aurora>
       <PageHeader
         title="Signals"
-        description="The Event Intelligence Engine — meaningful changes become ranked, explainable signals. The OS is paying attention; it still never acts on its own."
+        description="Risks and openings the app has noticed. Nothing here changes anything by itself."
       />
       <PageContent stagger>
-        <Tabs defaultValue="feed">
-          <TabsList>
-            <TabsTrigger value="feed">Feed</TabsTrigger>
-            <TabsTrigger value="risks">Risks</TabsTrigger>
-            <TabsTrigger value="opportunities">Opportunities</TabsTrigger>
-            <TabsTrigger value="timeline">Timeline</TabsTrigger>
-          </TabsList>
-          <TabsContent value="feed">
-            <SignalFeed />
-          </TabsContent>
-          <TabsContent value="risks">
-            <RiskPanel />
-          </TabsContent>
-          <TabsContent value="opportunities">
-            <OpportunityPanel />
-          </TabsContent>
-          <TabsContent value="timeline">
-            <SignalTimeline />
-          </TabsContent>
-        </Tabs>
+        <PageTabs
+          main={[
+            {
+              value: "feed",
+              label: "Now",
+              content: (
+                <>
+                  <SignalFeed />
+                </>
+              ),
+            },
+            {
+              value: "timeline",
+              label: "History",
+              content: (
+                <>
+                  <SignalTimeline />
+                </>
+              ),
+            },
+          ]}
+        />
       </PageContent>
     </PageContainer>
   );
-}
-
-function PriorityIndicator({ priority }: { priority: number }) {
-  const variant =
-    priority >= 68 ? "danger" : priority >= 50 ? "warning" : priority >= 32 ? "accent" : "neutral";
-  return <Badge variant={variant}>P{Math.round(priority)}</Badge>;
 }
 
 function SignalBadge({ signal }: { signal: Signal }) {
@@ -106,9 +85,6 @@ function SignalBadge({ signal }: { signal: Signal }) {
         {SEVERITY_LABEL[signal.severity] ?? cap(signal.severity)}
       </Badge>
       <Badge variant="neutral">{cap(signal.category)}</Badge>
-      <Badge variant={LEVEL[signal.notify] ?? "neutral"}>
-        {NOTIFY_LABEL[signal.notify] ?? cap(signal.notify)}
-      </Badge>
     </div>
   );
 }
@@ -138,7 +114,6 @@ function SignalCard({ signal }: { signal: Signal }) {
     <Card className="flex flex-col gap-2 p-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <PriorityIndicator priority={signal.ranking.priority} />
           <Text variant="body-m" className="truncate">
             {signal.explanation.headline}
           </Text>
@@ -150,7 +125,7 @@ function SignalCard({ signal }: { signal: Signal }) {
       </Text>
       <div className="flex flex-wrap items-center gap-2">
         <Text variant="body-s" className="text-fg-muted">
-          {signal.window.replace("_", " ")} · confidence {Math.round(signal.confidence * 100)}%
+          {cap(signal.window)}
           {signal.relatedObjects[0]?.label ? ` · ${signal.relatedObjects[0].label}` : ""}
         </Text>
         <Button variant="ghost" size="sm" onClick={() => setOpen((o) => !o)}>
@@ -186,12 +161,12 @@ function SignalFeed() {
   const data = q.data;
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Metric label="Signals" value={data?.counts.total ?? 0} />
-        <Metric label="Risks" value={data?.counts.risks ?? 0} />
-        <Metric label="Opportunities" value={data?.counts.opportunities ?? 0} />
-        <Metric label="Notifiable" value={data?.counts.notifiable ?? 0} />
-      </div>
+      <QuickStats
+        items={[
+          { label: "Risks", value: data?.counts.risks ?? 0 },
+          { label: "Openings", value: data?.counts.opportunities ?? 0 },
+        ]}
+      />
       {data && data.signals.length > 0 ? (
         <div className="flex flex-col gap-2">
           {data.signals.map((s) => (
@@ -200,47 +175,11 @@ function SignalFeed() {
         </div>
       ) : (
         <EmptyState
-          title="No active signals"
-          text="The engine is watching — nothing needs your attention right now."
+          title="All clear"
+          text="Nothing needs your attention. Late work, a packed day or a free slot before a meeting would show up here."
         />
       )}
     </div>
-  );
-}
-
-function RiskPanel() {
-  const q = trpc.signals.risks.useQuery();
-  if (q.isLoading) return <PageLoading />;
-  return q.data && q.data.signals.length > 0 ? (
-    <div className="flex flex-col gap-2">
-      {q.data.signals.map((s) => (
-        <SignalCard key={s.id} signal={s} />
-      ))}
-    </div>
-  ) : (
-    <EmptyState
-      icon={AlertTriangle}
-      title="No risks detected"
-      text="Deadlines, readiness, focus and prep all look clear."
-    />
-  );
-}
-
-function OpportunityPanel() {
-  const q = trpc.signals.opportunities.useQuery();
-  if (q.isLoading) return <PageLoading />;
-  return q.data && q.data.signals.length > 0 ? (
-    <div className="flex flex-col gap-2">
-      {q.data.signals.map((s) => (
-        <SignalCard key={s.id} signal={s} />
-      ))}
-    </div>
-  ) : (
-    <EmptyState
-      icon={Sparkles}
-      title="No opportunities right now"
-      text="Freed time and good-readiness windows will surface here."
-    />
   );
 }
 
@@ -249,7 +188,7 @@ function SignalTimeline() {
   if (q.isLoading) return <PageLoading />;
   return (
     <Card className="flex flex-col gap-2 p-5">
-      <Text variant="heading-s">Signal timeline (replayable)</Text>
+      <Text variant="heading-s">What was noticed, and when</Text>
       {q.data && q.data.length > 0 ? (
         <div className="divide-border flex flex-col divide-y">
           {q.data.map((e, i) => (
@@ -266,23 +205,10 @@ function SignalTimeline() {
         </div>
       ) : (
         <Text variant="body-s" className="text-fg-muted">
-          No timeline entries yet — signals will record their lifecycle here.
+          Nothing noticed yet.
         </Text>
       )}
     </Card>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="border-border bg-elevated rounded border px-4 py-2">
-      <Text variant="body-s" className="text-fg-muted block">
-        {label}
-      </Text>
-      <Text className="block" variant="heading-s">
-        {value}
-      </Text>
-    </div>
   );
 }
 

@@ -5,6 +5,8 @@ import { sortByPriority } from "@myos/core/notification";
 import { useToaster } from "@/lib/framework";
 import { trpc } from "@/lib/trpc/client";
 
+const LAST_BANNER = "myos.notification.last-banner";
+
 /**
  * NotificationBanner (Sprint 3.3). Reuses the existing Platform toast infrastructure —
  * NO custom banner implementation. It watches the active critical/high notifications
@@ -21,9 +23,10 @@ export function NotificationBanner() {
       (n) => (n.priority === "critical" || n.priority === "high") && n.status === "delivered",
     );
     if (top) {
-      const key = `notif-banner-${top.id}-${top.updatedAt}`;
-      if (typeof window !== "undefined" && !sessionStorage.getItem(key)) {
-        sessionStorage.setItem(key, "1");
+      // Remembered across visits, so opening the app again doesn't repeat the same alert.
+      const seen = `${top.id}-${top.updatedAt}`;
+      if (localStorage.getItem(LAST_BANNER) !== seen) {
+        localStorage.setItem(LAST_BANNER, seen);
         if (top.priority === "critical") toaster.error(top.title);
         else toaster.info(top.title);
       }

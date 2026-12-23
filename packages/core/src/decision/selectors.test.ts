@@ -6,6 +6,7 @@ import {
   selectDecisionStatus,
   selectHistory,
   selectPending,
+  selectWaiting,
 } from "./selectors";
 import { at, makeDecision } from "./fixtures";
 
@@ -47,6 +48,15 @@ describe("selectActionable", () => {
       makeDecision({ ruleId: "d", state: "pending", expiresAt: null }),
     ];
     expect(selectActionable(list, now).map((d) => d.ruleId)).toEqual(["a", "d"]);
+  });
+});
+
+describe("selectWaiting", () => {
+  it("leaves out advice that is true on any ordinary day", () => {
+    const list = ["protect-focus", "no-mission", "overdue-tasks"].map((ruleId) =>
+      makeDecision({ ruleId, state: "pending", expiresAt: null }),
+    );
+    expect(selectWaiting(list, at(12)).map((d) => d.ruleId)).toEqual(["overdue-tasks"]);
   });
 });
 

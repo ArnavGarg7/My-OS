@@ -46,9 +46,10 @@ function domainName(file: string): string {
 }
 
 function encryptionFor(file: string): { label: string; encrypted: boolean } {
-  if (VAULTED.has(file)) return { label: "Vaulted (AES-256-GCM)", encrypted: true };
-  if (ENCRYPTED_BODIES.has(file)) return { label: "Encrypted at rest", encrypted: true };
-  return { label: "Plaintext", encrypted: false };
+  if (file === "vault.ts") return { label: "Locked by your passphrase", encrypted: true };
+  if (VAULTED.has(file)) return { label: "Locked (AES-256-GCM)", encrypted: true };
+  if (ENCRYPTED_BODIES.has(file)) return { label: "Encrypted", encrypted: true };
+  return { label: "Not encrypted", encrypted: false };
 }
 
 export function PrivacyCenter() {
@@ -59,7 +60,7 @@ export function PrivacyCenter() {
       <PageHeader
         eyebrow={<MonoLabel tone="subtle">System · Privacy &amp; Security</MonoLabel>}
         title="Privacy &amp; Security"
-        description="Exactly what My OS stores, how each kind of data is protected, and what ever leaves to an external AI. Generated from the data-classification registry — it can't drift from the truth."
+        description="Exactly what My OS stores, how each kind of data is protected, and what is ever sent to an outside AI."
       />
 
       <div className="flex flex-col gap-4">
@@ -72,18 +73,18 @@ export function PrivacyCenter() {
           <div className="grid gap-3 sm:grid-cols-3">
             <TierCard
               tone="success"
-              title="Vaulted"
-              body="Credentials — connector + AI tokens — are sealed with AES-256-GCM and never returned by any API or reachable by the AI."
+              title="Keys and logins"
+              body="Keys and logins for connected services are locked with AES-256-GCM. The app never shows them again and the AI can't reach them."
             />
             <TierCard
               tone="success"
-              title="Encrypted at rest"
-              body="Private free-text bodies (journal, notes, inbox captures, messages) are encrypted in the database. A stolen backup holds only ciphertext; the app decrypts to run features."
+              title="Private writing"
+              body="What you write in the journal, notes, inbox and messages is encrypted in the database, so a stolen backup can't be read without the key."
             />
             <TierCard
-              tone="muted"
-              title="End-to-end (planned)"
-              body="Opt-in server-blind encryption for the most private notes — search &amp; AI turn off for that data. Coming in a later pass."
+              tone="success"
+              title="Secure Vault"
+              body="Notes in the Secure Vault are locked on your device with your own passphrase. Not even the server can read them, so they can't be searched or used by the AI."
             />
           </div>
         </Card>
@@ -114,10 +115,9 @@ export function PrivacyCenter() {
             <MonoLabel tone="subtle">Connectors</MonoLabel>
           </div>
           <Text variant="body-s" tone="muted">
-            External connectors are <strong>read-first</strong> with least-privilege scopes; their
-            OAuth tokens are vaulted server-side and never reach the AI. They only answer
-            &ldquo;what changed?&rdquo; — normalized events, never raw account contents beyond what
-            a scope grants. Disconnecting deletes the token and its events.
+            Connected services are asked for as little access as possible, and mostly only read. The
+            app keeps a short record of what changed, such as a new event, and no copy of the
+            account. Disconnecting deletes the login and those records.
           </Text>
         </Card>
 
@@ -125,15 +125,15 @@ export function PrivacyCenter() {
         <section className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
             <ShieldCheck size={15} className="text-fg-subtle" aria-hidden />
-            <MonoLabel tone="subtle">Every data domain ({rows.length})</MonoLabel>
+            <MonoLabel tone="subtle">Everything that is stored ({rows.length})</MonoLabel>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-left">
               <thead>
                 <tr className="text-label text-fg-subtle border-border border-b">
-                  <th className="px-3 py-2 font-medium">Domain</th>
+                  <th className="px-3 py-2 font-medium">What</th>
                   <th className="px-3 py-2 font-medium">Sensitivity</th>
-                  <th className="px-3 py-2 font-medium">At rest</th>
+                  <th className="px-3 py-2 font-medium">In the database</th>
                   <th className="px-3 py-2 font-medium">AI</th>
                 </tr>
               </thead>

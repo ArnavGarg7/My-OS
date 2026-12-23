@@ -16,7 +16,7 @@ export interface DayReviewInput {
   deepWorkMinutes: number;
   calendarCompletion: number; // 0–100 (meetings attended / scheduled)
   goalProgress: number; // 0–100
-  healthReadiness: number; // 0–100
+  healthReadiness: number | null; // 0–100, null without sleep data
   journalCompleted: boolean;
 }
 
@@ -31,7 +31,7 @@ export interface DayReview {
   deepWorkMinutes: number;
   calendarCompletion: number;
   goalProgress: number;
-  healthReadiness: number;
+  healthReadiness: number | null;
   journalCompleted: boolean;
   headline: string;
 }
@@ -124,7 +124,7 @@ export interface TomorrowReadiness {
   expectedWorkloadMinutes: number;
   meetingMinutes: number;
   meetingDensity: number; // 0–100 (meeting minutes / working day)
-  healthReadiness: number; // 0–100
+  healthReadiness: number | null; // 0–100, null without sleep data
   focusOpportunityMinutes: number;
   intensity: "light" | "moderate" | "heavy";
   recoveryRecommendation: string;
@@ -136,7 +136,7 @@ export interface ReadinessInput {
   sleepTargetMinutes?: number;
   expectedWorkloadMinutes: number;
   meetingMinutes: number;
-  healthReadiness: number; // 0–100
+  healthReadiness: number | null; // 0–100, null without sleep data
 }
 
 export interface ChecklistItem {

@@ -1,5 +1,5 @@
 import "server-only";
-import type { IntelligenceInput, LifeArea } from "@myos/core/intelligence";
+import type { IntelligenceInput, LifeArea, ReviewPeriod } from "@myos/core/intelligence";
 import type { Database } from "@myos/db";
 import { analyticsSummary } from "../analytics";
 import { knowledgeSummary } from "../knowledge";
@@ -9,6 +9,8 @@ import { financeService } from "../finance";
 import { goalService } from "../goal";
 import * as healthService from "../health/service";
 import * as taskService from "../task/service";
+import { habitStreaks } from "../life/summary";
+import { listSnapshots } from "./repository";
 
 /**
  * Intelligence composer (Sprint 4.4). The ONE place the dashboard meets the rest of My OS.
@@ -29,6 +31,9 @@ function bandCount(value: number, max: number): number {
   return Math.max(0, Math.min(100, Math.round((value / max) * 100)));
 }
 
+const bandAverage = (values: number[]) =>
+  values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : 0;
+
 export async function composeInput(db: Database, tz: string): Promise<IntelligenceInput> {
   const [
     analytics,
@@ -41,6 +46,8 @@ export async function composeInput(db: Database, tz: string): Promise<Intelligen
     life,
     healthDays,
     tasks,
+    streaks,
+    snapshots,
   ] = await Promise.all([
     analyticsSummary.dashboard(db, tz),
     lifeReadiness(db),
@@ -52,9 +59,16 @@ export async function composeInput(db: Database, tz: string): Promise<Intelligen
     lifeSummary(db),
     healthService.measuredReadiness(db, 14),
     taskService.list(db, { limit: 1 }),
+    habitStreaks(db, tz),
+    listSnapshots(db),
   ]);
 
   const scores = analytics.scores;
+
+  const daysSinceReview = (period: ReviewPeriod): number | null => {
+    const last = snapshots.find((s) => s.period === period); // newest first
+    return last ? Math.floor((Date.now() - new Date(last.createdAt).getTime()) / 86_400_000) : null;
+  };
 
   const cashBalance = financeAccounts
     .filter((a) => a.type === "checking" || a.type === "savings" || a.type === "cash")
@@ -79,7 +93,7 @@ export async function composeInput(db: Database, tz: string): Promise<Intelligen
     ["learning", knowledge.totalNotes === 0],
     ["finance", financeAccounts.length === 0],
     ["relationships", relationships.length === 0],
-    ["growth", scores.journal === 0],
+    ["growth", !scores.tracked.includes("journal")],
   ];
 
   return {
@@ -120,7 +134,8 @@ export async function composeInput(db: Database, tz: string): Promise<Intelligen
       velocity: 0,
     },
     habits: {
-      consistency: life.readiness,
+      consistency: bandAverage(streaks.map((s) => s.consistency)),
+      tracked: streaks.length > 0,
       bestStreak: life.bestStreak,
       atRisk: 0,
     },
@@ -134,6 +149,11 @@ export async function composeInput(db: Database, tz: string): Promise<Intelligen
       lastReviewDaysAgo: null,
       growthScore: scores.journal,
     },
-    reviewsDue: { weekly: null, monthly: null, quarterly: null, yearly: null },
+    reviewsDue: {
+      weekly: daysSinceReview("weekly"),
+      monthly: daysSinceReview("monthly"),
+      quarterly: daysSinceReview("quarterly"),
+      yearly: daysSinceReview("yearly"),
+    },
   };
 }

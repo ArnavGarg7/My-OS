@@ -26,7 +26,8 @@ export function computeReadiness(input: ReadinessInput): TomorrowReadiness {
 
   // Composite: health readiness dominates, penalised by meeting density + overload.
   const overloadPenalty = intensity === "heavy" ? 20 : intensity === "moderate" ? 8 : 0;
-  const score = clamp(input.healthReadiness - meetingDensity * 0.3 - overloadPenalty);
+  // Without sleep data only the load counts, so an ordinary day never reads as "low readiness".
+  const score = clamp((input.healthReadiness ?? 100) - meetingDensity * 0.3 - overloadPenalty);
 
   const recoveryRecommendation =
     score <= LOW_READINESS
@@ -40,7 +41,7 @@ export function computeReadiness(input: ReadinessInput): TomorrowReadiness {
     expectedWorkloadMinutes: input.expectedWorkloadMinutes,
     meetingMinutes: input.meetingMinutes,
     meetingDensity,
-    healthReadiness: clamp(input.healthReadiness),
+    healthReadiness: input.healthReadiness === null ? null : clamp(input.healthReadiness),
     focusOpportunityMinutes,
     intensity,
     recoveryRecommendation,

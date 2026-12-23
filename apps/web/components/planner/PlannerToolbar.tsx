@@ -20,7 +20,7 @@ export function PlannerToolbar({ planner }: { planner: ReturnType<typeof usePlan
           generated ? <RefreshCw size={15} aria-hidden /> : <Sparkles size={15} aria-hidden />
         }
       >
-        {generated ? "Regenerate" : "Generate Plan"}
+        {generated ? "Plan again" : "Plan my day"}
       </Button>
       <Button
         variant="secondary"
@@ -28,7 +28,7 @@ export function PlannerToolbar({ planner }: { planner: ReturnType<typeof usePlan
         disabled={planner.pending || !generated}
         leftIcon={<Wand2 size={15} aria-hidden />}
       >
-        Optimize
+        Tidy up
       </Button>
       <Button
         variant="ghost"
@@ -47,7 +47,7 @@ export function PlannerToolbar({ planner }: { planner: ReturnType<typeof usePlan
         ) : null}
         {planner.day ? (
           <Badge variant={generated ? "success" : "neutral"} size="sm">
-            {planner.day.status}
+            {generated ? "Planned" : "Not planned"}
           </Badge>
         ) : null}
       </div>

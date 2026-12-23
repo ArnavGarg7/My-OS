@@ -110,7 +110,7 @@ async function buildContext(
       atRiskCount: project.atRiskCount,
     },
     health: {
-      readiness: health.readiness,
+      ...(health.readiness !== null ? { readiness: health.readiness } : {}),
       lowSleep: health.lowSleep,
       highReadiness: health.highReadiness,
       recovery: health.recovery,

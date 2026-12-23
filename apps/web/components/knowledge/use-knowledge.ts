@@ -53,8 +53,15 @@ export function useKnowledge() {
     },
     onError: (e) => toaster.error(e.message),
   });
-  const updateNote = trpc.knowledge.updateNote.useMutation({ onSuccess: refresh });
+  const updateNote = trpc.knowledge.updateNote.useMutation({
+    onSuccess: () => {
+      refresh();
+      toaster.success("Note saved");
+    },
+    onError: (e) => toaster.error("Couldn't save the note", e.message),
+  });
   const deleteNote = trpc.knowledge.deleteNote.useMutation({
+    onError: (e) => toaster.error("Couldn't delete the note", e.message),
     onSuccess: () => {
       refresh();
       setSelectedNoteId(null);
