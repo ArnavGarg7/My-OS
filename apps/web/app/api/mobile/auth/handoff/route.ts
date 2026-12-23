@@ -24,16 +24,21 @@ function page(body: string): Response {
   );
 }
 
-export async function GET(_req: NextRequest): Promise<Response> {
+export async function GET(req: NextRequest): Promise<Response> {
   const session = await auth().catch(() => null);
   const email = session?.user?.email;
   if (!email) {
     return page(`<div><p>Sign-in didn't complete. Reopen the app and try again.</p></div>`);
   }
 
+  const challenge = new URL(req.url).searchParams.get("challenge") ?? "";
+  if (!/^[A-Za-z0-9_-]{43}$/.test(challenge)) {
+    return page(`<div><p>Please update the My OS app, then sign in again.</p></div>`);
+  }
+
   let token: string;
   try {
-    token = await mintOneTimeToken(getDb().db, email);
+    token = await mintOneTimeToken(getDb().db, email, challenge);
   } catch {
     return page(`<div><p>Couldn't start your session. Please try again.</p></div>`);
   }

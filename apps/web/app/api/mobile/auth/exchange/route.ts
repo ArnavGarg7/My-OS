@@ -16,10 +16,10 @@ import {
  */
 export const dynamic = "force-dynamic";
 
-async function handle(req: NextRequest, token: string | null): Promise<Response> {
+async function handle(req: NextRequest, token: string | null, verifier: string): Promise<Response> {
   if (!token) return NextResponse.json({ ok: false, error: "missing_token" }, { status: 400 });
 
-  const email = await consumeOneTimeToken(getDb().db, token).catch(() => null);
+  const email = await consumeOneTimeToken(getDb().db, token, verifier).catch(() => null);
   if (!email) return NextResponse.json({ ok: false, error: "invalid_token" }, { status: 401 });
 
   const secret = getEnv().AUTH_SECRET ?? "";
@@ -41,10 +41,6 @@ async function handle(req: NextRequest, token: string | null): Promise<Response>
 }
 
 export async function POST(req: NextRequest): Promise<Response> {
-  const body = (await req.json().catch(() => ({}))) as { token?: string };
-  return handle(req, body.token ?? null);
-}
-
-export async function GET(req: NextRequest): Promise<Response> {
-  return handle(req, new URL(req.url).searchParams.get("token"));
+  const body = (await req.json().catch(() => ({}))) as { token?: string; verifier?: string };
+  return handle(req, body.token ?? null, body.verifier ?? "");
 }

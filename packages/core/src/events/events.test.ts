@@ -166,7 +166,7 @@ describe("aggregation — anti-spam", () => {
     );
     const agg = aggregateSignals(many, deps);
     expect(agg).toHaveLength(1);
-    expect(agg[0]!.explanation.headline).toBe("Schedule slipping");
+    expect(agg[0]!.explanation.headline).toBe("Your schedule is slipping");
   });
 });
 

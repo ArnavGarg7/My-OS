@@ -51,14 +51,16 @@ export function relationshipsScore(input: IntelligenceInput): number {
 
 export function lifeArea(input: IntelligenceInput, area: LifeArea): LifeAreaView {
   const { score, previous } = areaScores(input)[area];
-  const current = clampScore(score);
-  const direction = directionOf(current, previous);
+  const hasData = !input.noData?.includes(area);
+  const current = hasData ? clampScore(score) : 0;
+  const direction = hasData ? directionOf(current, previous) : "flat";
   return {
     area,
+    hasData,
     label: LIFE_AREA_LABELS[area],
     score: current,
     trend: direction,
-    velocity: previous === null ? 0 : Math.round(current - previous),
+    velocity: previous === null || !hasData ? 0 : Math.round(current - previous),
     level: levelForTrend(current, direction),
   };
 }
@@ -67,15 +69,20 @@ export function lifeAreas(input: IntelligenceInput): LifeAreaView[] {
   return LIFE_AREAS.map((area) => lifeArea(input, area));
 }
 
-/** The weighted overall life score across the eight areas. */
+/** The weighted overall life score across the areas that have data. */
 export function overallLifeScore(areas: LifeAreaView[]): number {
-  const total = areas.reduce((sum, a) => sum + a.score * LIFE_AREA_WEIGHTS[a.area], 0);
-  return clampScore(total / 100);
+  const known = areas.filter((a) => a.hasData);
+  const weight = known.reduce((sum, a) => sum + LIFE_AREA_WEIGHTS[a.area], 0);
+  if (weight === 0) return 0;
+  return clampScore(
+    known.reduce((sum, a) => sum + a.score * LIFE_AREA_WEIGHTS[a.area], 0) / weight,
+  );
 }
 
 export function lifeBalance(input: IntelligenceInput): LifeBalance {
   const areas = lifeAreas(input);
-  const sorted = [...areas].sort((a, b) => b.score - a.score);
+  const known = areas.filter((a) => a.hasData);
+  const sorted = [...(known.length ? known : areas)].sort((a, b) => b.score - a.score);
   const strongest = sorted[0]!;
   const weakest = sorted[sorted.length - 1]!;
   return {

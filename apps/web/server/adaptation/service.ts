@@ -1,4 +1,5 @@
 import "server-only";
+import { localDateISO } from "@myos/core/today";
 import { randomUUID } from "node:crypto";
 import type { Database } from "@myos/db";
 import {
@@ -174,7 +175,7 @@ export async function editPreference(
 /** adaptation.weeklyReview — generate + persist a reproducible weekly review. */
 export async function weeklyReview(db: Database, periodStart?: string, periodEnd?: string) {
   const now = new Date();
-  const end = periodEnd ?? now.toISOString().slice(0, 10);
+  const end = periodEnd ?? localDateISO(now);
   const start = periodStart ?? new Date(now.getTime() - 7 * 86_400_000).toISOString().slice(0, 10);
   const r = await cycle(db, now);
   const review = buildWeekly({
@@ -200,7 +201,7 @@ export async function weeklyReview(db: Database, periodStart?: string, periodEnd
 /** adaptation.monthlyReview — generate + persist a reproducible monthly review. */
 export async function monthlyReview(db: Database, periodStart?: string, periodEnd?: string) {
   const now = new Date();
-  const end = periodEnd ?? now.toISOString().slice(0, 10);
+  const end = periodEnd ?? localDateISO(now);
   const start = periodStart ?? new Date(now.getTime() - 30 * 86_400_000).toISOString().slice(0, 10);
   const r = await cycle(db, now);
   const review = buildMonthly({

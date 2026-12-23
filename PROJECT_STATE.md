@@ -36,7 +36,7 @@ apps/
     components/   one folder per domain (chief/, morning/, planner/, shell/, …)
     server/       tRPC routers + repository/service per domain (mirrors packages/core modules)
     lib/          identity, platform (PWA/push), shell (nav/store), trpc client, security
-  worker/         pg-boss worker (jobs, schedulers, notifications, backups) — src/index.ts is tiny
+  worker/         pg-boss worker (jobs, schedulers, notifications; backups are the scripts in scripts/ops) — src/index.ts is tiny
 packages/
   core/           PURE domain logic, one subfolder per module, zero IO — see §4
   db/             Drizzle schema (packages/db/src/schema/*.ts, one file per domain) + migrations/
@@ -145,7 +145,9 @@ scripts/ops/      backup/restore/verify-backup/update/status/disk-check (bash + 
 - No always-on background scheduling — notification/automation/prediction cycles run on-demand per request, not on a live event bus.
 - No voice, no native mobile, no offline-write queue, no real-time collaboration — all V2 territory (Stages 5, 6, 8).
 - No app-side CSP (deferred — needs nonces + Clerk/PWA testing); no API rate limiting (accepted risk for single-user).
-- Full `apps/web` vitest run OOMs — always run focused test paths.
+- Backups are not scheduled anywhere; run `scripts/ops/backup.sh` (or add it to the server's cron).
+- Goals keep their own habit list, separate from Habits.
+- Single owner only: no table has a user id, so the app cannot be opened to other people yet.
 
 ## 13. Technical debt worth knowing about
 

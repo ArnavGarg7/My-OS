@@ -34,19 +34,25 @@ export function HealthDashboard({
     <div className="flex flex-col gap-4">
       <section className="border-border flex items-center gap-4 rounded-lg border p-5">
         <Gauge size={40} aria-hidden className="text-accent shrink-0" />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <Text variant="display-m" className="tabular-nums">
-              {summary.readiness.score}
+        {summary.sleep ? (
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <Text variant="display-m" className="tabular-nums">
+                {summary.readiness.score}
+              </Text>
+              <Badge size="sm" variant={BADGE[tone]}>
+                {summary.readiness.band.replace("_", " ")}
+              </Badge>
+            </div>
+            <Text variant="body-s" tone="subtle">
+              Readiness · {summary.readiness.recommendation}
             </Text>
-            <Badge size="sm" variant={BADGE[tone]}>
-              {summary.readiness.band.replace("_", " ")}
-            </Badge>
           </div>
-          <Text variant="body-s" tone="subtle">
-            Readiness · {summary.readiness.recommendation}
+        ) : (
+          <Text variant="body-m" tone="muted">
+            Log last night&apos;s sleep to see how ready you are today.
           </Text>
-        </div>
+        )}
       </section>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

@@ -15,14 +15,15 @@ import {
 import { resolveActive } from "@/lib/shell/nav";
 import { useShellStore } from "@/lib/shell/store";
 import { trpc } from "@/lib/trpc/client";
-import { SystemStatusPopover } from "./system-status";
+import { ModKey } from "./mod-key";
 import { ProfileMenu } from "@/components/identity/profile-menu";
 
 /** Application header. UI only — no functionality beyond opening shell overlays. */
 export function TopBar() {
   const pathname = usePathname();
   const active = resolveActive(pathname);
-  const title = active?.item.label ?? "My OS";
+  const inChat = pathname.startsWith("/chief/chat");
+  const title = inChat ? "Ask AI" : (active?.item.label ?? "My OS");
 
   const setCommandOpen = useShellStore((state) => state.setCommandOpen);
   const setQuickAddOpen = useShellStore((state) => state.setQuickAddOpen);
@@ -34,11 +35,10 @@ export function TopBar() {
 
   const crumbs: BreadcrumbItemData[] = active
     ? [
-        { label: "Workspace", href: "/command-center" },
-        { label: active.section.label },
-        { label: active.item.label },
+        ...(active.section.label === "Everyday" ? [] : [{ label: active.section.label }]),
+        { label: title },
       ]
-    : [{ label: "Workspace" }];
+    : [{ label: "My OS", href: "/today" }];
 
   return (
     <header
@@ -68,9 +68,6 @@ export function TopBar() {
 
       {/* Right: actions */}
       <div className="flex shrink-0 items-center gap-1.5">
-        <div className="mr-1 hidden lg:block">
-          <SystemStatusPopover />
-        </div>
         <Button
           variant="secondary"
           size="sm"
@@ -80,7 +77,7 @@ export function TopBar() {
         >
           Search
           <span className="ml-4 flex items-center gap-0.5">
-            <Kbd size="sm">⌘</Kbd>
+            <ModKey />
             <Kbd size="sm">K</Kbd>
           </span>
         </Button>
@@ -98,8 +95,9 @@ export function TopBar() {
           size="sm"
           onClick={() => setQuickAddOpen(true)}
           leftIcon={<Plus size={15} aria-hidden />}
+          className="hidden sm:inline-flex"
         >
-          <span className="hidden sm:inline">Quick add</span>
+          Add
         </Button>
 
         <div className="bg-border mx-0.5 hidden h-5 w-px sm:block" />

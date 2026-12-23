@@ -75,8 +75,30 @@ export interface DeadlineForecastInput {
   remainingTasks: number;
   completionVelocity: number; // tasks/day (historical)
   availableDays: number;
+  /** How many real completions the velocity was measured from. */
+  completions?: number;
+  /** Whole days past due (≥1 once late). An overdue item is a fact, not a forecast. */
+  overdueDays?: number;
 }
 export function forecastDeadline(d: DeadlineForecastInput, deps: ForecastDeps): Prediction {
+  if (d.overdueDays && d.overdueDays > 0) {
+    const late = `${d.overdueDays} day${d.overdueDays === 1 ? "" : "s"}`;
+    return makePrediction(deps, {
+      kind: "deadline",
+      subject: d.id,
+      outlook: "at_risk",
+      metrics: { delayProbability: 1, slipDays: d.overdueDays, bufferDays: -d.overdueDays },
+      horizonDays: 0,
+      targetDate: deps.now.toISOString(),
+      confidence: { level: "very_high", score: 1, reasons: ["the due date has already passed"] },
+      relatedObjects: [{ module: "task", id: d.id, label: d.label }],
+      explanation: {
+        headline: `"${d.label}" is ${late} overdue`,
+        calculations: [{ label: "Overdue by", value: late }],
+        implication: "Finish it now or give it a new date.",
+      },
+    });
+  }
   const daysNeeded =
     d.completionVelocity > 0 ? Math.ceil(d.remainingTasks / d.completionVelocity) : Infinity;
   const buffer = Number.isFinite(daysNeeded) ? d.availableDays - daysNeeded : -d.remainingTasks;
@@ -89,7 +111,7 @@ export function forecastDeadline(d: DeadlineForecastInput, deps: ForecastDeps): 
   );
   const atRisk = buffer < 0;
   const confidence = computeConfidence({
-    samples: Math.max(1, Math.round(d.completionVelocity * d.availableDays)),
+    samples: d.completions ?? Math.max(1, Math.round(d.completionVelocity * d.availableDays)),
     variability: 0.2,
     missingFraction: 0,
     horizonDays: d.availableDays,

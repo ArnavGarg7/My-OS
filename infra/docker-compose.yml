@@ -73,6 +73,8 @@ services:
       NODE_ENV: production
       PORT: "3000"
       HOSTNAME: "0.0.0.0"
+      # "Today" for anything running without a signed-in request. Node reads TZ even on Alpine.
+      TZ: ${MYOS_TZ:-Asia/Kolkata}
       DATABASE_URL: postgres://${POSTGRES_USER:-myos}:${POSTGRES_PASSWORD:-myos}@postgres:5432/${POSTGRES_DB:-myos}
     depends_on:
       postgres:
@@ -99,6 +101,9 @@ services:
       - ../.env
     environment:
       NODE_ENV: production
+      TZ: ${MYOS_TZ:-Asia/Kolkata}
+      # The worker reaches the web app inside the compose network, whatever the public address is.
+      MYOS_APP_URL: http://web:3000
       DATABASE_URL: postgres://${POSTGRES_USER:-myos}:${POSTGRES_PASSWORD:-myos}@postgres:5432/${POSTGRES_DB:-myos}
     depends_on:
       postgres:

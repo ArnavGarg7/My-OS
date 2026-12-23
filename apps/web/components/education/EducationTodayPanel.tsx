@@ -1,5 +1,6 @@
 "use client";
 
+import { localDateISO } from "@myos/core/today";
 import Link from "next/link";
 import { CalendarClock, GraduationCap, Target } from "lucide-react";
 import { Badge, Card, MonoLabel, Text } from "@myos/ui";
@@ -14,7 +15,7 @@ import { todayDateIso } from "./use-education";
  */
 function relativeDay(due: string | Date, todayIso: string): string {
   // dueAt/examAt arrive as ISO strings at runtime (no tRPC transformer) though typed Date — coerce.
-  const dateIso = new Date(due).toISOString().slice(0, 10);
+  const dateIso = localDateISO(new Date(due));
   const d = daysUntil(dateIso, todayIso);
   if (d < 0) return `${Math.abs(d)}d overdue`;
   if (d === 0) return "today";

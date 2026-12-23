@@ -1,5 +1,5 @@
 import "server-only";
-import type { IntelligenceInput } from "@myos/core/intelligence";
+import type { IntelligenceInput, LifeArea } from "@myos/core/intelligence";
 import type { Database } from "@myos/db";
 import { analyticsSummary } from "../analytics";
 import { knowledgeSummary } from "../knowledge";
@@ -7,6 +7,8 @@ import { lifeSummary, lifeReadiness } from "../life";
 import { resourceSummary, resourceRelationshipHealth } from "../resource";
 import { financeService } from "../finance";
 import { goalService } from "../goal";
+import * as healthService from "../health/service";
+import * as taskService from "../task/service";
 
 /**
  * Intelligence composer (Sprint 4.4). The ONE place the dashboard meets the rest of My OS.
@@ -28,17 +30,29 @@ function bandCount(value: number, max: number): number {
 }
 
 export async function composeInput(db: Database, tz: string): Promise<IntelligenceInput> {
-  const [analytics, health, knowledge, resources, financeAccounts, goals, relationships, life] =
-    await Promise.all([
-      analyticsSummary.dashboard(db, tz),
-      lifeReadiness(db),
-      knowledgeSummary(db),
-      resourceSummary(db),
-      financeService.accounts(db),
-      goalService.list(db),
-      resourceRelationshipHealth(db),
-      lifeSummary(db),
-    ]);
+  const [
+    analytics,
+    health,
+    knowledge,
+    resources,
+    financeAccounts,
+    goals,
+    relationships,
+    life,
+    healthDays,
+    tasks,
+  ] = await Promise.all([
+    analyticsSummary.dashboard(db, tz),
+    lifeReadiness(db),
+    knowledgeSummary(db),
+    resourceSummary(db),
+    financeService.accounts(db),
+    goalService.list(db),
+    resourceRelationshipHealth(db),
+    lifeSummary(db),
+    healthService.measuredReadiness(db, 14),
+    taskService.list(db, { limit: 1 }),
+  ]);
 
   const scores = analytics.scores;
 
@@ -55,7 +69,21 @@ export async function composeInput(db: Database, tz: string): Promise<Intelligen
   const dormant = relationships.filter((r) => r.strength === "dormant").length;
   const followUpsDue = relationships.filter((r) => r.followUpDue).length;
 
+  // Several owners return neutral defaults when their module is empty. Say "no data" instead.
+  const slept = healthDays.length > 0;
+  const empty: [LifeArea, boolean][] = [
+    ["health", !slept],
+    ["wellbeing", !slept],
+    ["productivity", tasks.length === 0],
+    ["career", goals.length === 0],
+    ["learning", knowledge.totalNotes === 0],
+    ["finance", financeAccounts.length === 0],
+    ["relationships", relationships.length === 0],
+    ["growth", scores.journal === 0],
+  ];
+
   return {
+    noData: empty.filter(([, none]) => none).map(([area]) => area),
     analytics: {
       productivity: scores.productivity,
       focus: scores.focus,

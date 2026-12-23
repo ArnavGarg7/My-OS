@@ -95,6 +95,21 @@ describe("forecast models — deterministic + explainable", () => {
       expect.arrayContaining([{ label: "Average completion velocity", value: "2.4 tasks/day" }]),
     );
   });
+  it("deadline: something already late is at risk, never on track", () => {
+    const p = forecastDeadline(
+      {
+        id: "t1",
+        label: "Essay",
+        remainingTasks: 1,
+        completionVelocity: 3,
+        availableDays: 0,
+        overdueDays: 4,
+      },
+      deps,
+    );
+    expect(p.outlook).toBe("at_risk");
+    expect(p.explanation.headline).toContain("4 days overdue");
+  });
   it("schedule/workload/study/project/health/habit all produce predictions", () => {
     expect(
       forecastSchedule(

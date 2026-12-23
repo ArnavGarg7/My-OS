@@ -3,11 +3,7 @@
 import { Lock, ShieldCheck, Bot, Plug } from "lucide-react";
 import { Badge, Card, MonoLabel, Text } from "@myos/ui";
 import { PageContainer, PageHeader } from "@/components/framework";
-import {
-  DOMAIN_CLASSIFICATION,
-  AI_SAFE_SURFACES,
-  type DataClass,
-} from "@/lib/security/classification";
+import { DOMAIN_CLASSIFICATION, type DataClass } from "@/lib/security/classification";
 
 /**
  * Privacy & Security transparency (Stage C / Part D). Generated from the data-classification registry
@@ -19,6 +15,15 @@ import {
 const ENCRYPTED_BODIES = new Set(["journal.ts", "knowledge.ts", "inbox.ts", "collaboration.ts"]);
 // Schema files whose secrets are sealed in a dedicated AES-256-GCM vault.
 const VAULTED = new Set(["connectors.ts", "ai.ts"]);
+
+/** What `server/assistant/ask.ts` sends when you use Ask AI. Keep the two in step. */
+const AI_SENT: Record<string, string> = {
+  "task.ts": "open task titles + dates",
+  "calendar.ts": "event titles + times",
+  "life.ts": "habit names + today",
+  "goal.ts": "goal titles + progress",
+  "assistant.ts": "this conversation",
+};
 
 const CLASS_LABEL: Record<DataClass, string> = {
   public: "Shareable",
@@ -90,17 +95,16 @@ export function PrivacyCenter() {
             <MonoLabel tone="subtle">What the AI can see</MonoLabel>
           </div>
           <Text variant="body-s" tone="muted">
-            Raw <strong>sensitive</strong> and <strong>private</strong> rows are never sent to an
-            external AI model. Only these deterministic, de-identified summary surfaces may cross
-            the boundary — and a Local (offline) model is always the fallback.
+            When an AI key is set up, <strong>Ask AI</strong> sends your message, the recent
+            conversation, the titles and dates of open tasks and the next 7 days of events, habit
+            names with today&rsquo;s ticks, and goal titles with progress to that provider. Typing
+            or speaking a command, looking up a meal, or scanning a timetable sends only that text
+            or photo.
           </Text>
-          <div className="flex flex-wrap gap-1.5 pt-1">
-            {AI_SAFE_SURFACES.map((s) => (
-              <Badge key={s} variant="outline" size="sm">
-                {s}
-              </Badge>
-            ))}
-          </div>
+          <Text variant="body-s" tone="muted">
+            Never sent: your journal, notes, health, money, messages, connected accounts or vault.
+            With no key set, nothing is sent at all.
+          </Text>
         </Card>
 
         {/* Connectors */}
@@ -153,7 +157,7 @@ export function PrivacyCenter() {
                       </td>
                       <td className="px-3 py-2">
                         <Text variant="caption" tone="subtle">
-                          {d.rawAiSafe ? "raw ok" : "summaries only"}
+                          {AI_SENT[d.file] ?? "never sent"}
                         </Text>
                       </td>
                     </tr>

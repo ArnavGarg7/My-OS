@@ -11,14 +11,20 @@ import { publicBaseUrl } from "@/server/connectors/oauth";
 export const dynamic = "force-dynamic";
 
 const HANDOFF = "/api/mobile/auth/handoff";
+/** base64url SHA-256 of the app's secret verifier. */
+const CHALLENGE = /^[A-Za-z0-9_-]{43}$/;
 
 export async function GET(req: NextRequest): Promise<Response> {
+  const challenge = new URL(req.url).searchParams.get("challenge") ?? "";
+  if (!CHALLENGE.test(challenge))
+    return new Response("Update the app to sign in.", { status: 400 });
+  const handoff = `${HANDOFF}?challenge=${challenge}`;
   const session = await auth().catch(() => null);
   const base = publicBaseUrl(req);
   if (session?.user) {
-    return NextResponse.redirect(new URL(HANDOFF, base));
+    return NextResponse.redirect(new URL(handoff, base));
   }
   return NextResponse.redirect(
-    new URL(`/sign-in?callbackUrl=${encodeURIComponent(HANDOFF)}`, base),
+    new URL(`/sign-in?callbackUrl=${encodeURIComponent(handoff)}`, base),
   );
 }

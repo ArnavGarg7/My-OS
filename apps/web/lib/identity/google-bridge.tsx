@@ -1,7 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { signOut } from "next-auth/react";
+import { clearDeviceData } from "@/lib/offline/idb";
 import { isNativeApp } from "@/lib/platform/native/capacitor";
 import { IdentityProvider } from "./context";
 
@@ -14,7 +16,11 @@ import { IdentityProvider } from "./context";
  * normal Auth.js sign-out.
  */
 export function GoogleIdentityBridge({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const doSignOut = async () => {
+    // Clear memory first so the cache writer has nothing left to save back.
+    queryClient.clear();
+    await clearDeviceData();
     if (isNativeApp()) {
       try {
         await fetch("/api/mobile/auth/signout", { method: "POST", credentials: "include" });

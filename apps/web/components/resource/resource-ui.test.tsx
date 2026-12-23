@@ -315,7 +315,9 @@ describe("TravelDocuments", () => {
   it("lists documents and their countries", () => {
     render(
       <TravelDocuments
-        documents={[makeTravelDocument({ name: "Schengen Visa", country: "France" })]}
+        documents={[
+          makeTravelDocument({ name: "Schengen Visa", country: "France", expiresAt: "2099-01-01" }),
+        ]}
         onCreate={vi.fn()}
       />,
     );

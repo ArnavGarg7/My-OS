@@ -95,7 +95,7 @@ export function OnboardingForm({
         <div className="flex flex-col gap-1.5">
           <Label>Timezone</Label>
           <Select value={timezone} onValueChange={setTimezone}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Timezone">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -111,7 +111,7 @@ export function OnboardingForm({
         <div className="flex flex-col gap-1.5">
           <Label>Theme</Label>
           <Select value={theme} onValueChange={(v) => chooseTheme(v as Theme)}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Theme">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

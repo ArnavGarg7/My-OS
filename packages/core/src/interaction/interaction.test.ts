@@ -51,6 +51,42 @@ describe("deterministic intent parsing", () => {
       content: "call the dentist",
     });
   });
+  it("understands everyday logging and changes, in the person's own time zone", () => {
+    const tz = "Asia/Kolkata";
+    const p = (t: string) => parseIntent(t, now, tz); // 14:30 in India
+    expect(p("add task call mom tomorrow at 6pm")).toMatchObject({
+      kind: "create_task",
+      title: "call mom",
+      dueAt: "2026-09-06T12:30:00.000Z",
+    });
+    expect(p("remind me to pay fees 25 dec")).toMatchObject({
+      title: "pay fees",
+      dueAt: "2026-12-25T03:30:00.000Z",
+    });
+    expect(p("drank 500ml water")).toEqual({ kind: "log_water", amountMl: 500 });
+    expect(p("2 glasses of water")).toEqual({ kind: "log_water", amountMl: 500 });
+    expect(p("spent 250 on lunch")).toMatchObject({
+      kind: "log_expense",
+      amount: 250,
+      category: "dining",
+    });
+    expect(p("finished the DBMS assignment")).toEqual({
+      kind: "complete_task",
+      query: "DBMS assignment",
+    });
+    expect(p("move my OS lecture to tomorrow 5pm")).toEqual({
+      kind: "reschedule",
+      query: "OS lecture",
+      to: "2026-09-06T11:30:00.000Z",
+    });
+    expect(p("schedule gym today 7pm 30 min")).toMatchObject({
+      kind: "create_event",
+      startAt: "2026-09-05T13:30:00.000Z",
+      endAt: "2026-09-05T14:00:00.000Z",
+    });
+    expect(p("new habit read 10 pages")).toEqual({ kind: "create_habit", name: "read 10 pages" });
+    expect(p("add buy sunscreen money plant")).toMatchObject({ dueAt: null });
+  });
   it("returns null for phrasings it doesn't confidently match (→ AI fallback)", () => {
     expect(parseIntent("hmm maybe later i guess", now)).toBeNull();
   });
@@ -98,4 +134,21 @@ describe("proactive → voice seam", () => {
     expect(v.utterance).not.toContain("Want me to");
     expect(v.action).toBeNull();
   });
+});
+
+describe("events named without a command word", () => {
+  const now = new Date("2026-12-23T06:00:00Z");
+  it.each([
+    "meeting with Rahul friday 4pm",
+    "DBMS class tomorrow 9am",
+    "dentist appointment on friday at 5pm",
+  ])("%s → calendar event", (text) => {
+    expect(parseIntent(text, now, "Asia/Kolkata")?.kind).toBe("create_event");
+  });
+  it.each(["what meeting at 4pm today", "prepare for exam friday 9am", "any class tomorrow 9am?"])(
+    "%s → not an event",
+    (text) => {
+      expect(parseIntent(text, now, "Asia/Kolkata")?.kind).not.toBe("create_event");
+    },
+  );
 });

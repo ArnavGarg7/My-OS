@@ -13,6 +13,7 @@ import type {
   VisionItem,
   WorkoutSession,
 } from "@myos/core/life";
+import { localDateISO } from "@myos/core/today";
 import type { Database } from "@myos/db";
 import * as repo from "./repository";
 
@@ -23,9 +24,7 @@ import * as repo from "./repository";
  */
 const engine = createLifeEngine(() => randomUUID());
 
-function today(): string {
-  return new Date().toISOString().slice(0, 10);
-}
+const today = () => localDateISO();
 
 /* Habits */
 export function listHabits(db: Database) {
@@ -37,8 +36,21 @@ export function createHabit(db: Database, input: Parameters<typeof engine.makeHa
 export function updateHabit(db: Database, id: string, patch: Partial<Habit>) {
   return repo.updateHabitRow(db, id, patch);
 }
+/** Tick a habit for a day. Ticking an already-ticked daily habit is a no-op, not a duplicate. */
 export async function completeHabit(db: Database, id: string, date?: string) {
-  return repo.insertCompletion(db, id, date ?? today());
+  const day = date ?? today();
+  const habit = await repo.getHabit(db, id);
+  if (!habit) throw new Error("Habit not found");
+  if (habit.frequency === "daily" || habit.frequency === "custom") {
+    const existing = await repo.findCompletion(db, id, day);
+    if (existing) return existing;
+  }
+  return repo.insertCompletion(db, id, day);
+}
+/** Undo a tick for a day (the tap-again-to-untick behaviour). */
+export async function uncompleteHabit(db: Database, id: string, date?: string) {
+  await repo.deleteCompletions(db, id, date ?? today());
+  return { ok: true as const };
 }
 
 /* Routines */

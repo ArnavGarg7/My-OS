@@ -24,9 +24,29 @@ function appOrigin(): string {
   }
 }
 
+const VERIFIER_KEY = "myos.auth.verifier";
+
+const b64url = (bytes: Uint8Array) =>
+  btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+
+/**
+ * Proof that the app finishing sign-in is the one that started it (PKCE). Any Android app can claim a
+ * custom link scheme and catch the returned token; without this secret, which never leaves our own
+ * WebView until the exchange, that token is useless.
+ */
+async function newChallenge(): Promise<string> {
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
+  window.localStorage.setItem(VERIFIER_KEY, verifier);
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+  return b64url(new Uint8Array(hash));
+}
+
 /** Begin Google sign-in in the system browser (Custom Tab on Android). */
 export async function startNativeGoogleSignIn(baseUrl = appOrigin()): Promise<void> {
-  const url = `${baseUrl}/api/mobile/auth/start`;
+  const url = `${baseUrl}/api/mobile/auth/start?challenge=${await newChallenge()}`;
   try {
     const { Browser } = await import("@capacitor/browser");
     await Browser.open({ url });
@@ -62,9 +82,10 @@ export async function handleAuthReturn(url: string): Promise<void> {
       method: "POST",
       headers: { "content-type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ token }),
+      body: JSON.stringify({ token, verifier: window.localStorage.getItem(VERIFIER_KEY) ?? "" }),
     });
-    if (res.ok) window.location.assign("/home");
+    window.localStorage.removeItem(VERIFIER_KEY);
+    if (res.ok) window.location.assign("/today");
   } catch {
     // Leave the user on the current screen; they can retry sign-in.
   }

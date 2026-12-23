@@ -1,4 +1,7 @@
 import "server-only";
+import { goalProgress } from "@myos/core/goal";
+import { isOpenStatus } from "@myos/core/task";
+import { dayRangeInZone, todayInTimeZone } from "@myos/core/today";
 import type { Database } from "@myos/db";
 import type { ChiefContext, PersonalProfile, ScoredTask } from "@myos/ai/chief";
 import { defaultProfile } from "@myos/ai/chief";
@@ -20,10 +23,6 @@ import { loadProfile } from "./repository";
  * not business logic. Read failures degrade to safe defaults so the Chief always answers.
  */
 
-function isoDate(now: Date): string {
-  return now.toISOString().slice(0, 10);
-}
-
 /** Map the Health EnergyLevel enum onto the Chief's coarse low/medium/high. */
 function mapEnergy(level: string | null): "low" | "medium" | "high" | null {
   if (!level) return null;
@@ -43,7 +42,7 @@ function scoreTasks(
     dueAt: string | null;
   }[],
 ): ScoredTask[] {
-  const open = tasks.filter((t) => t.status !== "done" && t.status !== "cancelled");
+  const open = tasks.filter((t) => isOpenStatus(t.status));
   const sorted = [...open].sort((a, b) => {
     const ad = a.dueAt ? new Date(a.dueAt).getTime() : Infinity;
     const bd = b.dueAt ? new Date(b.dueAt).getTime() : Infinity;
@@ -65,9 +64,8 @@ export async function composeChiefContext(
   greetingName: string,
   now = new Date(),
 ): Promise<ChiefContext> {
-  const date = isoDate(now);
-  const dayStart = `${date}T00:00:00.000Z`;
-  const dayEnd = `${date}T23:59:59.999Z`;
+  const date = todayInTimeZone(tz, now);
+  const { from: dayStart, to: dayEnd } = dayRangeInZone(tz, date);
 
   const [tasks, events, goals, health, focus, decisions, profile, disruptions] = await Promise.all([
     taskService.list(db, {}).catch(() => []),
@@ -127,9 +125,12 @@ export async function composeChiefContext(
     planBlocks: [],
     calendarEvents,
     tasks: scored,
-    goals: (goals as { id: string; title: string; progress?: number }[])
-      .slice(0, 10)
-      .map((g) => ({ id: g.id, title: g.title, progress: g.progress ?? 0, staleDays: 0 })),
+    goals: goals.slice(0, 10).map((g) => ({
+      id: g.id,
+      title: g.title,
+      progress: goalProgress(g).overall,
+      staleDays: 0,
+    })),
     activeFocusSession: activeSession,
     // Only decisions genuinely waiting on the user — pending, unexpired, one per
     // rule. The raw decision_history count (resolved + stale rows) is not it.

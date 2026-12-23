@@ -1,5 +1,6 @@
 "use client";
 
+import { localDateISO } from "@myos/core/today";
 import { useState } from "react";
 import { ArrowLeft, Flag, Plus } from "lucide-react";
 import {
@@ -42,7 +43,7 @@ const PRIORITY_LABEL: Record<GoalPriority, string> = {
   critical: "Critical",
 };
 
-const todayISO = () => new Date().toISOString().slice(0, 10);
+const todayISO = () => localDateISO();
 
 type View = "category" | "templates" | "compose";
 

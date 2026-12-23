@@ -11,16 +11,16 @@ vi.mock("../task/service", () => ({
     {
       id: "t1",
       title: "Ship Chief",
-      status: "todo",
+      status: "not_started",
       estimatedMinutes: 120,
       dueAt: "2026-07-19T00:00:00.000Z",
     },
-    { id: "t2", title: "Review PR", status: "todo", estimatedMinutes: 30, dueAt: null },
+    { id: "t2", title: "Review PR", status: "not_started", estimatedMinutes: 30, dueAt: null },
   ]),
 }));
 vi.mock("../calendar/service", () => ({ list: vi.fn(async () => []) }));
 vi.mock("../goal/service", () => ({
-  list: vi.fn(async () => [{ id: "g1", title: "Ship My OS", progress: 60 }]),
+  list: vi.fn(async () => [{ id: "g1", title: "Ship My OS", objectives: [], habits: [] }]),
 }));
 vi.mock("../decision/service", () => ({ list: vi.fn(async () => []) }));
 vi.mock("../health", () => ({

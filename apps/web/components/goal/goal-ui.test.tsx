@@ -1,3 +1,4 @@
+import { localDateISO } from "@myos/core/today";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -21,7 +22,7 @@ import { GoalTimeline } from "./GoalTimeline";
 import { GOAL_TYPE_LABEL, FORECAST_LABEL, STATUS_LABEL } from "./goal-icons";
 
 const at = (mo: number, d: number) => new Date(Date.UTC(2026, mo, d, 12)).toISOString();
-const today = new Date().toISOString().slice(0, 10);
+const today = localDateISO();
 const daysAgo = (n: number) => {
   const d = new Date();
   d.setUTCDate(d.getUTCDate() - n);

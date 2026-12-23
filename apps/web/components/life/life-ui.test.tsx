@@ -156,7 +156,7 @@ describe("StreakInspector + HabitCalendar", () => {
 
   it("renders a consistency bar per habit", () => {
     render(<HabitCalendar habits={[{ id: "habit-1", name: "Meditate" }]} streaks={[streak()]} />);
-    expect(screen.getByLabelText("80% consistent")).toBeInTheDocument();
+    expect(screen.getByText("80%")).toBeInTheDocument();
   });
 });
 

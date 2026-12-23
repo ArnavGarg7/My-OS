@@ -27,6 +27,8 @@ export interface AreaSignal {
 
 /** Everything the intelligence engine composes, one field per owning module. */
 export interface IntelligenceInput {
+  /** Areas with nothing logged yet — left out of every average instead of scored from defaults. */
+  noData?: LifeArea[];
   /** Overall analytics score (0–100), from the Analytics ScoreBoard. */
   analytics: {
     productivity: number;
@@ -106,6 +108,8 @@ export interface ExecutiveSummary {
 export interface LifeAreaView {
   area: LifeArea;
   label: string;
+  /** False when nothing has been logged for this area — show "not enough data", never the score. */
+  hasData: boolean;
   score: number;
   trend: TrendDirection;
   /** Signed points moved since the previous period. */

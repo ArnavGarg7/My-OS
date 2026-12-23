@@ -1,5 +1,6 @@
 "use client";
 
+import { localDateISO } from "@myos/core/today";
 import { PageContainer, PageContent, PageLoading } from "@/components/framework";
 import { SectionHeader, Text } from "@myos/ui";
 import { useHealthController } from "./use-health";
@@ -16,7 +17,7 @@ import { HealthDateNav } from "./HealthDateNav";
  */
 export function HealthPage() {
   const controller = useHealthController();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateISO();
   const isToday = controller.selectedDate === today;
 
   if (controller.isLoading || !controller.summary) {
@@ -32,7 +33,7 @@ export function HealthPage() {
         <div className="flex flex-col gap-1">
           <Text variant="heading-l">Health</Text>
           <Text variant="body-s" tone="subtle">
-            Deterministic wellness — sleep, recovery, readiness, nutrition and hydration.
+            Sleep, water, food and workouts in one place.
           </Text>
         </div>
 

@@ -3,14 +3,16 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@myos/ui";
 import { useShellStore } from "@/lib/shell/store";
 import { InboxQuickAdd } from "@/components/inbox/InboxQuickAdd";
+import { AddBox } from "@/components/today/AddBox";
 
 /**
- * Quick Add modal — reusable shell overlay. Rebuilt in Sprint 2.4 to capture any
- * kind of item straight into the Universal Inbox (nothing is auto-categorized).
+ * Add, from anywhere. Opens on the same add box as Today. When something asks for a specific capture
+ * type (a journal line, an idea for the inbox) it opens on the inbox form instead.
  */
 export function QuickAddDialog() {
   const open = useShellStore((state) => state.quickAddOpen);
   const setOpen = useShellStore((state) => state.setQuickAddOpen);
+  const type = useShellStore((state) => state.quickAddType);
   const setQuickAddType = useShellStore((state) => state.setQuickAddType);
 
   const onOpenChange = (next: boolean) => {
@@ -22,12 +24,16 @@ export function QuickAddDialog() {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="md">
         <DialogHeader>
-          <DialogTitle>Quick Add</DialogTitle>
+          <DialogTitle>Add</DialogTitle>
           <DialogDescription>
-            Capture anything — it lands in your inbox until you decide where it goes.
+            {type ? "Save it to your inbox and sort it out later." : "Type it or say it."}
           </DialogDescription>
         </DialogHeader>
-        {open ? <InboxQuickAdd /> : null}
+        {!open ? null : type ? (
+          <InboxQuickAdd />
+        ) : (
+          <AddBox autoFocus onDone={() => onOpenChange(false)} />
+        )}
       </DialogContent>
     </Dialog>
   );

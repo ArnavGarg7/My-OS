@@ -14,7 +14,12 @@ export function WheelOfLife({ slices }: { slices: WheelSlice[] }) {
   const center = size / 2;
   const radius = center - 40;
   const n = slices.length;
-  if (n === 0) return null;
+  if (n < 3)
+    return (
+      <Text variant="body-s" tone="subtle" className="py-8 text-center">
+        Log a few things — tasks, sleep, money, a journal entry — and your balance appears here.
+      </Text>
+    );
 
   const point = (i: number, value: number) => {
     const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
@@ -90,7 +95,7 @@ export function WheelOfLife({ slices }: { slices: WheelSlice[] }) {
                 fontSize={10}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                fill="var(--fg-subtle)"
+                fill="var(--text-tertiary)"
               >
                 {s.label}
               </text>
@@ -104,13 +109,13 @@ export function WheelOfLife({ slices }: { slices: WheelSlice[] }) {
           fontWeight={600}
           textAnchor="middle"
           dominantBaseline="middle"
-          fill="var(--fg)"
+          fill="var(--text-primary)"
         >
           {wheelFullness(slices)}
         </text>
       </svg>
       <Text variant="caption" tone="subtle">
-        Wheel fullness — the average of all eight areas
+        The average of the areas you have data for
       </Text>
     </div>
   );

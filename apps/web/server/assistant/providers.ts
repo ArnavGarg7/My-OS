@@ -123,6 +123,10 @@ function geminiClient(apiKey: string): CloudClient {
   return {
     async generate(input: ProviderGenerateInput): Promise<ProviderGenerateResult> {
       const model = vendorModel(input.modelId);
+      const system = input.messages
+        .filter((m) => m.role === "system")
+        .map((m) => m.content)
+        .join("\n");
       const contents = input.messages
         .filter((m) => m.role !== "system")
         .map((m) => ({
@@ -135,6 +139,7 @@ function geminiClient(apiKey: string): CloudClient {
           method: "POST",
           headers: { "x-goog-api-key": apiKey, "content-type": "application/json" },
           body: JSON.stringify({
+            ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
             contents,
             generationConfig: { maxOutputTokens: input.maxOutputTokens },
           }),

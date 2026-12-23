@@ -33,8 +33,7 @@ export function TaskList({
           icon={ListChecks}
           title="No tasks yet"
           description={
-            emptyLabel ??
-            "Your task list is clear. Capture something with Quick Add (Q) or the Omni Launcher (⌘K), or convert an item from your Inbox."
+            emptyLabel ?? "Nothing to do right now. Add a task above, or tap + from anywhere."
           }
         />
       </div>
@@ -43,7 +42,7 @@ export function TaskList({
 
   const ts = now.getTime();
   return (
-    <div role="list" className="flex flex-col">
+    <div className="flex flex-col">
       {tasks.map((task) => {
         const overdue =
           task.dueAt !== null &&

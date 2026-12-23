@@ -42,8 +42,8 @@ export function LifeDashboard() {
   return (
     <PageContainer aurora>
       <PageHeader
-        title="Life"
-        description="Your personal life OS — habits, routines, health, and who you're becoming."
+        title="Routines & care"
+        description="Routines, medicines, workouts, appointments and your vision board."
       />
 
       {r ? (

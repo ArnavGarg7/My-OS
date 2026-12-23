@@ -72,7 +72,9 @@ export const taskRouter = router({
 
   convertInbox: protectedProcedure
     .input(convertInboxSchema)
-    .mutation(({ ctx, input }) => service.convertInbox(ctx.db, input)),
+    .mutation(({ ctx, input }) =>
+      service.convertInbox(ctx.db, input, ctx.identity.preferences.timezone),
+    ),
 
   search: protectedProcedure
     .input(searchTasksSchema)

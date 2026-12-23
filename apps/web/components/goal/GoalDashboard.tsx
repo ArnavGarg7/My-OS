@@ -23,7 +23,7 @@ export function GoalDashboard({
       <EmptyState
         icon={Target}
         title="No goals yet"
-        description="Set a life goal — the strategic layer measuring whether your outcomes advance."
+        description="Add something you want to achieve, then break it into steps you can tick off."
       />
     );
   }

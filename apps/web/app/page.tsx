@@ -12,6 +12,7 @@ import {
 import { Button } from "@myos/ui";
 import { APP_NAME, APP_TAGLINE } from "@myos/shared/constants";
 import { clerkEnabled, getCurrentUser } from "@/server/identity";
+import { landingPath } from "@/lib/identity/options";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,9 @@ const PILLARS = [
 export default async function LandingPage() {
   const identity = await getCurrentUser();
   if (identity) {
-    redirect(identity.isOnboarded ? "/home" : "/onboarding");
+    redirect(
+      identity.isOnboarded ? landingPath(identity.preferences.defaultLandingPage) : "/onboarding",
+    );
   }
 
   return (
@@ -86,7 +89,7 @@ export default async function LandingPage() {
               </>
             ) : (
               <Button asChild size="lg">
-                <Link href="/home">
+                <Link href="/today">
                   Enter {APP_NAME}
                   <ArrowRight size={16} aria-hidden />
                 </Link>

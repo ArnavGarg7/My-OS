@@ -30,7 +30,7 @@ describe("HealthEngine.summary", () => {
     const s = healthEngine.summary(baseInput());
     expect(s.date).toBe("2026-07-07");
     expect(s.sleep?.durationMinutes).toBe(480);
-    expect(s.hydration.completionPercent).toBe(50);
+    expect(s.hydration.completionPercent).toBe(60);
     expect(s.readiness.score).toBeGreaterThan(0);
     expect(s.energy.level).toBeDefined();
   });

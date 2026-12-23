@@ -40,7 +40,7 @@ function GoogleSignIn() {
   // Honour a same-origin callbackUrl (the native app routes sign-in through /api/mobile/auth/handoff);
   // default to /home. Auth.js already restricts the callback to the same origin.
   const raw = params.get("callbackUrl");
-  const callbackUrl = raw && raw.startsWith("/") ? raw : "/home";
+  const callbackUrl = raw && raw.startsWith("/") ? raw : "/today";
 
   // In the native Capacitor shell, Google blocks in-WebView OAuth — route sign-in through the system
   // browser + deep-link handoff instead. On the web, use Auth.js directly.

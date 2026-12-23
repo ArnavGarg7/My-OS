@@ -121,9 +121,16 @@ export function useRegisterShortcut(
   useEffect(() => {
     handlerRef.current = handler;
   }, [handler]);
+  // Compared by value: an inline `{ description }` is a new object every render, and depending on it
+  // re-registered → re-rendered → re-registered, forever.
+  const { description, enableOnFormTags, preventDefault } = options ?? {};
   useEffect(
-    () => register(combo, (event) => handlerRef.current(event), options),
-    // Re-register only when the combo or option identity changes.
-    [register, combo, options],
+    () =>
+      register(combo, (event) => handlerRef.current(event), {
+        ...(description !== undefined ? { description } : {}),
+        ...(enableOnFormTags !== undefined ? { enableOnFormTags } : {}),
+        ...(preventDefault !== undefined ? { preventDefault } : {}),
+      }),
+    [register, combo, description, enableOnFormTags, preventDefault],
   );
 }

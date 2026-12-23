@@ -11,6 +11,7 @@ import {
   type ResolveMealInput,
   type SetGoalsInput,
 } from "@myos/core/nutrition";
+import { localDateISO } from "@myos/core/today";
 import * as repo from "./repository";
 import { searchFoodDb, type FoodCandidate } from "./food-db";
 import { searchOpenFoodFacts } from "./open-food-facts";
@@ -44,9 +45,7 @@ const DEFAULT_GOALS = {
   waterMlTarget: 2500,
 };
 
-function todayUtc(): string {
-  return new Date().toISOString().slice(0, 10);
-}
+const today = () => localDateISO();
 
 /** Parse + resolve a typed/spoken meal into review-ready items (each with DB candidates). */
 export async function resolveMeal(db: Database, input: ResolveMealInput) {
@@ -78,7 +77,7 @@ export async function searchFood(_db: Database, query: string) {
 
 // ── Logging ──────────────────────────────────────────────────────────────────
 export async function logFood(db: Database, input: LogFoodInput) {
-  const date = input.consumedOn ?? todayUtc();
+  const date = input.consumedOn ?? today();
   const planned = input.planned ?? false;
   const row = await repo.insertLog(db, {
     meal: input.meal,
@@ -109,14 +108,14 @@ export async function removeFood(db: Database, id: string) {
 }
 
 export async function logWater(db: Database, input: LogWaterInput) {
-  const date = input.date ?? todayUtc();
+  const date = input.date ?? today();
   await repo.insertHydration(db, input.amountMl, input.source ?? "water");
   await repo.addWaterToDaily(db, date, input.amountMl);
   return { ok: true as const };
 }
 
 export async function logWeight(db: Database, input: LogWeightInput) {
-  const date = input.recordedOn ?? todayUtc();
+  const date = input.recordedOn ?? today();
   await repo.insertBodyMeasurement(db, {
     weight: input.weight,
     ...(input.bodyFat !== undefined ? { bodyFat: input.bodyFat } : {}),

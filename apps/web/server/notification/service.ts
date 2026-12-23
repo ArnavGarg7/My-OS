@@ -82,6 +82,9 @@ export async function generate(
     proactiveDrafts(db, tz, dayPrefs, now).catch(() => []),
   ]);
 
+  // Anything snoozed or held back whose time has come goes out first.
+  await deliverDue(db, tz, now).catch(() => undefined);
+
   // Rule-based reminders + proactive interventions, deduped together by the engine.
   const drafts = [...generateDrafts(ctx), ...proactive];
   return ingestWith(db, drafts, existing, prefs, tz);
@@ -134,6 +137,41 @@ async function ingestWith(
   }
 
   return { created: created.length, delivered, suppressed };
+}
+
+/**
+ * Deliver every queued notification whose time has come — snoozed, scheduled, or held back by quiet
+ * hours. Runs every minute from the worker, and whenever the app generates. Each one goes back through
+ * the scheduler first, so quiet hours, mute and expiry still apply at the moment of delivery.
+ */
+export async function deliverDue(
+  db: Database,
+  tz: string,
+  now = new Date(),
+): Promise<{ due: number; delivered: number }> {
+  const ids = await repo.listDueQueue(db, now);
+  if (ids.length === 0) return { due: 0, delivered: 0 };
+  const prefs = await repo.getPreferences(db);
+  let delivered = 0;
+  for (const id of ids) {
+    const n = await repo.getById(db, id);
+    // Dismissed/completed since it was queued, or gone → just clear the queue row.
+    if (!n || selectActive([n]).length === 0) {
+      await repo.dequeue(db, id);
+      continue;
+    }
+    // Its time has come: clear the timers so the scheduler judges it afresh.
+    const ready: Notification = { ...n, snoozedUntil: null, scheduledFor: null };
+    const { action } = await scheduleNotification(db, engine, ready, prefs, tz);
+    if (action === "deliver_now") {
+      const result = await dispatch(db, engine, ready, prefs);
+      if (result.delivered) delivered += 1;
+      else await repo.dequeue(db, id);
+    } else if (action === "suppress" || action === "expire") {
+      await repo.dequeue(db, id);
+    }
+  }
+  return { due: ids.length, delivered };
 }
 
 async function requireNotification(db: Database, id: string): Promise<Notification> {

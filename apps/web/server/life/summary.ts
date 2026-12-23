@@ -9,13 +9,18 @@ import {
   dueMedications,
   injuryBurden,
   trainingLoad,
+  isDue,
   type LifeSummary,
   type Readiness,
   type ReadinessInputs,
   type StreakInfo,
 } from "@myos/core/life";
+import { todayInTimeZone, wallClockNow } from "@myos/core/today";
 import type { Database } from "@myos/db";
 import * as repo from "./repository";
+
+/** The server's own zone (`TZ`, set to the owner's in deployment) for callers without a request. */
+const localZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /**
  * Life summary + readiness (Sprint 4.2). Loads life collections and defers to the pure
@@ -23,7 +28,10 @@ import * as repo from "./repository";
  * workout load) over neutral health baselines — the life domain owns NO health logic;
  * the Health engine (2.9) remains the source of sleep/recovery/hydration/nutrition.
  */
-export async function readinessInputs(db: Database, now = new Date()): Promise<ReadinessInputs> {
+export async function readinessInputs(
+  db: Database,
+  now = wallClockNow(localZone()),
+): Promise<ReadinessInputs> {
   const [habits, completions, injuries, workouts, medications, medicationLogs] = await Promise.all([
     repo.listHabits(db),
     repo.listCompletions(db),
@@ -46,16 +54,19 @@ export async function readiness(db: Database): Promise<Readiness> {
 }
 
 /** Per-habit streak info (derived, never stored). */
-export async function habitStreaks(db: Database): Promise<(StreakInfo & { habitId: string })[]> {
-  const now = new Date();
+export async function habitStreaks(
+  db: Database,
+  tz = localZone(),
+): Promise<(StreakInfo & { habitId: string })[]> {
+  const now = wallClockNow(tz);
   const [habits, completions] = await Promise.all([repo.listHabits(db), repo.listCompletions(db)]);
   return habits
     .filter((h) => !h.archived)
     .map((h) => ({ habitId: h.id, ...computeStreaks(h, completionsFor(completions, h.id), now) }));
 }
 
-export async function summary(db: Database): Promise<LifeSummary> {
-  const now = new Date();
+export async function summary(db: Database, tz = localZone()): Promise<LifeSummary> {
+  const now = wallClockNow(tz);
   const [
     habits,
     completions,
@@ -86,4 +97,45 @@ export async function summary(db: Database): Promise<LifeSummary> {
     readiness: r.score,
     now,
   });
+}
+
+export interface HabitCheck {
+  id: string;
+  name: string;
+  frequency: string;
+  target: number;
+  due: boolean;
+  done: boolean;
+  /** Current streak — null when viewing a past day. */
+  streak: number | null;
+}
+
+/** Every active habit for a day with its done state — what the Today and Habits checklists render. */
+export async function checklist(
+  db: Database,
+  tz: string,
+  date?: string,
+): Promise<{ date: string; habits: HabitCheck[]; done: number; due: number }> {
+  const today = todayInTimeZone(tz);
+  const day = date ?? today;
+  const isToday = day === today;
+  const at = isToday ? wallClockNow(tz) : new Date(`${day}T12:00:00Z`);
+  const [habits, completions] = await Promise.all([repo.listHabits(db), repo.listCompletions(db)]);
+  const rows = habits
+    .filter((h) => !h.archived)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .map((h) => {
+      const mine = completionsFor(completions, h.id);
+      return {
+        id: h.id,
+        name: h.name,
+        frequency: h.frequency,
+        target: h.target,
+        due: isDue(h, at),
+        done: mine.some((c) => c.date === day),
+        streak: isToday ? computeStreaks(h, mine, at).current : null,
+      };
+    })
+    .filter((h) => h.due || h.done);
+  return { date: day, habits: rows, done: rows.filter((h) => h.done).length, due: rows.length };
 }

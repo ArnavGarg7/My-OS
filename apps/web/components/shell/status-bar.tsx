@@ -130,8 +130,12 @@ export function StatusBar() {
     `Network ${connection.online ? "online" : "offline"} · Database connected · Worker running` +
     `${backgroundSync.supported ? " · Sync ready" : ""} · v${platform.appVersion}`;
 
+  // Quiet by default: this strip only appears when there is something to say or do.
+  const settled = offline ? offline.status.state === "synced" : connection.online;
+  if (settled && !updates.updateAvailable) return null;
+
   return (
-    <footer className="border-border bg-surface text-caption flex h-7 shrink-0 items-center justify-between gap-4 border-t px-3 tabular-nums sm:px-4">
+    <footer className="border-border bg-surface text-caption mb-[calc(4rem+env(safe-area-inset-bottom))] flex h-8 shrink-0 items-center justify-between gap-4 border-t px-3 tabular-nums sm:px-4 md:mb-0">
       <div className="flex items-center gap-3 overflow-hidden sm:gap-4">
         {offline ? (
           <StatusItem

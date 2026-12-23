@@ -1,5 +1,6 @@
 "use client";
 
+import { localDateISO } from "@myos/core/today";
 import { useMemo, useState } from "react";
 import { Input, MonoLabel, Text, cn } from "@myos/ui";
 import {
@@ -22,7 +23,7 @@ const PERIODS: { id: AnalysisPeriodId; label: string }[] = [
 ];
 
 const TREND_MONTHS = 6;
-const todayISO = () => new Date().toISOString().slice(0, 10);
+const todayISO = () => localDateISO();
 const monthLabel = (key: string) =>
   new Date(`${key}-01T00:00:00Z`).toLocaleString("en-US", { month: "short", timeZone: "UTC" });
 

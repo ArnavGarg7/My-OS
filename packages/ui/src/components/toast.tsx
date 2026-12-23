@@ -142,7 +142,7 @@ export function ToastProvider({ children, duration = 5000 }: ToastProviderProps)
         {toasts.map((t) => (
           <ToastItem key={t.id} data={t} defaultDuration={duration} onClose={() => dismiss(t.id)} />
         ))}
-        <ToastPrimitive.Viewport className="fixed bottom-0 left-1/2 z-[100] flex max-h-screen w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 flex-col gap-2 p-4 outline-none sm:bottom-2" />
+        <ToastPrimitive.Viewport className="fixed bottom-20 left-1/2 z-[100] flex max-h-screen w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 flex-col gap-2 p-4 outline-none md:bottom-2" />
       </ToastPrimitive.Provider>
     </ToastContext.Provider>
   );

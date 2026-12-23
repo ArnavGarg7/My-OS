@@ -13,9 +13,10 @@
  *   - sensitive Personal but not secret — reveals habits/health/finances if disclosed.
  *   - private   Secrets or free-text PII (auth tokens, email, journal/note bodies).
  *
- * AI-safe boundary: raw `sensitive`/`private` rows are NEVER sent to an external model. Only the
- * DERIVED read models (summaries, signals, scores) are AI-safe, because they are aggregated and
- * carry no free text or identifiers. `AI_SAFE_SURFACES` is that allowlist.
+ * AI boundary: raw rows are never handed to an external model wholesale. Background features use only
+ * the derived `AI_SAFE_SURFACES`. The one exception is Ask AI, which the owner starts by sending a
+ * message: `server/assistant/ask.ts` sends a bounded list of task, event, habit and goal TITLES with
+ * dates/progress. Journal, notes, health, money, messages, connector data and the vault never cross.
  */
 
 export type DataClass = "public" | "internal" | "sensitive" | "private";

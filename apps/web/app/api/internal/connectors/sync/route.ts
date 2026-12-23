@@ -1,8 +1,7 @@
-import { authUsers } from "@myos/db/schema";
 import { getDb } from "@/server/db";
-import { getEnv } from "@/server/env";
+import { internalAuth } from "@/server/internal-auth";
 import { syncAllConnected } from "@/server/connectors/service";
-import * as identityRepo from "@/server/identity/repository";
+import { ownerTimezone } from "@/server/identity/owner";
 
 /**
  * Internal connector auto-sync endpoint (Stage B, background sync). The worker's pg-boss cron POSTs
@@ -14,22 +13,11 @@ import * as identityRepo from "@/server/identity/repository";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request): Promise<Response> {
-  const secret = getEnv().MYOS_INTERNAL_SECRET;
-  if (!secret) {
-    return Response.json(
-      { status: "disabled", reason: "MYOS_INTERNAL_SECRET not configured" },
-      { status: 503 },
-    );
-  }
-  if (req.headers.get("x-internal-secret") !== secret) {
-    return Response.json({ status: "unauthorized" }, { status: 401 });
-  }
+  const denied = internalAuth(req);
+  if (denied) return denied;
   try {
     const { db } = getDb();
-    const [owner] = await db.select({ id: authUsers.id }).from(authUsers).limit(1);
-    const tz = owner
-      ? ((await identityRepo.getPreferences(db, owner.id).catch(() => null))?.timezone ?? "UTC")
-      : "UTC";
+    const tz = await ownerTimezone(db);
     const result = await syncAllConnected(db, tz);
     return Response.json({ status: "ok", ...result, ts: new Date().toISOString() });
   } catch (error) {

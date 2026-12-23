@@ -13,8 +13,8 @@ const TYPE_COLOR: Record<string, string> = {
   wiki: "var(--success)",
   book: "var(--warning)",
   course: "var(--accent)",
-  research: "var(--fg-subtle)",
-  flashcard_deck: "var(--fg-subtle)",
+  research: "var(--text-tertiary)",
+  flashcard_deck: "var(--text-tertiary)",
 };
 
 export function GraphView({
@@ -70,7 +70,7 @@ export function GraphView({
               r={r}
               fill={TYPE_COLOR[n.type] ?? "var(--accent)"}
               opacity={active ? 1 : 0.75}
-              stroke={active ? "var(--fg)" : "none"}
+              stroke={active ? "var(--text-primary)" : "none"}
               strokeWidth={active ? 2 : 0}
             />
             <text

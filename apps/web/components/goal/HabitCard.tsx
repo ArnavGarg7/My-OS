@@ -1,5 +1,6 @@
 "use client";
 
+import { localDateISO } from "@myos/core/today";
 import { Check, Flame } from "lucide-react";
 import { Button, cn, Text } from "@myos/ui";
 import { analyzeHabit, type Habit } from "@myos/core/goal";
@@ -17,7 +18,7 @@ export function HabitCard({
   onComplete?: ((id: string) => void) | undefined;
 }) {
   const stats = analyzeHabit(habit, new Date());
-  const doneToday = habit.lastCompleted === new Date().toISOString().slice(0, 10);
+  const doneToday = habit.lastCompleted === localDateISO();
   return (
     <div className="border-border flex items-center gap-3 rounded-md border p-3">
       <Flame

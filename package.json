@@ -57,5 +57,13 @@
     "*.{js,mjs,json,md,css,yml,yaml}": [
       "prettier --write"
     ]
+  },
+  "pnpm": {
+    "overrides": {
+      "postcss@<8.5.23": "^8.5.23",
+      "browserslist@<4.28.7": "^4.28.7",
+      "semver@<6.3.2": "^6.3.2",
+      "baseline-browser-mapping@<2.11.0": "^2.11.0"
+    }
   }
 }

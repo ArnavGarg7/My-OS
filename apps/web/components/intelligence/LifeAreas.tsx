@@ -16,18 +16,26 @@ export function LifeAreas({ areas }: { areas: LifeAreaView[] }) {
           <span className="w-32 shrink-0">
             <Text variant="body-s">{a.label}</Text>
           </span>
-          <div className="bg-surface-subtle h-2 flex-1 overflow-hidden rounded-full">
-            <div className="bg-accent h-full rounded-full" style={{ width: `${a.score}%` }} />
-          </div>
-          <span className="w-20 shrink-0 text-right">
+          {a.hasData ? (
+            <>
+              <div className="bg-surface-subtle h-2 flex-1 overflow-hidden rounded-full">
+                <div className="bg-accent h-full rounded-full" style={{ width: `${a.score}%` }} />
+              </div>
+              <span className="w-20 shrink-0 text-right">
+                <Text variant="caption" tone="subtle">
+                  {a.score} {TREND_GLYPH[a.trend]}
+                  {a.velocity !== 0 ? ` ${a.velocity > 0 ? "+" : ""}${a.velocity}` : ""}
+                </Text>
+              </span>
+              <Badge size="sm" variant={ATTENTION_TONE[a.level]}>
+                {a.trend}
+              </Badge>
+            </>
+          ) : (
             <Text variant="caption" tone="subtle">
-              {a.score} {TREND_GLYPH[a.trend]}
-              {a.velocity !== 0 ? ` ${a.velocity > 0 ? "+" : ""}${a.velocity}` : ""}
+              Not enough data yet
             </Text>
-          </span>
-          <Badge size="sm" variant={ATTENTION_TONE[a.level]}>
-            {a.trend}
-          </Badge>
+          )}
         </div>
       ))}
     </div>

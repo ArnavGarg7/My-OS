@@ -10,7 +10,7 @@ import * as service from "./service";
  * is never trusted); targets are re-resolved in the service. `name`/day-prefs come from the
  * identity on the context.
  */
-const intentSchema = z.discriminatedUnion("kind", [
+export const intentSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("create_task"),
     title: z.string().min(1).max(500),
@@ -23,6 +23,27 @@ const intentSchema = z.discriminatedUnion("kind", [
     kind: z.literal("start_focus"),
     taskQuery: z.string().nullable(),
     durationMinutes: z.number().int().min(1).max(600).nullable(),
+  }),
+  z.object({ kind: z.literal("complete_task"), query: z.string().min(1).max(300) }),
+  z.object({
+    kind: z.literal("reschedule"),
+    query: z.string().min(1).max(300),
+    to: z.string().datetime(),
+  }),
+  z.object({
+    kind: z.literal("create_event"),
+    title: z.string().min(1).max(500),
+    startAt: z.string().datetime(),
+    endAt: z.string().datetime(),
+  }),
+  z.object({ kind: z.literal("create_habit"), name: z.string().min(1).max(200) }),
+  z.object({ kind: z.literal("complete_habit"), query: z.string().min(1).max(200) }),
+  z.object({ kind: z.literal("log_water"), amountMl: z.number().int().min(1).max(5000) }),
+  z.object({
+    kind: z.literal("log_expense"),
+    amount: z.number().positive().max(100_000_000),
+    category: z.string().max(60),
+    note: z.string().max(200),
   }),
   z.object({ kind: z.literal("query_calendar"), range: z.enum(["today", "tomorrow"]) }),
   z.object({ kind: z.literal("recommend") }),
@@ -61,6 +82,20 @@ export const interactionRouter = router({
         name,
         prefs,
         location: input.location ?? null,
+      });
+    }),
+  /**
+   * The one add box: type or say anything. Clear instructions run straight away, questions get an
+   * answer, and everything else becomes a task — it never bounces the words back.
+   */
+  quickAdd: protectedProcedure
+    .input(z.object({ text: z.string().trim().min(1).max(1000) }))
+    .mutation(({ ctx, input }) => {
+      const { name, prefs } = prefsOf(ctx);
+      return service.quickAdd(ctx.db, ctx.identity.preferences.timezone, {
+        text: input.text,
+        name,
+        prefs,
       });
     }),
   execute: protectedProcedure

@@ -4,11 +4,22 @@ import { getNavItem, NAV_HREFS, NAV_ITEMS, NAV_SECTIONS, resolveActive } from ".
 describe("nav config", () => {
   it("has the five expected sections in order", () => {
     expect(NAV_SECTIONS.map((s) => s.label)).toEqual([
-      "Primary",
-      "Work",
+      "Everyday",
+      "Plan",
       "Life",
-      "Intelligence",
+      "Insights",
       "System",
+    ]);
+  });
+
+  it("keeps the everyday set to six places", () => {
+    expect(NAV_SECTIONS[0]!.items.map((i) => i.label)).toEqual([
+      "Today",
+      "Tasks",
+      "Habits",
+      "Calendar",
+      "Goals",
+      "Journal",
     ]);
   });
 

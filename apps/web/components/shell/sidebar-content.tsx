@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Pin, PinOff } from "lucide-react";
+import { ChevronDown, ChevronRight, Pin, PinOff } from "lucide-react";
 import { MonoLabel } from "@myos/ui";
-import { NAV_SECTIONS, getNavItem } from "@/lib/shell/nav";
+import { EVERYDAY_SECTION, MORE_SECTIONS, getNavItem } from "@/lib/shell/nav";
 import { usePins } from "@/lib/shell/use-pins";
 import { SidebarNavItem } from "./sidebar-nav-item";
 
@@ -13,9 +13,9 @@ export interface SidebarContentProps {
   onNavigate?: (() => void) | undefined;
 }
 
-/** Sections collapsed by default in the expanded sidebar — only Primary stays open (V2 IA pass). */
-const DEFAULT_COLLAPSED = new Set(["Work", "Life", "Intelligence", "System"]);
-const STORE_KEY = "myos.sidebar.sections";
+const STORE_KEY = "myos.sidebar.sections.v2";
+/** Remembered open/closed state of the "More" drawer, alongside the sections inside it. */
+const MORE = "More";
 
 function sectionHasActive(items: { href: string }[], pathname: string): boolean {
   return items.some((it) => pathname === it.href || pathname.startsWith(`${it.href}/`));
@@ -51,19 +51,15 @@ function PinToggle({
 }
 
 /**
- * The scrollable nav body, shared by the desktop sidebar and the mobile drawer. So the ~37 routes don't
- * all shout at once (V2 IA pass): a user-pinned favorites row sits at the top, only Primary stays open by
- * default, the rest start collapsed but are one click away, the section containing the current page
- * auto-opens, and both the open/closed and pinned choices are remembered. Rows reveal a pin/unpin control
- * on hover. The icon-rail (collapsed) mode is unchanged.
+ * The nav body, shared by the desktop sidebar and the phone drawer. The six everyday places are always
+ * there; everything else sits behind "More", in sections that remember whether you left them open.
+ * Anything used often can be pinned to the top.
  */
 export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
   const pathname = usePathname();
   const { pinned, toggle: togglePin, isPinned } = usePins();
 
-  const [open, setOpen] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(NAV_SECTIONS.map((s) => [s.label, !DEFAULT_COLLAPSED.has(s.label)])),
-  );
+  const [open, setOpen] = useState<Record<string, boolean>>({});
 
   // Restore the remembered open/closed choice (per-viewer, best-effort).
   useEffect(() => {
@@ -77,8 +73,8 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
 
   // Always reveal the section that contains the current page.
   useEffect(() => {
-    const active = NAV_SECTIONS.find((s) => sectionHasActive(s.items, pathname));
-    if (active) setOpen((prev) => (prev[active.label] ? prev : { ...prev, [active.label]: true }));
+    const active = MORE_SECTIONS.find((s) => sectionHasActive(s.items, pathname));
+    if (active) setOpen((prev) => ({ ...prev, [MORE]: true, [active.label]: true }));
   }, [pathname]);
 
   const toggle = (label: string) =>
@@ -92,19 +88,12 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
       return next;
     });
 
-  // Icon-rail mode: everything shows as icons; section collapsing doesn't apply.
+  // Icon-rail mode: just the everyday six. Expanding the sidebar reveals the rest.
   if (collapsed) {
     return (
-      <nav aria-label="Primary" className="flex-1 space-y-5 overflow-y-auto px-2 py-2">
-        {NAV_SECTIONS.map((section) => (
-          <div key={section.label} className="space-y-1">
-            <div aria-hidden className="bg-border mx-2.5 mb-1 h-px first:hidden" />
-            <div className="space-y-0.5">
-              {section.items.map((item) => (
-                <SidebarNavItem key={item.href} item={item} collapsed onNavigate={onNavigate} />
-              ))}
-            </div>
-          </div>
+      <nav aria-label="Primary" className="flex-1 space-y-0.5 overflow-y-auto px-2 py-2">
+        {EVERYDAY_SECTION.items.map((item) => (
+          <SidebarNavItem key={item.href} item={item} collapsed onNavigate={onNavigate} />
         ))}
       </nav>
     );
@@ -141,8 +130,26 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
           <div aria-hidden className="bg-border mx-2.5 mt-2 h-px" />
         </div>
       ) : null}
-      {NAV_SECTIONS.map((section) => {
-        const isOpen = open[section.label] ?? true;
+      <div className="space-y-0.5">
+        {EVERYDAY_SECTION.items.map((item) => (
+          <SidebarNavItem key={item.href} item={item} collapsed={false} onNavigate={onNavigate} />
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => toggle(MORE)}
+        aria-expanded={open[MORE] ?? false}
+        className="text-fg-muted hover:bg-elevated hover:text-fg focus-visible:ring-ring text-body-m flex min-h-9 w-full items-center gap-3 rounded-md px-2.5 outline-none focus-visible:ring-2"
+      >
+        <ChevronDown
+          size={16}
+          aria-hidden
+          className={`transition-transform ${open[MORE] ? "rotate-180" : ""}`}
+        />
+        More
+      </button>
+      {(open[MORE] ? MORE_SECTIONS : []).map((section) => {
+        const isOpen = open[section.label] ?? false;
         return (
           <div key={section.label} className="space-y-1">
             <button
@@ -163,25 +170,12 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
             </button>
             {isOpen ? (
               <div className="space-y-0.5">
-                {section.items.map((item, i) => {
-                  const firstSecondary =
-                    item.secondary === true && section.items[i - 1]?.secondary !== true;
-                  return (
-                    <div key={item.href}>
-                      {firstSecondary ? (
-                        <div aria-hidden className="bg-border mx-2.5 my-1.5 h-px" />
-                      ) : null}
-                      <div className="group relative">
-                        <SidebarNavItem item={item} collapsed={false} onNavigate={onNavigate} />
-                        <PinToggle
-                          href={item.href}
-                          pinned={isPinned(item.href)}
-                          onToggle={togglePin}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+                {section.items.map((item) => (
+                  <div key={item.href} className="group relative">
+                    <SidebarNavItem item={item} collapsed={false} onNavigate={onNavigate} />
+                    <PinToggle href={item.href} pinned={isPinned(item.href)} onToggle={togglePin} />
+                  </div>
+                ))}
               </div>
             ) : null}
           </div>

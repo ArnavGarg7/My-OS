@@ -2,7 +2,6 @@ import {
   BarChart3,
   BookOpen,
   Boxes,
-  House,
   LayoutDashboard,
   Briefcase,
   CalendarClock,
@@ -34,6 +33,7 @@ import {
   Bot,
   Radar,
   TrendingUp,
+  Repeat,
   Rocket,
   Plug,
   Fingerprint,
@@ -45,22 +45,15 @@ import {
  * Single source of truth for the sidebar sections, routes, per-page
  * icons/descriptions and the Command Center (⌘K) list. No business logic.
  *
- * The five sections mirror how My OS is meant to be understood:
- *   PRIMARY       the surfaces you operate from every day
- *   WORK / LIFE   where your information and activity actually live
- *   INTELLIGENCE  what My OS does to interpret it all and help you
- *   SYSTEM        where My OS is configured and operated
- *
- * Routes the Stitch redesign did not name are kept and folded into their
- * nearest section as `secondary: true` — visually quieter, still one click away.
+ * EVERYDAY is the whole app for most days: six places, always visible, the same ones on the phone's
+ * bottom bar. Everything else keeps its route but sits behind "More", so a new screen should only join
+ * Everyday if it earns a daily visit.
  */
 export interface NavItem {
   label: string;
   href: string;
   icon: LucideIcon;
   description: string;
-  /** Folded-in V1 route — rendered below the section's core destinations, dimmer. */
-  secondary?: boolean;
 }
 
 export interface NavSection {
@@ -72,82 +65,80 @@ export interface NavSection {
 
 export const NAV_SECTIONS: NavSection[] = [
   {
-    label: "Primary",
-    blurb: "The surfaces you operate from every day.",
+    label: "Everyday",
+    blurb: "What you use every day.",
     items: [
-      {
-        label: "Home",
-        href: "/home",
-        icon: House,
-        description: "A calm start — what to do now, quick capture, and your daily surfaces.",
-      },
-      {
-        label: "Command Center",
-        href: "/command-center",
-        icon: LayoutGrid,
-        description: "Understand your life at a glance — context, next action, and system pulse.",
-      },
       {
         label: "Today",
         href: "/today",
         icon: Sun,
-        description: "Operate your day — current focus, next event, and what to do now.",
-      },
-      {
-        label: "Tomorrow",
-        href: "/tomorrow",
-        icon: MoonStar,
-        description: "Close today and plan tomorrow in a guided evening flow.",
+        description: "Your day: what to do, habits, water and energy.",
       },
       {
         label: "Tasks",
         href: "/tasks",
         icon: ListChecks,
-        description: "Your canonical work — priorities, deps, energy, and schedule.",
+        description: "Everything you need to do.",
+      },
+      {
+        label: "Habits",
+        href: "/habits",
+        icon: Repeat,
+        description: "Tick off your habits and keep streaks going.",
       },
       {
         label: "Calendar",
         href: "/calendar",
         icon: CalendarDays,
-        description: "How your time is being used — commitments, focus blocks, and conflicts.",
+        description: "Your events and schedule.",
       },
+      {
+        label: "Goals",
+        href: "/goals",
+        icon: Target,
+        description: "What you're working towards.",
+      },
+      {
+        label: "Journal",
+        href: "/journal",
+        icon: BookOpen,
+        description: "Write about your day.",
+      },
+    ],
+  },
+  {
+    label: "Plan",
+    blurb: "Bigger work and planning tools.",
+    items: [
       {
         label: "Focus",
         href: "/focus",
         icon: Timer,
-        description: "Deep work sessions — where the work actually happens.",
+        description: "A timer for deep work.",
       },
       {
         label: "Planner",
         href: "/planner",
         icon: CalendarClock,
-        description: "Design your day on a visual timeline.",
-        secondary: true,
+        description: "Lay your day out hour by hour.",
+      },
+      {
+        label: "Tomorrow",
+        href: "/tomorrow",
+        icon: MoonStar,
+        description: "Wrap up today and set up tomorrow.",
       },
       {
         label: "Inbox",
         href: "/inbox",
         icon: Inbox,
-        description: "Capture anything now, organize it later.",
-        secondary: true,
+        description: "Things you saved to sort out later.",
       },
-    ],
-  },
-  {
-    label: "Work",
-    blurb: "Your commitments and the projects behind them.",
-    items: [
       {
         label: "Projects",
         href: "/projects",
         icon: FolderKanban,
         description: "Goals, milestones, and momentum.",
-      },
-      {
-        label: "Collaboration",
-        href: "/collaboration",
-        icon: Users2,
-        description: "People, shared work, and discussions.",
       },
       {
         label: "College",
@@ -161,41 +152,23 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: Briefcase,
         description: "Work log, meetings, and learnings.",
       },
+      {
+        label: "Collaboration",
+        href: "/collaboration",
+        icon: Users2,
+        description: "People, shared work, and discussions.",
+      },
     ],
   },
   {
     label: "Life",
-    blurb: "Where your information and activity live.",
+    blurb: "Health, money, notes and the rest.",
     items: [
       {
-        label: "Journal",
-        href: "/journal",
-        icon: BookOpen,
-        description: "Reflect, track your mood, and grow.",
-      },
-      {
-        label: "Knowledge",
-        href: "/knowledge",
-        icon: Brain,
-        description: "Your second brain — notes, wiki, reading, and memory.",
-      },
-      {
-        label: "Life",
-        href: "/life",
-        icon: Activity,
-        description: "Habits, routines, health, and who you're becoming.",
-      },
-      {
-        label: "Finance",
-        href: "/finance",
-        icon: Wallet,
-        description: "Spending, budgets, and savings.",
-      },
-      {
-        label: "Goals",
-        href: "/goals",
-        icon: Target,
-        description: "Long-term outcomes and check-ins.",
+        label: "Health",
+        href: "/health",
+        icon: HeartPulse,
+        description: "Sleep, readiness, water and workouts.",
       },
       {
         label: "Nutrition",
@@ -204,48 +177,64 @@ export const NAV_SECTIONS: NavSection[] = [
         description: "Food log, calories & macros, water, weight, and nutrition goals.",
       },
       {
-        label: "Health",
-        href: "/health",
-        icon: HeartPulse,
-        description: "Workouts, sleep, water, and weight.",
-        secondary: true,
+        label: "Finance",
+        href: "/finance",
+        icon: Wallet,
+        description: "Spending, budgets, and savings.",
+      },
+      {
+        label: "Knowledge",
+        href: "/knowledge",
+        icon: Brain,
+        description: "Your second brain — notes, wiki, reading, and memory.",
+      },
+      {
+        label: "Routines & care",
+        href: "/life",
+        icon: Activity,
+        description: "Routines, workouts, medicines and appointments.",
       },
       {
         label: "Resources",
         href: "/resources",
         icon: Boxes,
-        description: "Investments, assets, documents, and the people who matter.",
-        secondary: true,
+        description: "Documents, assets, investments and people.",
       },
     ],
   },
   {
-    label: "Intelligence",
-    blurb: "What My OS notices, predicts, and understands about you.",
+    label: "Insights",
+    blurb: "What the app notices about how things are going.",
     items: [
       {
         label: "Chief of Staff",
         href: "/chief",
         icon: Compass,
-        description: "An executive layer over your life — contextual, explainable recommendations.",
+        description: "What to do next, and why.",
+      },
+      {
+        label: "Overview",
+        href: "/command-center",
+        icon: LayoutGrid,
+        description: "Everything at a glance.",
       },
       {
         label: "Signals",
         href: "/signals",
         icon: Radar,
-        description: "What is happening — risks and opportunities the OS notices for you.",
+        description: "Risks and openings worth knowing about.",
       },
       {
         label: "Predictions",
         href: "/prediction",
         icon: TrendingUp,
-        description: "What is likely to happen — deterministic forecasts, explained.",
+        description: "What's likely to happen, from your own history.",
       },
       {
-        label: "Personal Intelligence",
+        label: "What it learned",
         href: "/adaptation",
         icon: Fingerprint,
-        description: "What the OS understands about you — preferences, habits, routines.",
+        description: "What the app has learned about you.",
       },
       {
         label: "Analytics",
@@ -258,45 +247,48 @@ export const NAV_SECTIONS: NavSection[] = [
         href: "/timeline",
         icon: Milestone,
         description: "The story of your progress.",
-        secondary: true,
       },
       {
-        label: "Life Dashboard",
+        label: "Life balance",
         href: "/dashboard",
         icon: LayoutDashboard,
-        description: "The executive view — how your whole life is progressing.",
-        secondary: true,
+        description: "How each part of life is going.",
       },
     ],
   },
   {
     label: "System",
-    blurb: "Where My OS is configured and operated.",
+    blurb: "Settings and connections.",
     items: [
-      {
-        label: "Connectors",
-        href: "/connectors",
-        icon: Plug,
-        description:
-          "External services as normalized event sources — synced, encrypted, read-first.",
-      },
-      {
-        label: "Automation",
-        href: "/automation",
-        icon: Zap,
-        description: "Rules that run your life on autopilot.",
-      },
-      {
-        label: "AI Settings",
-        href: "/ai/settings",
-        icon: Bot,
-        description: "Providers, keys, budget, and privacy for your conversational Chief.",
-      },
       {
         label: "Settings",
         href: "/settings",
         icon: Settings,
         description: "Preferences, data, and account.",
+      },
+      {
+        label: "Notifications",
+        href: "/notifications",
+        icon: Bell,
+        description: "Every reminder in one place.",
+      },
+      {
+        label: "Connectors",
+        href: "/connectors",
+        icon: Plug,
+        description: "Link Google, GitHub and other services.",
+      },
+      {
+        label: "Automation",
+        href: "/automation",
+        icon: Zap,
+        description: "Rules that run on their own.",
+      },
+      {
+        label: "AI Settings",
+        href: "/ai/settings",
+        icon: Bot,
+        description: "Which AI answers you, and what it can see.",
       },
       {
         label: "Privacy & Security",
@@ -311,37 +303,30 @@ export const NAV_SECTIONS: NavSection[] = [
         description: "End-to-end encrypted notes only you can read.",
       },
       {
-        label: "Notifications",
-        href: "/notifications",
-        icon: Bell,
-        description: "Every reminder and alert your OS surfaces — in one place.",
-        secondary: true,
-      },
-      {
         label: "Autopilot",
         href: "/autopilot",
         icon: Rocket,
-        description:
-          "Proposal-first automation — safe, reversible work you approve before it runs.",
-        secondary: true,
+        description: "Changes the app suggests for your approval.",
       },
       {
         label: "Orchestration",
         href: "/orchestration",
         icon: Workflow,
-        description: "Every engine cooperating — one operating system, not twenty apps.",
-        secondary: true,
+        description: "How the app's engines are running.",
       },
       {
-        label: "AI Platform",
+        label: "AI diagnostics",
         href: "/ai",
         icon: Cpu,
-        description: "The AI Core Platform — providers, prompts, context, telemetry, and cost.",
-        secondary: true,
+        description: "Provider, cost and diagnostic details.",
       },
     ],
   },
 ];
+
+/** The always-visible six. The rest live behind "More". */
+export const EVERYDAY_SECTION: NavSection = NAV_SECTIONS[0]!;
+export const MORE_SECTIONS: NavSection[] = NAV_SECTIONS.slice(1);
 
 /** Flat list of every nav item. */
 export const NAV_ITEMS: NavItem[] = NAV_SECTIONS.flatMap((section) => section.items);

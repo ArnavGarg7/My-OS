@@ -30,6 +30,7 @@ export const Progress = forwardRef<
     <ProgressPrimitive.Root
       ref={ref}
       value={value}
+      aria-label="Progress"
       className={cn(
         "bg-inset relative w-full overflow-hidden rounded-full",
         size === "sm" ? "h-1" : "h-2",

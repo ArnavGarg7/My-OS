@@ -62,6 +62,8 @@ vi.mock("./repository", () => ({
   recordConversationFeedback: vi.fn(async () => {}),
 }));
 
+vi.mock("./ask", () => ({ askAi: vi.fn(async () => null) }));
+
 vi.mock("./engine", () => ({
   assistantPolicyInputs: () => ({ isAvailable: () => false, offline: true }),
   getAssistantRegistry: () => ({
@@ -97,8 +99,9 @@ describe("assistant.chat", () => {
     const r = await service.chat(db, "Asia/Kolkata", "Arnav", {
       message: "Move my meeting to Friday",
     });
-    expect(r.turn.proposal).not.toBeNull();
-    expect(r.turn.proposal!.kind).toBe("planner");
+    expect(r.turn.proposal!.kind).toBe("reschedule");
+    // The card carries the exact change Accept will run — not just a label.
+    expect(r.turn.proposal!.payload.intent).toMatchObject({ kind: "reschedule", query: "meeting" });
   });
 
   it("says it doesn't know when tools return nothing", async () => {

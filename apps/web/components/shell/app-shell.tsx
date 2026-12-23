@@ -42,7 +42,6 @@ import { IntelligenceCommands } from "@/components/intelligence/IntelligenceComm
 import { AdaptationCommands } from "@/components/adaptation/AdaptationCommands";
 import { CollaborationCommands } from "@/components/collaboration/CollaborationCommands";
 import { ConnectorCommands } from "@/components/connectors/ConnectorCommands";
-import { ChiefBar } from "@/components/assistant/ChiefBar";
 
 /**
  * The OS shell. Every future feature renders inside `children`. Composes the
@@ -71,7 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <PlatformBanners />
           <div className="flex min-h-0 flex-1">
             <main
-              className="animate-slide-up-fade min-w-0 flex-1 overflow-y-auto pb-16 [animation-fill-mode:both] md:pb-0"
+              className="animate-slide-up-fade min-w-0 flex-1 overflow-y-auto pb-[calc(4.5rem+env(safe-area-inset-bottom))] [animation-fill-mode:both] md:pb-0"
               style={{ animationDelay: "120ms" }}
             >
               {children}
@@ -80,7 +79,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </div>
-      <ChiefBar />
       <StatusBar />
 
       {/* Command Center. Navigation + platform commands are always registered so

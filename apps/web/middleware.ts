@@ -21,6 +21,7 @@ const isPublicRoute = createRouteMatcher([
   "/showcase(.*)",
   "/api/health(.*)",
   "/api/auth(.*)",
+  "/api/internal/(.*)",
 ]);
 
 const clerkEnforced = clerkMiddleware(async (auth, req) => {

@@ -1,4 +1,6 @@
 import "server-only";
+import { isOpenStatus } from "@myos/core/task";
+import { localDateISO } from "@myos/core/today";
 import type { Database } from "@myos/db";
 import type { DomainEvent, OpportunityContext, RiskContext } from "@myos/core/events";
 import * as taskService from "../task/service";
@@ -18,7 +20,7 @@ interface WatcherInputs {
   opportunity: OpportunityContext;
 }
 
-const isoDate = (now: Date) => now.toISOString().slice(0, 10);
+const isoDate = (now: Date) => localDateISO(now);
 
 /** Gather every watcher's observations for one cycle. */
 export async function gatherWatcherInputs(
@@ -44,7 +46,7 @@ export async function gatherWatcherInputs(
       estimatedMinutes: number | null;
       dueAt: string | null;
     }[]
-  ).filter((t) => t.status !== "done" && t.status !== "cancelled");
+  ).filter((t) => isOpenStatus(t.status));
 
   const meetings = (events as { id: string; title: string; startAt: string; endAt: string }[])
     .slice()
@@ -63,9 +65,7 @@ export async function gatherWatcherInputs(
   }
 
   // CalendarWatcher → meeting load + freed window (gap from now to the next meeting).
-  const meetingsToday = meetings.filter(
-    (m) => new Date(m.startAt).toISOString().slice(0, 10) === date,
-  ).length;
+  const meetingsToday = meetings.filter((m) => localDateISO(new Date(m.startAt)) === date).length;
   const nextMeeting = meetings.find((m) => new Date(m.startAt).getTime() > now.getTime());
   const windowEnd = nextMeeting
     ? new Date(nextMeeting.startAt).getTime()

@@ -20,6 +20,8 @@ vi.mock("../resource", () => ({
   resourceRelationshipHealth: h.relationshipHealth,
 }));
 vi.mock("../finance", () => ({ financeService: { accounts: h.financeAccounts } }));
+vi.mock("../health/service", () => ({ measuredReadiness: async () => [70] }));
+vi.mock("../task/service", () => ({ list: async () => [{ id: "t1" }] }));
 vi.mock("../goal", () => ({ goalService: { list: h.goalList } }));
 
 import { composeInput } from "./composer";

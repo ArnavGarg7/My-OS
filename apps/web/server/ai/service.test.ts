@@ -93,7 +93,7 @@ describe("ai service — persistence", () => {
   it("probes provider health and persists a snapshot", async () => {
     const { db, inserted } = fakeDb();
     const statuses = await service.providerHealth(db);
-    expect(statuses).toHaveLength(4);
+    expect(statuses).toHaveLength(5);
     expect(inserted).toHaveLength(1);
   });
 

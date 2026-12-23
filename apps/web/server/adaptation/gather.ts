@@ -1,4 +1,5 @@
 import "server-only";
+import { localDateISO } from "@myos/core/today";
 import type { Database } from "@myos/db";
 import type {
   AdaptationInput,
@@ -96,7 +97,7 @@ async function realHabitSeries(
       // Dense daily series across the observed span so the engine can measure gaps.
       const series: HabitObservation[] = [];
       for (let t = new Date(first).getTime(); t <= new Date(last).getTime(); t += DAY) {
-        const date = new Date(t).toISOString().slice(0, 10);
+        const date = localDateISO(new Date(t));
         series.push({ date, completed: done.has(date) });
       }
       return { key: h.title.toLowerCase().replace(/\s+/g, "_"), series };
