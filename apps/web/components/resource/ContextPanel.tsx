@@ -59,7 +59,7 @@ export function ResourceContextPanel() {
       {p && p.upcomingRenewals.length > 0 ? (
         <div className="flex flex-col gap-1">
           <Text variant="caption" tone="subtle">
-            RENEWALS
+            Renewals
           </Text>
           {p.upcomingRenewals.slice(0, 4).map((r) => (
             <div key={r.id} className="flex items-center justify-between gap-2">
@@ -75,7 +75,7 @@ export function ResourceContextPanel() {
       {p && p.documentsExpiring.length > 0 ? (
         <div className="flex flex-col gap-1">
           <Text variant="caption" tone="subtle">
-            DOCUMENTS EXPIRING
+            Documents expiring
           </Text>
           {p.documentsExpiring.slice(0, 3).map((d) => (
             <div key={d.id} className="flex items-center justify-between gap-2">
@@ -91,7 +91,7 @@ export function ResourceContextPanel() {
       {p && p.upcomingBirthdays.length > 0 ? (
         <div className="flex flex-col gap-1">
           <Text variant="caption" tone="subtle">
-            BIRTHDAYS
+            Birthdays
           </Text>
           {p.upcomingBirthdays.map((b) => (
             <div key={b.relationshipId} className="flex items-center justify-between gap-2">
@@ -120,7 +120,7 @@ export function ResourceContextPanel() {
       {weakest.length > 0 ? (
         <div className="flex flex-col gap-1">
           <Text variant="caption" tone="subtle">
-            NEEDS ATTENTION
+            Needs attention
           </Text>
           {weakest.map((h) => (
             <div key={h.relationshipId} className="flex items-center justify-between gap-2">

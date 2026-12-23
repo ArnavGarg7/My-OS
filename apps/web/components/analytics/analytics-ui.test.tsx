@@ -45,6 +45,11 @@ describe("analytics-icons extra", () => {
 });
 
 describe("ScoreTile", () => {
+  it("shows a dash, not a bad score, when nothing was logged", () => {
+    render(<ScoreTile label="Health" score={null} />);
+    expect(screen.getByText("–")).toBeInTheDocument();
+    expect(screen.queryByText("0")).not.toBeInTheDocument();
+  });
   it("renders the label + rounded score", () => {
     render(<ScoreTile label="Overall" score={82.4} />);
     expect(screen.getByText("Overall")).toBeInTheDocument();
@@ -151,6 +156,7 @@ function review(over: Partial<Review> = {}): Review {
       finance: 72,
       journal: 60,
       overall: 76,
+      tracked: ["productivity", "focus", "health"],
     },
     productivity: {
       tasksCompleted: 12,

@@ -27,10 +27,10 @@ export function HabitCard({
         className={cn(stats.habit.currentStreak > 0 ? "text-warning" : "text-fg-subtle")}
       />
       <div className="min-w-0 flex-1">
-        <Text variant="body-s" className="truncate">
+        <Text variant="body-s" className="block truncate">
           {habit.title}
         </Text>
-        <Text variant="caption" tone={stats.atRisk ? "danger" : "subtle"}>
+        <Text className="block" variant="caption" tone={stats.atRisk ? "danger" : "subtle"}>
           {CYCLE_FREQ_LABEL[habit.frequency]} · {stats.habit.currentStreak}-day streak ·{" "}
           {stats.consistency}%{stats.atRisk ? " · at risk" : ""}
         </Text>

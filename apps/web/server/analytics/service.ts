@@ -52,6 +52,8 @@ export async function buildContext(
       avgHydrationPercent: health.hydration.completionPercent,
       recoveryScore: health.recovery.score,
       workoutCount: health.workouts.count,
+      // Without sleep, readiness and recovery are only the engine's neutral defaults.
+      hasData: health.sleep !== null,
     };
   }
   if (finance) {
@@ -59,9 +61,13 @@ export async function buildContext(
     ctx.finance = {
       totalIncome: income,
       totalExpense: finance.cashFlow.expenses,
-      budgetAdherence: Math.max(0, 100 - finance.overallBudgetPercent),
+      // Anywhere inside the budget is full marks; only overspending costs points.
+      budgetAdherence: clampScore(200 - Math.max(100, finance.overallBudgetPercent)),
       savingsRate: income > 0 ? clampScore((finance.cashFlow.net / income) * 100) : 0,
       subscriptionCost: finance.subscriptions.monthlyRecurring,
+      hasBudget: finance.budgets.length > 0,
+      // Spending alone has nothing to be measured against.
+      hasData: income > 0 || finance.budgets.length > 0,
     };
   }
   if (goals) {

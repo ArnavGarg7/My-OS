@@ -116,11 +116,11 @@ function PeopleSection() {
                 {c.initials}
               </span>
               <div className="min-w-0">
-                <Text variant="body-m" className="truncate font-medium">
+                <Text variant="body-m" className="block truncate font-medium">
                   {c.name}
                 </Text>
                 {c.email ? (
-                  <Text variant="caption" tone="subtle" className="truncate">
+                  <Text variant="caption" tone="subtle" className="block truncate">
                     {c.email}
                   </Text>
                 ) : null}

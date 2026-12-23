@@ -56,6 +56,7 @@ function healthSummary() {
 function finSummary() {
   return {
     cashFlow: { income: 40000, expenses: 25000, net: 15000, direction: "positive" },
+    budgets: [{}],
     overallBudgetPercent: 60,
     subscriptions: { monthlyRecurring: 900 },
   };
@@ -119,7 +120,7 @@ describe("buildContext", () => {
     expect(ctx.events).toHaveLength(4);
     expect(ctx.health?.avgReadiness).toBe(82);
     expect(ctx.finance?.totalIncome).toBe(40000);
-    expect(ctx.finance?.budgetAdherence).toBe(40); // 100 - 60
+    expect(ctx.finance?.budgetAdherence).toBe(100); // 60% used is still inside the budget
     expect(ctx.goals?.activeCount).toBe(3);
     expect(ctx.goals?.habitConsistency).toBe(80); // streak 4 * 20
     expect(ctx.journal?.writingStreak).toBe(5);
@@ -205,12 +206,13 @@ describe("edge cases", () => {
   it("zeroes savings rate when there is no income", async () => {
     h.financeSummary.mockResolvedValue({
       cashFlow: { income: 0, expenses: 500, net: -500, direction: "negative" },
+      budgets: [{}],
       overallBudgetPercent: 120,
       subscriptions: { monthlyRecurring: 0 },
     });
     const ctx = await service.buildContext(db, TZ, NOW);
     expect(ctx.finance?.savingsRate).toBe(0);
-    expect(ctx.finance?.budgetAdherence).toBe(0); // clamped from 100 - 120
+    expect(ctx.finance?.budgetAdherence).toBe(80); // 20% over
   });
   it("derives goal completion rate from behind count", async () => {
     const ctx = await service.buildContext(db, TZ, NOW);

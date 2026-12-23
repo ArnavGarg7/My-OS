@@ -61,7 +61,7 @@ describe("NoteEditor", () => {
     const onCreate = vi.fn();
     render(<NoteEditor onCreate={onCreate} pending={false} />);
     await userEvent.type(screen.getByLabelText("Note content"), "hello");
-    await userEvent.click(screen.getByRole("button", { name: /Create note/ }));
+    await userEvent.click(screen.getByRole("button", { name: /Save note/ }));
     expect(onCreate).toHaveBeenCalledWith({ content: "hello" });
   });
 });

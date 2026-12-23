@@ -333,8 +333,10 @@ function Routines() {
       {q.data.routines.map((r) => (
         <Card key={r.key} className="flex items-center justify-between gap-2 p-4">
           <div>
-            <Text variant="body-m">{r.label.replace(/_/g, " ")}</Text>
-            <Text variant="body-s" className="text-fg-muted">
+            <Text className="block" variant="body-m">
+              {r.label.replace(/_/g, " ")}
+            </Text>
+            <Text variant="body-s" className="text-fg-muted block">
               {r.evidence.detail}
             </Text>
           </div>
@@ -475,7 +477,7 @@ function Analytics() {
       <div className="flex flex-wrap items-center gap-2">
         {q.data.metrics.map((m) => (
           <div key={m.key} className="border-border bg-elevated rounded border px-4 py-2">
-            <Text variant="body-s" className="text-fg-muted">
+            <Text variant="body-s" className="text-fg-muted block">
               {m.label}{" "}
               <span
                 className={
@@ -485,7 +487,7 @@ function Analytics() {
                 ({m.trend})
               </span>
             </Text>
-            <Text variant="heading-s">
+            <Text className="block" variant="heading-s">
               {m.value}
               {m.unit}
             </Text>

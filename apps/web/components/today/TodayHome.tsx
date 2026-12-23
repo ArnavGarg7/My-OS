@@ -11,6 +11,7 @@ import { PageContainer, PageContent } from "@/components/framework";
 import { useToaster } from "@/lib/framework";
 import { useFocusLauncher } from "@/lib/focus/use-focus-launcher";
 import { useIdentity } from "@/lib/identity";
+import { useOptionalTimeline } from "@/lib/timeline";
 import { trpc } from "@/lib/trpc/client";
 import { AddBox } from "./AddBox";
 import { HabitChecklist, useHabitDay } from "./HabitChecklist";
@@ -100,6 +101,7 @@ export function TodayHome() {
 function DayList({ now }: { now: Date }) {
   const today = localDateISO(now);
   const utils = trpc.useUtils();
+  const timeline = useOptionalTimeline();
   const toaster = useToaster();
   const focus = useFocusLauncher();
   const input = { limit: 500 };
@@ -143,7 +145,16 @@ function DayList({ now }: { now: Date }) {
       void utils.chief.now.invalidate();
     },
   });
-  const complete = trpc.task.complete.useMutation(optimistic(true));
+  const complete = trpc.task.complete.useMutation({
+    ...optimistic(true),
+    onSuccess: (task) =>
+      timeline.emit({
+        kind: "task.completed",
+        source: "task",
+        title: task.title,
+        meta: { id: task.id },
+      }),
+  });
   const reopen = trpc.task.update.useMutation(optimistic(false));
   const toggle = (t: Task) =>
     t.status === "completed"

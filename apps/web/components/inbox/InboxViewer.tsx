@@ -36,8 +36,10 @@ export function InboxViewer({
           <Icon size={16} aria-hidden />
         </span>
         <div className="min-w-0">
-          <Text variant="heading-s">{item.title}</Text>
-          <Text variant="caption" tone="subtle">
+          <Text className="block" variant="heading-s">
+            {item.title}
+          </Text>
+          <Text className="block" variant="caption" tone="subtle">
             {captureLabel(item.type)}
           </Text>
         </div>

@@ -41,10 +41,10 @@ export function AccountsCard({
           >
             <Icon size={18} aria-hidden className="text-fg-subtle shrink-0" />
             <div className="min-w-0 flex-1">
-              <Text variant="body-s" className="truncate font-medium">
+              <Text variant="body-s" className="block truncate font-medium">
                 {account.name}
               </Text>
-              <Text variant="caption" tone="subtle">
+              <Text className="block" variant="caption" tone="subtle">
                 {ACCOUNT_LABEL[account.type]}
               </Text>
             </div>

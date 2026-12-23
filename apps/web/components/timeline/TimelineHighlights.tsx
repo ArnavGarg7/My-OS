@@ -36,8 +36,10 @@ export function TimelineHighlights({ highlights }: { highlights?: TimelineHighli
         <li key={h.category} className="flex items-start gap-2">
           <TrendingUp size={14} aria-hidden className="text-success mt-0.5 shrink-0" />
           <div className="min-w-0">
-            <Text variant="body-s">{h.title}</Text>
-            <Text variant="caption" tone="subtle">
+            <Text className="block" variant="body-s">
+              {h.title}
+            </Text>
+            <Text className="block" variant="caption" tone="subtle">
               {CATEGORY_LABEL[h.category] ?? h.category} · {h.detail}
             </Text>
           </div>

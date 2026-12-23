@@ -21,8 +21,9 @@ export function GoalProgress({ goal }: { goal: Goal }) {
       </div>
       <Progress value={p.overall} />
       <Text variant="caption" tone="subtle">
-        {p.completedObjectives}/{p.totalObjectives} objectives · objectives {p.objectivesPercent}% ·
-        habits {p.habitsPercent}%
+        {p.totalObjectives === 0
+          ? "Add steps below to track progress."
+          : `${p.completedObjectives} of ${p.totalObjectives} steps done`}
       </Text>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { localDateISO } from "@myos/core/today";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { ArrowLeft, Flag, Plus } from "lucide-react";
 import {
   Button,
@@ -55,8 +55,11 @@ type View = "category" | "templates" | "compose";
  */
 export function GoalCreatorDialog({
   onCreate,
+  renderTrigger,
 }: {
   onCreate: (input: CreateGoalSchemaInput) => void;
+  /** Replaces the "New goal" button. Passing a type skips the "what area?" step. */
+  renderTrigger?: (open: (type?: GoalType) => void) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<View>("category");
@@ -66,6 +69,14 @@ export function GoalCreatorDialog({
   const [priority, setPriority] = useState<GoalPriority>("medium");
   const [presetId, setPresetId] = useState<TargetDatePresetId>("none");
   const [customDate, setCustomDate] = useState("");
+
+  const start = (type?: GoalType) => {
+    if (type) {
+      setGoalType(type);
+      setView("templates");
+    }
+    setOpen(true);
+  };
 
   const reset = () => {
     setView("category");
@@ -118,10 +129,14 @@ export function GoalCreatorDialog({
 
   return (
     <>
-      <Button size="sm" onClick={() => setOpen(true)}>
-        <Flag size={14} aria-hidden />
-        New goal
-      </Button>
+      {renderTrigger ? (
+        renderTrigger(start)
+      ) : (
+        <Button size="sm" onClick={() => start()}>
+          <Flag size={14} aria-hidden />
+          New goal
+        </Button>
+      )}
 
       <Dialog
         open={open}

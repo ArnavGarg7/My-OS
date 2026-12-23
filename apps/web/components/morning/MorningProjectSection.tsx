@@ -46,8 +46,10 @@ export function MorningProjectSection() {
         <div className="flex items-start gap-2">
           <Flag size={15} aria-hidden className="text-warning mt-0.5" />
           <div>
-            <Text variant="body-s">Critical milestone: {critical.title}</Text>
-            <Text variant="caption" tone="subtle">
+            <Text className="block" variant="body-s">
+              Critical milestone: {critical.title}
+            </Text>
+            <Text className="block" variant="caption" tone="subtle">
               {daysUntil(critical.dueDate)}
             </Text>
           </div>

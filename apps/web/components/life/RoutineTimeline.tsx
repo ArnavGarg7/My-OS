@@ -21,7 +21,7 @@ export function RoutineTimeline({
       <EmptyState
         icon={RoutineIcon}
         title="No routines yet"
-        description="Build a morning or evening routine."
+        description="A few small steps you do together, like getting ready for bed."
       />
     );
   }

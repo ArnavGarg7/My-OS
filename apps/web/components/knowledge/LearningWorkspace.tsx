@@ -60,7 +60,7 @@ export function LearningWorkspace({
           description="Add a course to track your learning."
         />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {courses.map((c) => (
             <CourseCard key={c.id} course={c} onComplete={onComplete} onAdvance={onAdvance} />
           ))}

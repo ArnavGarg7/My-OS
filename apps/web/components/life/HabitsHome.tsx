@@ -78,9 +78,11 @@ export function HabitsHome() {
                 <ChevronLeft size={18} aria-hidden />
               </IconButton>
               <div className="text-center" aria-live="polite">
-                <Text variant="heading-s">{label}</Text>
+                <Text className="block" variant="heading-s">
+                  {label}
+                </Text>
                 {data && data.due > 0 ? (
-                  <Text variant="body-s" tone="muted" className="tabular-nums">
+                  <Text variant="body-s" tone="muted" className="block tabular-nums">
                     {data.done} of {data.due} done
                   </Text>
                 ) : null}

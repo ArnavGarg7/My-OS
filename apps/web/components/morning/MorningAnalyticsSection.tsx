@@ -15,7 +15,7 @@ export function MorningAnalyticsSection() {
   const timeline = trpc.timeline.highlights.useQuery({});
 
   const d = dashboard.data;
-  if (!d) {
+  if (!d || d.scores.tracked.length === 0) {
     return (
       <Text variant="body-s" tone="subtle">
         Your metrics appear here as activity accumulates.

@@ -77,7 +77,7 @@ export function InvestmentsPage({
       {accountId ? (
         <div className="border-border-subtle flex flex-col gap-2 rounded-md border p-3">
           <Text variant="caption" tone="subtle">
-            ADD A HOLDING
+            Add an investment
           </Text>
           <TypePicker
             ariaLabel="Investment type"
@@ -121,12 +121,13 @@ export function InvestmentsPage({
         </div>
       ) : null}
 
-      <PortfolioView portfolio={portfolio} />
+      {/* Without an account the only useful step is adding one, so show one empty state, not two. */}
+      {accountId ? <PortfolioView portfolio={portfolio} /> : null}
 
       {positions.length > 0 ? (
         <div className="flex flex-col gap-2">
           <Text variant="caption" tone="subtle">
-            UPDATE PRICES
+            Update prices
           </Text>
           {positions.map((p) => (
             <PriceRow key={p.id} position={p} onUpdatePrice={onUpdatePrice} />

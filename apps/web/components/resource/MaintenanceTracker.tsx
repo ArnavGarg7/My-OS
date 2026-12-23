@@ -68,7 +68,7 @@ export function MaintenanceTracker({
       {assets.length > 0 ? (
         <div className="border-border-subtle flex flex-col gap-2 rounded-md border p-3">
           <Text variant="caption" tone="subtle">
-            SCHEDULE MAINTENANCE
+            Schedule maintenance
           </Text>
           <div className="flex flex-wrap items-center gap-2">
             <Select value={chosen} onValueChange={(v) => v && setAssetId(v)}>

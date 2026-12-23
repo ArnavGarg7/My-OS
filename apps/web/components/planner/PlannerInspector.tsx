@@ -43,8 +43,10 @@ export function PlannerInspector({
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <Text variant="heading-s">{block.title}</Text>
-        <Text variant="caption" tone="subtle">
+        <Text className="block" variant="heading-s">
+          {block.title}
+        </Text>
+        <Text className="block" variant="caption" tone="subtle">
           {BLOCK_LABEL[block.type]} · {time(block.startTime)}–{time(block.endTime)}
         </Text>
         <div className="mt-1">

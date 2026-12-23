@@ -368,11 +368,11 @@ function SyncJobs() {
       {q.data.history.map((h, i) => (
         <Card key={i} className="flex items-center justify-between gap-2 p-3">
           <div>
-            <Text variant="body-s">
+            <Text className="block" variant="body-s">
               {h.eventsProcessed} events{h.dropped ? ` · ${h.dropped} deduped` : ""} ·{" "}
               {Math.round(h.durationMs)}ms
             </Text>
-            <Text variant="body-s" className="text-fg-muted">
+            <Text variant="body-s" className="text-fg-muted block">
               {new Date(h.at).toLocaleString()}
             </Text>
           </div>
@@ -395,10 +395,12 @@ function Metrics() {
   const t = q.data?.totals;
   const metric = (label: string, value: number | string) => (
     <div className="border-border bg-elevated rounded border px-4 py-2">
-      <Text variant="body-s" className="text-fg-muted">
+      <Text variant="body-s" className="text-fg-muted block">
         {label}
       </Text>
-      <Text variant="heading-s">{value}</Text>
+      <Text className="block" variant="heading-s">
+        {value}
+      </Text>
     </div>
   );
   return (
@@ -428,22 +430,28 @@ function Settings() {
       </Text>
       <div className="flex flex-wrap items-center gap-2">
         <div className="border-border bg-elevated rounded border px-4 py-2">
-          <Text variant="body-s" className="text-fg-muted">
+          <Text variant="body-s" className="text-fg-muted block">
             Providers
           </Text>
-          <Text variant="heading-s">{q.data?.providers ?? 0}</Text>
+          <Text className="block" variant="heading-s">
+            {q.data?.providers ?? 0}
+          </Text>
         </div>
         <div className="border-border bg-elevated rounded border px-4 py-2">
-          <Text variant="body-s" className="text-fg-muted">
+          <Text variant="body-s" className="text-fg-muted block">
             Connected
           </Text>
-          <Text variant="heading-s">{q.data?.connected ?? 0}</Text>
+          <Text className="block" variant="heading-s">
+            {q.data?.connected ?? 0}
+          </Text>
         </div>
         <div className="border-border bg-elevated rounded border px-4 py-2">
-          <Text variant="body-s" className="text-fg-muted">
+          <Text variant="body-s" className="text-fg-muted block">
             Live-configured
           </Text>
-          <Text variant="heading-s">{q.data?.liveConfigured ?? 0}</Text>
+          <Text className="block" variant="heading-s">
+            {q.data?.liveConfigured ?? 0}
+          </Text>
         </div>
       </div>
     </Card>

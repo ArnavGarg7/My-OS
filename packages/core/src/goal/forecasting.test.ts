@@ -37,6 +37,14 @@ describe("forecasting", () => {
     expect(f.status).toBe("behind");
   });
 
+  it("does not call a goal behind on its first day", () => {
+    const f = forecastGoal(
+      goalAt(0, { startedAt: now.toISOString(), targetDate: day(2026, 11, 31) }),
+      now,
+    );
+    expect(f.status).toBe("on_track");
+  });
+
   it("returns unknown status without a target date", () => {
     expect(forecastGoal(goalAt(50, { targetDate: null }), now).status).toBe("unknown");
   });

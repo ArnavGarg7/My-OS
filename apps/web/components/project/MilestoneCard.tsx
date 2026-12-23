@@ -28,10 +28,13 @@ export function MilestoneCard({
         className={cn(milestone.completed ? "text-success" : "text-fg-subtle")}
       />
       <div className="min-w-0 flex-1">
-        <Text variant="body-s" className={cn("truncate", milestone.completed && "line-through")}>
+        <Text
+          variant="body-s"
+          className={cn("block", "truncate", milestone.completed && "line-through")}
+        >
           {milestone.title}
         </Text>
-        <Text variant="caption" tone={overdue ? "danger" : "subtle"}>
+        <Text className="block" variant="caption" tone={overdue ? "danger" : "subtle"}>
           {overdue ? "Overdue · " : ""}
           {due}
           {progress !== undefined ? ` · ${progress}%` : ""}

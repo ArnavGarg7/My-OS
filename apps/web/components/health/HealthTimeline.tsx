@@ -43,8 +43,10 @@ export function HealthTimeline({
             className="bg-accent absolute -left-[1.3rem] top-1.5 size-2 rounded-full"
             aria-hidden
           />
-          <Text variant="body-s">{e.label}</Text>
-          <Text variant="caption" tone="subtle">
+          <Text className="block" variant="body-s">
+            {e.label}
+          </Text>
+          <Text className="block" variant="caption" tone="subtle">
             {new Date(e.time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
           </Text>
         </li>

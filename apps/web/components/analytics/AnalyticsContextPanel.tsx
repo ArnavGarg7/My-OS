@@ -31,12 +31,30 @@ export function AnalyticsContextPanel() {
             <TrendBadge direction={d.trend.direction} changePercent={d.trend.changePercent} />
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <ScoreTile label="Overall" score={d.scores.overall} />
-            <ScoreTile label="Productivity" score={d.scores.productivity} />
-            <ScoreTile label="Focus" score={d.scores.focus} />
-            <ScoreTile label="Health" score={d.scores.health} />
-            <ScoreTile label="Goals" score={d.scores.goals} />
-            <ScoreTile label="Finance" score={d.scores.finance} />
+            <ScoreTile
+              label="Overall"
+              score={d.scores.tracked.length > 0 ? d.scores.overall : null}
+            />
+            <ScoreTile
+              label="Productivity"
+              score={d.scores.tracked.includes("productivity") ? d.scores.productivity : null}
+            />
+            <ScoreTile
+              label="Focus"
+              score={d.scores.tracked.includes("focus") ? d.scores.focus : null}
+            />
+            <ScoreTile
+              label="Health"
+              score={d.scores.tracked.includes("health") ? d.scores.health : null}
+            />
+            <ScoreTile
+              label="Goals"
+              score={d.scores.tracked.includes("goals") ? d.scores.goals : null}
+            />
+            <ScoreTile
+              label="Finance"
+              score={d.scores.tracked.includes("finance") ? d.scores.finance : null}
+            />
           </div>
         </>
       ) : (

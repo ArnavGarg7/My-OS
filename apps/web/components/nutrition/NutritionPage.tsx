@@ -197,7 +197,7 @@ function Diary({
   const Row = ({ l }: { l: (typeof day.logs)[number] }) => (
     <div className="border-border bg-surface flex items-center gap-3 rounded-md border px-3 py-2">
       <div className="min-w-0 flex-1">
-        <Text variant="body-s" className="font-medium">
+        <Text variant="body-s" className="block font-medium">
           {l.name || "Food"}
           {l.quantity ? (
             <span className="text-fg-subtle">
@@ -207,7 +207,7 @@ function Diary({
             </span>
           ) : null}
         </Text>
-        <Text variant="caption" tone="subtle" className="capitalize tabular-nums">
+        <Text variant="caption" tone="subtle" className="block capitalize tabular-nums">
           {l.meal} · {l.calories} kcal · P{l.protein} C{l.carbs} F{l.fat}
         </Text>
       </div>

@@ -87,6 +87,21 @@ export function useGoal() {
     },
   });
   const createObjectiveM = trpc.goal.createObjective.useMutation({ onSuccess: refresh });
+  const stepAction = {
+    onSuccess: refresh,
+    onError: (e: { message: string }) => toaster.error("That didn't save", e.message),
+  };
+  const addStepM = trpc.goal.addStep.useMutation(stepAction);
+  const removeStepM = trpc.goal.deleteObjective.useMutation(stepAction);
+  const tickStepM = trpc.goal.updateKeyResult.useMutation({
+    ...stepAction,
+    onSuccess: (kr) => {
+      refresh();
+      if (kr.currentValue > 0) {
+        timeline.emit({ kind: "objective.completed", source: "goal", title: kr.title });
+      }
+    },
+  });
   const createKeyResultM = trpc.goal.createKeyResult.useMutation({ onSuccess: refresh });
   const updateKeyResultM = trpc.goal.updateKeyResult.useMutation({ onSuccess: refresh });
   const createHabitM = trpc.goal.createHabit.useMutation({ onSuccess: refresh });
@@ -126,6 +141,9 @@ export function useGoal() {
     archive: (id: string) => archiveM.mutate({ id }),
     createObjective: (input: Parameters<typeof createObjectiveM.mutate>[0]) =>
       createObjectiveM.mutate(input),
+    addStep: (goalId: string, title: string) => addStepM.mutate({ goalId, title }),
+    tickStep: (id: string, done: boolean) => tickStepM.mutate({ id, currentValue: done ? 1 : 0 }),
+    removeStep: (objectiveId: string) => removeStepM.mutate({ id: objectiveId }),
     createKeyResult: (input: Parameters<typeof createKeyResultM.mutate>[0]) =>
       createKeyResultM.mutate(input),
     updateKeyResult: (id: string, currentValue: number) =>

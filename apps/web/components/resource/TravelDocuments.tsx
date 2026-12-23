@@ -70,7 +70,7 @@ export function TravelDocuments({
     <div className="flex flex-col gap-3">
       <div className="border-border-subtle flex flex-col gap-2 rounded-md border p-3">
         <Text variant="caption" tone="subtle">
-          ADD A TRAVEL DOCUMENT
+          Add a travel document
         </Text>
         <TypePicker
           ariaLabel="Travel document type"
@@ -116,7 +116,7 @@ export function TravelDocuments({
       {expiring.length > 0 ? (
         <div className="flex flex-col gap-1">
           <Text variant="caption" tone="subtle">
-            EXPIRING SOON
+            Expiring soon
           </Text>
           {expiring.map((r) => (
             <div key={r.id} className="flex items-center justify-between">
@@ -140,7 +140,7 @@ export function TravelDocuments({
           {places.length > 0 ? (
             <div className="flex flex-wrap items-center gap-2">
               <Text variant="caption" tone="subtle">
-                COUNTRIES
+                Countries
               </Text>
               {places.map((c) => (
                 <Badge key={c} size="sm" variant="neutral">

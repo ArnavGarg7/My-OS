@@ -14,12 +14,21 @@ All notable changes to My OS are documented here. The format follows
 - Ask AI calls the configured provider (Groq → Gemini → OpenAI → Anthropic) and can propose a change that
   runs only after Accept. Without a working key it falls back to the built-in answers and says so.
 
+- Goals have steps: add them, tick them off, and progress follows. Before, nothing could move a goal off 0%.
+- Ready-made routines to start from, and a length for each routine step.
+
 ### Changed
 
+- Goals, Knowledge, Routines & care, Resources and Analytics: zeros are hidden, rarely used tabs are under
+  More, and an empty page says what to do first.
+- Analytics scores only what you log. Unused areas no longer show a red score or pull the overall one down.
 - Menu reduced to six everyday items; everything else is under More.
 
 ### Fixed
 
+- Tasks, habits, water and spending added from Today or Ask AI were missing from Timeline and Analytics.
+- Spending inside a budget lowered the finance score; a goal set today was already "behind".
+- Headings and descriptions ran together on many pages.
 - Background jobs were redirected to the sign-in page and never ran; snoozed and scheduled notifications
   never came back.
 - Overdue tasks were forecast as "on track"; finished tasks were still counted as open.

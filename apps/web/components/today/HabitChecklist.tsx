@@ -3,6 +3,7 @@
 import { Flame } from "lucide-react";
 import { localDateISO } from "@myos/core/today";
 import { useToaster } from "@/lib/framework";
+import { useOptionalTimeline } from "@/lib/timeline";
 import { trpc } from "@/lib/trpc/client";
 import { TickRow } from "./OneTap";
 
@@ -10,6 +11,7 @@ import { TickRow } from "./OneTap";
 export function useHabitDay(date?: string) {
   const utils = trpc.useUtils();
   const toaster = useToaster();
+  const timeline = useOptionalTimeline();
   const input = date && date !== localDateISO() ? { date } : undefined;
   const query = trpc.life.today.useQuery(input);
 
@@ -42,7 +44,16 @@ export function useHabitDay(date?: string) {
       void utils.life.summary.invalidate();
     },
   });
-  const complete = trpc.life.completeHabit.useMutation(options(true));
+  const complete = trpc.life.completeHabit.useMutation({
+    ...options(true),
+    onSuccess: (_done, { id }) =>
+      timeline.emit({
+        kind: "life_habit.completed",
+        source: "life",
+        title: query.data?.habits.find((h) => h.id === id)?.name ?? "Habit",
+        meta: { id },
+      }),
+  });
   const undo = trpc.life.uncompleteHabit.useMutation(options(false));
 
   return {

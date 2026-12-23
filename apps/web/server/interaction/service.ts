@@ -17,6 +17,7 @@ import { currentWeather } from "../connectors/weather";
 import * as financeService from "../finance/service";
 import * as healthService from "../health/service";
 import * as lifeService from "../life/service";
+import * as timelineService from "../timeline/service";
 import { todayInTimeZone, dayRangeInZone } from "@myos/core/today";
 import { isOpenStatus } from "@myos/core/task";
 import { classifyIntent } from "./ai-intent";
@@ -325,6 +326,16 @@ export interface ExecuteResult {
 }
 
 /**
+ * Record what was done, so Timeline and Analytics count it like the same action done on its own page.
+ * The action itself already succeeded, so a failure here must not report it as failed.
+ */
+async function logActivity(db: Database, event: Parameters<typeof timelineService.record>[1]) {
+  await timelineService
+    .record(db, event)
+    .catch((err: unknown) => console.warn("activity not recorded", err));
+}
+
+/**
  * Execute a previously-previewed intent through the existing capability. Server-authoritative:
  * targets are re-resolved here; read intents just navigate. `taskId` (from a clarification
  * choice) overrides the query when provided.
@@ -342,6 +353,12 @@ export async function execute(
         priority: intent.priority as never,
         ...(intent.dueAt ? { dueAt: intent.dueAt } : {}),
         ...(intent.estimatedMinutes ? { estimatedMinutes: intent.estimatedMinutes } : {}),
+      });
+      await logActivity(db, {
+        eventType: "task.created",
+        source: "task",
+        title: task.title,
+        entityId: task.id,
       });
       return {
         ok: true,
@@ -362,6 +379,12 @@ export async function execute(
         );
       if (matches[0]) {
         await taskService.complete(db, matches[0].id);
+        await logActivity(db, {
+          eventType: "task.completed",
+          source: "task",
+          title: matches[0].title,
+          entityId: matches[0].id,
+        });
         return {
           ok: true,
           kind: intent.kind,
@@ -386,6 +409,12 @@ export async function execute(
             : `I couldn't find an open task or habit called “${intent.query}”.`,
         );
       await lifeService.completeHabit(db, matches[0]!.id, todayInTimeZone(tz));
+      await logActivity(db, {
+        eventType: "life_habit.completed",
+        source: "life",
+        title: matches[0]!.name,
+        entityId: matches[0]!.id,
+      });
       return {
         ok: true,
         kind: intent.kind,
@@ -451,6 +480,7 @@ export async function execute(
     }
     case "log_water": {
       await healthService.logWater(db, tz, { amountMl: intent.amountMl, source: "water" });
+      await logActivity(db, { eventType: "health.logged", source: "health", title: "Water" });
       return {
         ok: true,
         kind: intent.kind,
@@ -473,6 +503,11 @@ export async function execute(
         amount: intent.amount,
         category: intent.category,
         merchant: intent.note,
+      });
+      await logActivity(db, {
+        eventType: "finance.transaction",
+        source: "finance",
+        title: intent.note || intent.category,
       });
       return {
         ok: true,

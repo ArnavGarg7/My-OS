@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { LayoutGrid } from "lucide-react";
-import { Button, StatBlock } from "@myos/ui";
-import { PageContainer, PageContent, PageLoading } from "@/components/framework";
+import { ArrowLeft } from "lucide-react";
+import { Button, Card, PageHeader, Text } from "@myos/ui";
+import { GOAL_TYPES } from "@myos/core/goal";
+import { PageContainer, PageLoading, QuickStats } from "@/components/framework";
 import { useShellStore } from "@/lib/shell/store";
+import { GOAL_TYPE_ICON, GOAL_TYPE_LABEL } from "./goal-icons";
 import { useGoal } from "./use-goal";
 import { GoalDashboard } from "./GoalDashboard";
 import { GoalViewer } from "./GoalViewer";
@@ -12,15 +13,13 @@ import { GoalCreatorDialog } from "./GoalCreatorDialog";
 import { GoalSearch } from "./GoalSearch";
 import { HabitTracker } from "./HabitTracker";
 
-/**
- * Goals page (Sprint 2.12). The strategic layer — a dashboard of life goals with
- * derived progress, a per-goal viewer (objectives/key results/habits/reviews),
- * and today's habits. Selecting a goal feeds the shared context panel.
- */
+/** Below this many goals a search box is only clutter. */
+const SEARCH_FROM = 5;
+
+/** Goals — start from an idea when empty; otherwise your goals with their progress. */
 export function GoalPage() {
   const goal = useGoal();
   const openContextPanel = useShellStore((s) => s.setContextPanelOpen);
-  const [showHabits, setShowHabits] = useState(false);
 
   if (goal.isLoading) return <PageLoading label="Opening your goals…" />;
 
@@ -30,54 +29,91 @@ export function GoalPage() {
   };
 
   const p = goal.portfolio;
+  const empty = goal.goals.length === 0;
+  const linkedHabits = goal.habits.filter((h) => h.active);
+
+  if (goal.selected) {
+    return (
+      <PageContainer aurora>
+        <Button size="sm" variant="ghost" className="self-start" onClick={() => goal.select(null)}>
+          <ArrowLeft size={14} aria-hidden />
+          All goals
+        </Button>
+        <GoalViewer goal={goal.selected} controller={goal} />
+      </PageContainer>
+    );
+  }
 
   return (
-    <PageContainer width="full" className="p-0">
-      <PageContent className="gap-0 p-0">
-        <div className="border-border flex flex-wrap items-center gap-2 border-b p-3">
-          <Button
-            size="sm"
-            variant={goal.selected ? "ghost" : "secondary"}
-            onClick={() => goal.select(null)}
-          >
-            <LayoutGrid size={14} aria-hidden />
-            Dashboard
-          </Button>
-          <Button
-            size="sm"
-            variant={showHabits ? "secondary" : "ghost"}
-            onClick={() => setShowHabits((v) => !v)}
-          >
-            Habits
-          </Button>
-          <div className="min-w-40 flex-1">
-            <GoalSearch value={goal.query} onChange={goal.setQuery} />
-          </div>
-          <GoalCreatorDialog onCreate={goal.create} />
-        </div>
+    <PageContainer aurora>
+      <PageHeader
+        title="Goals"
+        description="What you want to achieve, and how far along you are."
+        actions={empty ? undefined : <GoalCreatorDialog onCreate={goal.create} />}
+      />
 
-        <div className="flex min-h-0 flex-1">
-          <div className="min-w-0 flex-1 overflow-y-auto p-4">
-            {goal.selected ? (
-              <GoalViewer goal={goal.selected} controller={goal} />
-            ) : showHabits ? (
-              <HabitTracker habits={goal.habits} onComplete={goal.completeHabit} />
-            ) : (
-              <div className="flex flex-col gap-4">
-                {p && (
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <StatBlock label="Active" value={String(p.activeCount)} />
-                    <StatBlock label="Overall" value={`${p.overallProgress}%`} />
-                    <StatBlock label="Behind" value={String(p.behindCount)} />
-                    <StatBlock label="Best streak" value={`${p.habitStreak}d`} />
-                  </div>
-                )}
-                <GoalDashboard goals={goal.view} selectedId={goal.selectedId} onSelect={select} />
+      {empty ? (
+        <GoalCreatorDialog
+          onCreate={goal.create}
+          renderTrigger={(open) => (
+            <Card padding="lg" className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <Text variant="heading-s">What would you like to work on?</Text>
+                <Text variant="body-m" tone="muted">
+                  Pick an area for ideas, or write your own.
+                </Text>
               </div>
-            )}
-          </div>
-        </div>
-      </PageContent>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {GOAL_TYPES.map((t) => {
+                  const Icon = GOAL_TYPE_ICON[t];
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => open(t)}
+                      className="border-border hover:border-accent hover:bg-elevated flex min-h-14 items-center gap-3 rounded-lg border px-4 py-3 text-left transition-colors"
+                    >
+                      <Icon size={18} aria-hidden className="text-accent shrink-0" />
+                      <Text variant="body-m">{GOAL_TYPE_LABEL[t]}</Text>
+                    </button>
+                  );
+                })}
+              </div>
+            </Card>
+          )}
+        />
+      ) : (
+        <>
+          {p ? (
+            <QuickStats
+              items={[
+                { label: "Active", value: p.activeCount },
+                { label: "Overall", value: p.overallProgress, text: `${p.overallProgress}%` },
+                { label: "Behind", value: p.behindCount },
+                { label: "Best streak", value: p.habitStreak, text: `${p.habitStreak}d` },
+              ]}
+            />
+          ) : null}
+          {goal.goals.length > SEARCH_FROM ? (
+            <GoalSearch value={goal.query} onChange={goal.setQuery} />
+          ) : null}
+          {goal.query.trim() && goal.view.length === 0 ? (
+            <Text variant="body-m" tone="muted">
+              No goals match “{goal.query}”.
+            </Text>
+          ) : (
+            <GoalDashboard goals={goal.view} selectedId={goal.selectedId} onSelect={select} />
+          )}
+          {linkedHabits.length > 0 ? (
+            <section className="flex flex-col gap-2">
+              <Text asChild variant="heading-s">
+                <h2>Habits for your goals</h2>
+              </Text>
+              <HabitTracker habits={goal.habits} onComplete={goal.completeHabit} />
+            </section>
+          ) : null}
+        </>
+      )}
     </PageContainer>
   );
 }

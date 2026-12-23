@@ -8,3 +8,5 @@ export * from "./page";
 export * from "./empty";
 export * from "./error";
 export * from "./workspace";
+export { PageTabs, type PageTab } from "./page-tabs";
+export { QuickStats } from "./quick-stats";

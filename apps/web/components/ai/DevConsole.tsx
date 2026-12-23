@@ -90,8 +90,10 @@ export function PromptRegistryTab() {
                 className="text-left"
                 onClick={() => setSelected(p.name === selected ? null : p.name)}
               >
-                <Text variant="body-m">{p.name}</Text>
-                <Text variant="body-s" className="text-fg-muted">
+                <Text className="block" variant="body-m">
+                  {p.name}
+                </Text>
+                <Text variant="body-s" className="text-fg-muted block">
                   {p.purpose} · {p.compatibleModels.join(", ") || "—"}
                 </Text>
               </button>
@@ -302,8 +304,10 @@ export function ReliabilityTab() {
       {run.data?.map((r) => (
         <div key={r.kind} className="border-border flex items-center justify-between border-t py-2">
           <div>
-            <Text variant="body-m">{r.kind.replace(/_/g, " ")}</Text>
-            <Text variant="body-s" className="text-fg-muted">
+            <Text className="block" variant="body-m">
+              {r.kind.replace(/_/g, " ")}
+            </Text>
+            <Text variant="body-s" className="text-fg-muted block">
               {r.actionsTaken.join(" → ")} · {r.attempts} attempt(s)
             </Text>
           </div>

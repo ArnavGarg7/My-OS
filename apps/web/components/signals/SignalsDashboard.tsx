@@ -276,10 +276,12 @@ function SignalTimeline() {
 function Metric({ label, value }: { label: string; value: number }) {
   return (
     <div className="border-border bg-elevated rounded border px-4 py-2">
-      <Text variant="body-s" className="text-fg-muted">
+      <Text variant="body-s" className="text-fg-muted block">
         {label}
       </Text>
-      <Text variant="heading-s">{value}</Text>
+      <Text className="block" variant="heading-s">
+        {value}
+      </Text>
     </div>
   );
 }

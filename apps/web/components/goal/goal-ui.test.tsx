@@ -15,6 +15,7 @@ import { GoalForecast } from "./GoalForecast";
 import { KeyResultCard } from "./KeyResultCard";
 import { ObjectiveCard } from "./ObjectiveCard";
 import { HabitCard } from "./HabitCard";
+import { GoalSteps } from "./GoalSteps";
 import { GoalHierarchy } from "./GoalHierarchy";
 import { GoalReviews } from "./GoalReviews";
 import { GoalSearch } from "./GoalSearch";
@@ -127,7 +128,7 @@ describe("GoalProgress", () => {
     render(<GoalProgress goal={goal({ objectives: [objective()] })} />);
     expect(screen.getByText("Overall progress")).toBeInTheDocument();
     // one objective at 80% key result → objectives 80%, blended
-    expect(screen.getByText(/objectives/)).toBeInTheDocument();
+    expect(screen.getByText(/steps done|Add steps/)).toBeInTheDocument();
   });
 });
 
@@ -188,6 +189,31 @@ describe("HabitCard", () => {
   it("disables the button when already done today", () => {
     render(<HabitCard habit={habit({ lastCompleted: today })} onComplete={vi.fn()} />);
     expect(screen.getByRole("button", { name: /Done/ })).toBeDisabled();
+  });
+});
+
+describe("GoalSteps", () => {
+  it("adds a step and ticks one off", async () => {
+    const onAdd = vi.fn();
+    const onTick = vi.fn();
+    const step = objective({
+      title: "Pick a topic",
+      keyResults: [
+        { ...objective().keyResults[0]!, id: "kr-1", metricType: "boolean", currentValue: 0 },
+      ],
+    });
+    render(
+      <GoalSteps
+        goal={goal({ objectives: [step] })}
+        onAdd={onAdd}
+        onTick={onTick}
+        onRemove={vi.fn()}
+      />,
+    );
+    await userEvent.click(screen.getByRole("checkbox", { name: "Pick a topic" }));
+    expect(onTick).toHaveBeenCalledWith("kr-1", true);
+    await userEvent.type(screen.getByLabelText("New step"), "Write the README{Enter}");
+    expect(onAdd).toHaveBeenCalledWith("Write the README");
   });
 });
 

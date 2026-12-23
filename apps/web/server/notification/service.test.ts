@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultPreferences, makeNotification } from "@myos/core/notification";
 
 // NotificationService is server-only; mock the repository + signal gatherer.
@@ -204,6 +204,14 @@ describe("reads", () => {
 });
 
 describe("deliverDue", () => {
+  // Quiet hours are judged by the real clock, so pin it to midday.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: NOW });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   const snoozed = () =>
     makeNotification({
       id: "n1",

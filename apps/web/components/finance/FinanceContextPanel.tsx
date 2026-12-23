@@ -24,8 +24,10 @@ export function FinanceContextPanel() {
     return (
       <div className="flex flex-col gap-4 p-4">
         <div>
-          <Text variant="heading-s">{account.name}</Text>
-          <Text variant="body-m" className="tabular-nums">
+          <Text className="block" variant="heading-s">
+            {account.name}
+          </Text>
+          <Text variant="body-m" className="block tabular-nums">
             {formatMoney(account.balance)}
           </Text>
         </div>
@@ -43,10 +45,10 @@ export function FinanceContextPanel() {
       {summary ? (
         <>
           <div>
-            <Text variant="caption" tone="subtle">
+            <Text className="block" variant="caption" tone="subtle">
               Cash available
             </Text>
-            <Text variant="body-m" className="tabular-nums">
+            <Text variant="body-m" className="block tabular-nums">
               {formatMoney(summary.cashAvailable)}
             </Text>
           </div>

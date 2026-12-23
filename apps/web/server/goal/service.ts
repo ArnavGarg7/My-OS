@@ -176,6 +176,28 @@ export async function createObjective(
   return objectiveRowToObjective(row);
 }
 
+/** A step: something to tick off. Stored as an objective with one yes/no result, so progress just works. */
+export async function addStep(
+  db: Database,
+  input: { goalId: string; title: string },
+): Promise<Objective> {
+  const objective = await createObjective(db, { ...input, weight: 1 });
+  const result = await createKeyResult(db, {
+    objectiveId: objective.id,
+    title: input.title,
+    metricType: "boolean",
+    targetValue: 1,
+    currentValue: 0,
+    unit: "",
+  });
+  return { ...objective, keyResults: [result] };
+}
+
+export async function deleteObjective(db: Database, id: string): Promise<{ id: string }> {
+  await repo.deleteObjective(db, id);
+  return { id };
+}
+
 export async function objectives(db: Database, goalId: string): Promise<Objective[]> {
   const objectiveRows = await repo.listObjectives(db, [goalId]);
   const krRows = await repo.listKeyResults(

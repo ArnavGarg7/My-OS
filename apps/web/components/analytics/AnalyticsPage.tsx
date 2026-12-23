@@ -1,17 +1,16 @@
 "use client";
 
-import { BarChart3 } from "lucide-react";
-import type { ReportType, ScoreBoard } from "@myos/core/analytics";
-import { Text, cn } from "@myos/ui";
-import { PageContainer, PageContent, PageLoading } from "@/components/framework";
-import { useShellStore } from "@/lib/shell/store";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import type { ReportType, ScoreArea, ScoreBoard } from "@myos/core/analytics";
+import { Button, EmptyState, PageHeader, Text } from "@myos/ui";
+import { PageContainer, PageLoading } from "@/components/framework";
 import { useAnalyticsPage, type AnalyticsSection } from "./use-analytics-page";
 import { SECTION_ICON } from "./analytics-icons";
 import { AnalyticsFilters } from "./AnalyticsFilters";
 import { ScoreTile } from "./AnalyticsCharts";
 import { ProductivityDashboard } from "./ProductivityDashboard";
 import { FocusDashboard } from "./FocusDashboard";
-import { PlannerDashboard } from "./PlannerDashboard";
 import { CalendarDashboard } from "./CalendarDashboard";
 import { ProjectDashboard } from "./ProjectDashboard";
 import { GoalDashboard } from "./GoalDashboard";
@@ -21,105 +20,240 @@ import { JournalDashboard } from "./JournalDashboard";
 import { AnalyticsTimeline } from "./AnalyticsTimeline";
 import { WeeklyReview } from "./WeeklyReview";
 
-const SECTIONS: { key: AnalyticsSection; label: string }[] = [
+const VIEWS: { key: AnalyticsSection; label: string }[] = [
   { key: "overview", label: "Overview" },
-  { key: "productivity", label: "Productivity" },
-  { key: "focus", label: "Focus" },
-  { key: "planner", label: "Planner" },
+  { key: "review", label: "Weekly review" },
+  { key: "timeline", label: "Activity" },
+];
+
+/** Each scored area, and what to do when there is nothing to score yet. */
+const AREAS: {
+  key: Exclude<ScoreArea, "planner">;
+  label: string;
+  hint: string;
+  action: string;
+  href: string;
+}[] = [
+  {
+    key: "productivity",
+    label: "Productivity",
+    hint: "Add and finish a few tasks to see this.",
+    action: "Open Tasks",
+    href: "/tasks",
+  },
+  {
+    key: "focus",
+    label: "Focus",
+    hint: "Run a focus session to see this.",
+    action: "Start focusing",
+    href: "/focus",
+  },
+  {
+    key: "health",
+    label: "Health",
+    hint: "Log last night's sleep to see this.",
+    action: "Log sleep",
+    href: "/health",
+  },
+  {
+    key: "goals",
+    label: "Goals",
+    hint: "Set a goal to see this.",
+    action: "Set a goal",
+    href: "/goals",
+  },
+  {
+    key: "finance",
+    label: "Finance",
+    hint: "Add your income or a budget to see this.",
+    action: "Open Finance",
+    href: "/finance",
+  },
+  {
+    key: "journal",
+    label: "Journal",
+    hint: "Write a journal entry to see this.",
+    action: "Write one",
+    href: "/journal",
+  },
+];
+
+/** Areas with details but no score of their own. */
+const DETAILS: { key: AnalyticsSection; label: string }[] = [
   { key: "calendar", label: "Calendar" },
   { key: "projects", label: "Projects" },
-  { key: "goals", label: "Goals" },
-  { key: "health", label: "Health" },
-  { key: "finance", label: "Finance" },
-  { key: "journal", label: "Journal" },
-  { key: "timeline", label: "Timeline" },
-  { key: "review", label: "Weekly Review" },
+];
+
+const TIMED: AnalyticsSection[] = [
+  "overview",
+  "productivity",
+  "focus",
+  "calendar",
+  "projects",
+  "goals",
+  "journal",
+  "timeline",
 ];
 
 /**
- * Analytics page (Sprint 2.14). The single deterministic dashboard — a period
- * selector, a section switcher and an editorial view of every domain's metrics,
- * plus the weekly review. Everything derives from existing engines; nothing is
- * duplicated. The final layer of the deterministic OS.
+ * Analytics — how things are going, for the areas you actually use. An area with nothing logged says
+ * what to do about it instead of showing a bad score.
  */
 export function AnalyticsPage() {
   const a = useAnalyticsPage();
-  const openContextPanel = useShellStore((s) => s.setContextPanelOpen);
-
   if (a.isLoading && !a.summary) return <PageLoading label="Crunching your numbers…" />;
 
-  const section = (
-    <SectionBody
-      sectionKey={a.section}
-      period={a.period}
-      overallScore={a.summary?.scores.overall ?? 0}
-      scores={a.summary?.scores ?? null}
-    />
-  );
+  const open = (key: AnalyticsSection) => {
+    a.setSection(key);
+    a.selectMetric(key);
+  };
+  const isView = VIEWS.some((v) => v.key === a.section);
+  const area = AREAS.find((x) => x.key === a.section);
+  const title = area?.label ?? DETAILS.find((d) => d.key === a.section)?.label;
+  const scores = a.summary?.scores ?? null;
 
   return (
-    <PageContainer width="full" className="p-0" aurora>
-      <PageContent stagger className="gap-0 p-0">
-        <div className="border-border flex flex-col gap-3 border-b px-5 py-4">
-          <div className="flex items-center gap-2">
-            <BarChart3 size={16} aria-hidden className="text-fg-subtle" />
-            <Text variant="heading-s">Analytics</Text>
-            <span className="flex-1" />
-            <AnalyticsFilters period={a.period} onPeriod={a.setPeriod} />
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {SECTIONS.map((s) => {
-              const Icon = SECTION_ICON[s.key];
-              return (
-                <button
-                  key={s.key}
-                  type="button"
-                  aria-pressed={a.section === s.key}
-                  onClick={() => {
-                    a.setSection(s.key);
-                    a.selectMetric(s.key);
-                    openContextPanel(true);
-                  }}
-                  className={cn(
-                    "text-caption inline-flex items-center gap-1 rounded-full border px-2.5 py-1 transition-colors",
-                    a.section === s.key
-                      ? "border-accent bg-accent/10 text-accent"
-                      : "border-border text-fg-subtle hover:text-fg",
-                  )}
-                >
-                  <Icon size={12} aria-hidden />
-                  {s.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+    <PageContainer aurora>
+      <PageHeader title="Analytics" description="How things are going, based on what you log." />
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-8">
-          <div className="mx-auto max-w-3xl">{section}</div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {isView ? (
+            VIEWS.map((v) => (
+              <Button
+                key={v.key}
+                size="sm"
+                variant={a.section === v.key ? "secondary" : "ghost"}
+                aria-pressed={a.section === v.key}
+                onClick={() => open(v.key)}
+              >
+                {v.label}
+              </Button>
+            ))
+          ) : (
+            <>
+              <Button size="sm" variant="ghost" onClick={() => open("overview")}>
+                <ArrowLeft size={14} aria-hidden />
+                Overview
+              </Button>
+              <Text variant="heading-s">{title}</Text>
+            </>
+          )}
         </div>
-      </PageContent>
+        {TIMED.includes(a.section) ? (
+          <AnalyticsFilters period={a.period} onPeriod={a.setPeriod} />
+        ) : null}
+      </div>
+
+      <div className="w-full max-w-3xl pb-8">
+        {a.section === "overview" ? (
+          scores ? (
+            <Overview scores={scores} period={a.period} onOpen={open} />
+          ) : null
+        ) : area && scores && !scores.tracked.includes(area.key) ? (
+          <EmptyState
+            icon={SECTION_ICON[area.key]}
+            title="Nothing to show yet"
+            description={area.hint}
+            action={
+              <Button asChild size="sm">
+                <Link href={area.href}>{area.action}</Link>
+              </Button>
+            }
+          />
+        ) : (
+          <SectionBody sectionKey={a.section} period={a.period} />
+        )}
+      </div>
     </PageContainer>
   );
 }
 
-function SectionBody({
-  sectionKey,
-  period,
+function Overview({
   scores,
+  period,
+  onOpen,
 }: {
-  sectionKey: AnalyticsSection;
+  scores: ScoreBoard;
   period: ReportType;
-  overallScore: number;
-  scores: ScoreBoard | null;
+  onOpen: (key: AnalyticsSection) => void;
 }) {
+  const tracked = AREAS.filter((x) => scores.tracked.includes(x.key));
+  const untracked = AREAS.filter((x) => !scores.tracked.includes(x.key));
+
+  return (
+    <div className="flex flex-col gap-8">
+      {tracked.length > 0 ? (
+        <>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <ScoreTile label="Overall" score={scores.overall} />
+            {tracked.map((x) => (
+              <ScoreTile
+                key={x.key}
+                label={x.label}
+                score={scores[x.key]}
+                onClick={() => onOpen(x.key)}
+              />
+            ))}
+          </div>
+          <AnalyticsTimeline period={period} />
+        </>
+      ) : null}
+
+      {untracked.length > 0 ? (
+        <section className="flex flex-col gap-2">
+          <Text asChild variant="heading-s">
+            <h2>{tracked.length > 0 ? "Not tracked yet" : "Nothing to measure yet"}</h2>
+          </Text>
+          {tracked.length === 0 ? (
+            <Text variant="body-m" tone="muted">
+              Your scores appear here once you start logging. Any one of these is enough.
+            </Text>
+          ) : null}
+          <ul className="divide-border divide-y">
+            {untracked.map((x) => {
+              const Icon = SECTION_ICON[x.key];
+              return (
+                <li key={x.key} className="flex min-h-14 items-center gap-3 py-2">
+                  <Icon size={18} aria-hidden className="text-fg-subtle shrink-0" />
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <Text variant="body-m">{x.label}</Text>
+                    <Text variant="body-s" tone="muted">
+                      {x.hint}
+                    </Text>
+                  </span>
+                  <Button asChild size="sm" variant="secondary">
+                    <Link href={x.href}>{x.action}</Link>
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      {tracked.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Text variant="body-s" tone="muted">
+            More detail:
+          </Text>
+          {DETAILS.map((d) => (
+            <Button key={d.key} size="sm" variant="ghost" onClick={() => onOpen(d.key)}>
+              {d.label}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function SectionBody({ sectionKey, period }: { sectionKey: AnalyticsSection; period: ReportType }) {
   switch (sectionKey) {
     case "productivity":
       return <ProductivityDashboard period={period} />;
     case "focus":
       return <FocusDashboard period={period} />;
-    case "planner":
-      return <PlannerDashboard />;
     case "calendar":
       return <CalendarDashboard period={period} />;
     case "projects":
@@ -136,27 +270,7 @@ function SectionBody({
       return <AnalyticsTimeline period={period} />;
     case "review":
       return <WeeklyReview />;
-    case "overview":
     default:
-      return (
-        <div className="flex flex-col gap-6">
-          {scores ? (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <ScoreTile label="Overall" score={scores.overall} />
-              <ScoreTile label="Productivity" score={scores.productivity} />
-              <ScoreTile label="Focus" score={scores.focus} />
-              <ScoreTile label="Planner" score={scores.planner} />
-              <ScoreTile label="Health" score={scores.health} />
-              <ScoreTile label="Goals" score={scores.goals} />
-              <ScoreTile label="Finance" score={scores.finance} />
-              <ScoreTile label="Journal" score={scores.journal} />
-            </div>
-          ) : null}
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <ProductivityDashboard period={period} />
-            <AnalyticsTimeline period={period} />
-          </div>
-        </div>
-      );
+      return null;
   }
 }

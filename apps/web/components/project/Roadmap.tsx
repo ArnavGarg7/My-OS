@@ -37,7 +37,7 @@ export function Roadmap({ projects }: { projects: Project[] }) {
                   <Text variant="body-s" className={item.completed ? "line-through" : ""}>
                     {item.title}
                   </Text>
-                  <Text variant="caption" tone="subtle" className="truncate">
+                  <Text variant="caption" tone="subtle" className="block truncate">
                     {item.projectName}
                   </Text>
                 </div>

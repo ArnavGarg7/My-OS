@@ -29,8 +29,10 @@ export function MorningJournalSection() {
         <div className="flex items-start gap-2">
           <ScrollText size={15} aria-hidden className="text-fg-subtle mt-0.5" />
           <div>
-            <Text variant="body-s">{s.latestReflection.reflection}</Text>
-            <Text variant="caption" tone="subtle">
+            <Text className="block" variant="body-s">
+              {s.latestReflection.reflection}
+            </Text>
+            <Text className="block" variant="caption" tone="subtle">
               Yesterday's reflection
             </Text>
           </div>
@@ -51,8 +53,10 @@ export function MorningJournalSection() {
         <div className="flex items-start gap-2">
           <GraduationCap size={15} aria-hidden className="text-fg-subtle mt-0.5" />
           <div>
-            <Text variant="body-s">{s.outstandingLesson}</Text>
-            <Text variant="caption" tone="subtle">
+            <Text className="block" variant="body-s">
+              {s.outstandingLesson}
+            </Text>
+            <Text className="block" variant="caption" tone="subtle">
               Outstanding lesson
             </Text>
           </div>

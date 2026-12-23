@@ -1,22 +1,20 @@
 "use client";
 
 import { Archive, CheckCircle2 } from "lucide-react";
-import { Badge, Button, Divider, SectionHeader, Text } from "@myos/ui";
+import { Badge, Button, SectionHeader, Text } from "@myos/ui";
 import type { Goal } from "@myos/core/goal";
 import { trpc } from "@/lib/trpc/client";
 import { GOAL_TYPE_ICON, GOAL_TYPE_LABEL, STATUS_LABEL, STATUS_VARIANT } from "./goal-icons";
 import { GoalProgress } from "./GoalProgress";
 import { GoalForecast } from "./GoalForecast";
-import { GoalHierarchy } from "./GoalHierarchy";
-import { GoalTimeline } from "./GoalTimeline";
-import { ObjectiveCard } from "./ObjectiveCard";
+import { GoalSteps } from "./GoalSteps";
 import { HabitTracker } from "./HabitTracker";
 import { GoalReviews } from "./GoalReviews";
 import type { useGoal } from "./use-goal";
 
 /**
- * GoalViewer (Sprint 2.12). The full detail surface for a goal: progress,
- * forecast, hierarchy, objectives + key results, habits and reviews.
+ * GoalViewer (Sprint 2.12). One goal: progress, the steps to tick off, linked habits,
+ * a forecast once there is progress to project from, and reviews.
  */
 export function GoalViewer({
   goal,
@@ -41,11 +39,11 @@ export function GoalViewer({
             {goal.status !== "completed" && (
               <Button
                 size="sm"
-                variant="ghost"
-                aria-label="Complete goal"
+                variant="secondary"
                 onClick={() => controller.update({ id: goal.id, status: "completed" })}
               >
                 <CheckCircle2 size={14} aria-hidden />
+                Achieved
               </Button>
             )}
             <Button
@@ -64,7 +62,7 @@ export function GoalViewer({
           </Badge>
           <Text variant="caption" tone="subtle">
             {GOAL_TYPE_LABEL[goal.goalType]}
-            {goal.targetDate ? ` · target ${new Date(goal.targetDate).toLocaleDateString()}` : ""}
+            {goal.targetDate ? ` · by ${new Date(goal.targetDate).toLocaleDateString()}` : ""}
           </Text>
         </div>
         {goal.description && (
@@ -75,39 +73,38 @@ export function GoalViewer({
       </header>
 
       <GoalProgress goal={goal} />
-      {forecastQuery.data && <GoalForecast forecast={forecastQuery.data} />}
 
-      <Divider />
-
-      <section className="flex flex-col gap-2">
-        <SectionHeader title="Hierarchy" />
-        <GoalHierarchy goal={goal} />
+      <section className="flex flex-col gap-3">
+        <SectionHeader title="Steps" />
+        <GoalSteps
+          goal={goal}
+          onAdd={(title) => controller.addStep(goal.id, title)}
+          onTick={controller.tickStep}
+          onRemove={controller.removeStep}
+          onUpdateKeyResult={controller.updateKeyResult}
+        />
       </section>
 
-      <section className="flex flex-col gap-2">
-        <SectionHeader title="Objectives" />
-        {goal.objectives.map((o) => (
-          <ObjectiveCard key={o.id} objective={o} onUpdateKeyResult={controller.updateKeyResult} />
-        ))}
-      </section>
+      {goal.habits.length > 0 ? (
+        <section className="flex flex-col gap-2">
+          <SectionHeader title="Habits" />
+          <HabitTracker habits={goal.habits} onComplete={controller.completeHabit} />
+        </section>
+      ) : null}
 
-      <section className="flex flex-col gap-2">
-        <SectionHeader title="Habits" />
-        <HabitTracker habits={goal.habits} onComplete={controller.completeHabit} />
-      </section>
+      {goal.targetDate && forecastQuery.data && forecastQuery.data.velocityPerDay > 0 ? (
+        <GoalForecast forecast={forecastQuery.data} />
+      ) : null}
 
-      <section className="flex flex-col gap-2">
-        <SectionHeader title="Timeline" />
-        <GoalTimeline goal={goal} />
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <SectionHeader title="Reviews" />
+      <details>
+        <summary className="text-fg-muted hover:text-fg text-body-s flex min-h-11 cursor-pointer items-center">
+          Reviews
+        </summary>
         <GoalReviews
           reviews={reviewsQuery.data ?? []}
           onCreate={(period) => controller.createReview(goal.id, period)}
         />
-      </section>
+      </details>
     </div>
   );
 }
