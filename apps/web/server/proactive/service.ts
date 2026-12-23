@@ -1,11 +1,10 @@
 import "server-only";
 import type { Database } from "@myos/db";
-import { authUsers } from "@myos/db/schema";
 import type { Notification } from "@myos/core/notification";
 import type { ProactiveAction } from "@myos/core/proactive";
 import * as notifRepo from "../notification/repository";
 import * as notifService from "../notification/service";
-import * as identityRepo from "../identity/repository";
+import { findOwner } from "../identity/owner";
 import { proactiveDrafts, type ProactivePrefs } from "./gather";
 import { getEnabled, setEnabled } from "./repository";
 
@@ -124,16 +123,16 @@ export async function evaluateForOwner(
   db: Database,
   now = new Date(),
 ): Promise<{ created: number; delivered: number; suppressed: number; skipped?: string }> {
-  const [owner] = await db.select({ id: authUsers.id }).from(authUsers).limit(1);
+  const owner = await findOwner(db);
   if (!owner) return { created: 0, delivered: 0, suppressed: 0, skipped: "no-owner" };
-  const prefs = await identityRepo.getPreferences(db, owner.id).catch(() => null);
-  const tz = prefs?.timezone ?? "UTC";
+  const prefs = owner.prefs;
+  const tz = prefs.timezone;
   return evaluate(
     db,
     tz,
     {
-      preferredStartOfDay: prefs?.preferredStartOfDay ?? "09:00",
-      preferredEndOfDay: prefs?.preferredEndOfDay ?? "17:00",
+      preferredStartOfDay: prefs.preferredStartOfDay,
+      preferredEndOfDay: prefs.preferredEndOfDay,
     },
     now,
   );

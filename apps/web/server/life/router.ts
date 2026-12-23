@@ -24,6 +24,9 @@ import {
   type Supplement,
   type WorkoutSession,
 } from "@myos/core/life";
+import { z } from "zod";
+import { todayInTimeZone } from "@myos/core/today";
+import { measuredReadiness } from "../health/service";
 import { protectedProcedure, router } from "../trpc";
 import * as service from "./service";
 import * as summaryService from "./summary";
@@ -31,6 +34,9 @@ import * as portfolioService from "./portfolio";
 import * as statisticsService from "./statistics";
 import { signals as lifeSignalsQuery } from "./signals";
 import { routineBlocks } from "./planner";
+
+const tzOf = (ctx: { identity: { preferences: { timezone: string } } }) =>
+  ctx.identity.preferences.timezone;
 
 /**
  * Life API (Sprint 4.2). A zod-validated tRPC surface over the deterministic Personal
@@ -51,7 +57,27 @@ export const lifeRouter = router({
   }),
   completeHabit: protectedProcedure
     .input(completeHabitSchema)
-    .mutation(({ ctx, input }) => service.completeHabit(ctx.db, input.id, input.date)),
+    .mutation(({ ctx, input }) =>
+      service.completeHabit(ctx.db, input.id, input.date ?? todayInTimeZone(tzOf(ctx))),
+    ),
+  uncompleteHabit: protectedProcedure
+    .input(completeHabitSchema)
+    .mutation(({ ctx, input }) =>
+      service.uncompleteHabit(ctx.db, input.id, input.date ?? todayInTimeZone(tzOf(ctx))),
+    ),
+  /** The one-tap habit checklist for a day: every active habit, whether it's due and done, its streak. */
+  today: protectedProcedure
+    .input(
+      z
+        .object({
+          date: z
+            .string()
+            .regex(/^\d{4}-\d{2}-\d{2}$/)
+            .optional(),
+        })
+        .optional(),
+    )
+    .query(({ ctx, input }) => summaryService.checklist(ctx.db, tzOf(ctx), input?.date)),
 
   // Routines
   listRoutines: protectedProcedure.query(({ ctx }) => service.listRoutines(ctx.db)),
@@ -148,9 +174,14 @@ export const lifeRouter = router({
   ),
 
   // Derived views
-  readiness: protectedProcedure.query(({ ctx }) => summaryService.readiness(ctx.db)),
-  habitStreaks: protectedProcedure.query(({ ctx }) => summaryService.habitStreaks(ctx.db)),
-  summary: protectedProcedure.query(({ ctx }) => summaryService.summary(ctx.db)),
+  /** Null until some sleep has been logged — otherwise the score is only built-in defaults. */
+  readiness: protectedProcedure.query(async ({ ctx }) =>
+    (await measuredReadiness(ctx.db)).length > 0 ? summaryService.readiness(ctx.db) : null,
+  ),
+  habitStreaks: protectedProcedure.query(({ ctx }) =>
+    summaryService.habitStreaks(ctx.db, tzOf(ctx)),
+  ),
+  summary: protectedProcedure.query(({ ctx }) => summaryService.summary(ctx.db, tzOf(ctx))),
   portfolio: protectedProcedure.query(({ ctx }) => portfolioService.portfolio(ctx.db)),
   statistics: protectedProcedure.query(({ ctx }) => statisticsService.statistics(ctx.db)),
   correlations: protectedProcedure.query(({ ctx }) => statisticsService.correlations(ctx.db)),

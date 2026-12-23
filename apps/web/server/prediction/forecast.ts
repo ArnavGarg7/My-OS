@@ -1,114 +1,117 @@
 import "server-only";
+import { goalProgress } from "@myos/core/goal";
+import { isOpenStatus } from "@myos/core/task";
+import { dayRangeInZone, todayInTimeZone } from "@myos/core/today";
 import type { Database } from "@myos/db";
 import type { PredictionInput } from "@myos/core/prediction";
 import * as taskService from "../task/service";
 import * as goalService from "../goal/service";
 import * as calendarService from "../calendar/service";
-import { healthSignals } from "../health";
+import * as healthService from "../health/service";
 
 /**
- * Feature extraction (Sprint 6.2). READ-ONLY over frozen module read models → the numeric inputs the
- * prediction models consume. Never mutates. Reads degrade to empties so a forecast run always
- * completes. Where a persisted time-series isn't available yet (Sprint 6.2 ships the models; the
- * `prediction_history`/`prediction_features` tables accumulate real history over time), inputs are
- * derived deterministically from current read models — a conservative stand-in, not a guess.
+ * Feature extraction (Sprint 6.2). READ-ONLY over module read models → the numeric inputs the
+ * prediction models consume. Never mutates; reads degrade to empties so a run always completes.
+ *
+ * Only MEASURED history goes in. A model whose history doesn't exist yet is left out, so the app says
+ * nothing rather than dressing a constant up as "historical data points".
  */
-
-const isoDate = (now: Date) => now.toISOString().slice(0, 10);
+const DAY = 86_400_000;
+/** Finished tasks looked back over to measure pace. */
+const VELOCITY_WINDOW_DAYS = 14;
+const MIN_COMPLETIONS = 3;
+const MIN_HEALTH_DAYS = 4;
 
 export async function gatherPredictionInput(
   db: Database,
   tz: string,
   now = new Date(),
 ): Promise<PredictionInput> {
-  const date = isoDate(now);
-  const weekStart = `${date}T00:00:00.000Z`;
-  const weekEnd = new Date(now.getTime() + 7 * 86_400_000).toISOString();
+  const { from: weekStart } = dayRangeInZone(tz, todayInTimeZone(tz, now));
+  const weekEnd = new Date(Date.parse(weekStart) + 7 * DAY).toISOString();
 
-  const [tasks, goals, events, health] = await Promise.all([
-    taskService.list(db, {}).catch(() => [] as unknown[]),
-    goalService.list(db).catch(() => [] as unknown[]),
-    calendarService.list(db, { from: weekStart, to: weekEnd }).catch(() => [] as unknown[]),
-    healthSignals(db, date, now).catch(() => null),
+  const [tasks, goals, events, readinessHistory] = await Promise.all([
+    taskService.list(db, {}).catch(() => []),
+    goalService.list(db).catch(() => []),
+    calendarService.list(db, { from: weekStart, to: weekEnd }).catch(() => []),
+    healthService.measuredReadiness(db, 14).catch(() => []),
   ]);
 
-  const openTasks = (
-    tasks as { id: string; title: string; status: string; dueAt: string | null }[]
-  ).filter((t) => t.status !== "done" && t.status !== "cancelled");
+  const due = (t: { dueAt: string | null }) => new Date(t.dueAt!).getTime();
+  const dated = tasks
+    .filter((t) => isOpenStatus(t.status) && t.dueAt)
+    .sort((a, b) => due(a) - due(b));
 
-  // Deadline forecast: the soonest due-cluster. Velocity is a conservative 1.5 tasks/day baseline
-  // until real completion history accrues.
-  const dated = openTasks
-    .filter((t) => t.dueAt)
-    .sort((a, b) => new Date(a.dueAt!).getTime() - new Date(b.dueAt!).getTime());
-  const deadlines: PredictionInput["deadlines"] = [];
-  const soonest = dated[0];
-  if (soonest?.dueAt) {
-    const availableDays = Math.max(
-      1,
-      Math.floor((new Date(soonest.dueAt).getTime() - now.getTime()) / 86_400_000),
-    );
-    const remainingTasks = dated.filter(
-      (t) => new Date(t.dueAt!).getTime() <= new Date(soonest.dueAt!).getTime() + 2 * 86_400_000,
-    ).length;
+  // Overdue items are facts: always reported, whatever the history.
+  const deadlines: NonNullable<PredictionInput["deadlines"]> = dated
+    .filter((t) => due(t) < now.getTime())
+    .slice(0, 3)
+    .map((t) => ({
+      id: t.id,
+      label: t.title,
+      remainingTasks: 1,
+      completionVelocity: 0,
+      availableDays: 0,
+      overdueDays: Math.max(1, Math.ceil((now.getTime() - due(t)) / DAY)),
+    }));
+
+  // The next due cluster, judged against the pace actually kept over the last two weeks.
+  const completions = tasks.filter(
+    (t) =>
+      t.completedAt &&
+      now.getTime() - new Date(t.completedAt).getTime() < VELOCITY_WINDOW_DAYS * DAY,
+  ).length;
+  const soonest = dated.find((t) => due(t) >= now.getTime());
+  if (soonest && completions >= MIN_COMPLETIONS) {
     deadlines.push({
       id: soonest.id,
       label: soonest.title,
-      remainingTasks,
-      completionVelocity: 1.5,
-      availableDays,
+      remainingTasks: dated.filter((t) => due(t) <= due(soonest)).length,
+      completionVelocity: Math.round((completions / VELOCITY_WINDOW_DAYS) * 10) / 10,
+      availableDays: Math.max(1, Math.ceil((due(soonest) - now.getTime()) / DAY)),
+      completions,
     });
   }
 
-  // Goal forecast: derive a per-day pace stand-in from current progress over an assumed 30-day arc.
-  const goalInputs: PredictionInput["goals"] = (
-    goals as { id: string; title: string; progress?: number }[]
-  )
-    .slice(0, 5)
-    .map((g) => {
-      const progress = g.progress ?? 0;
-      const pace = Math.round((progress / 30) * 10) / 10;
-      return {
-        id: g.id,
-        label: g.title,
-        progress,
-        progressHistory: [pace, pace, pace],
-        daysRemaining: 30,
-      };
-    });
+  // Goals with a real target date and at least a week of life: pace = progress so far / days so far.
+  const goalInputs: NonNullable<PredictionInput["goals"]> = goals
+    .filter((g) => g.status === "active" && g.targetDate)
+    .flatMap((g) => {
+      const age = Math.floor((now.getTime() - new Date(g.createdAt).getTime()) / DAY);
+      const left = Math.ceil((new Date(g.targetDate!).getTime() - now.getTime()) / DAY);
+      if (age < 7 || left <= 0) return [];
+      const progress = goalProgress(g).overall;
+      const pace = Math.round((progress / age) * 10) / 10;
+      return [
+        {
+          id: g.id,
+          label: g.title,
+          progress,
+          progressHistory: [pace],
+          daysRemaining: left,
+        },
+      ];
+    })
+    .slice(0, 5);
 
-  // Schedule forecast: booked minutes per day across the week.
+  // Schedule: booked minutes per day across the week, straight from the calendar.
   const byDay = new Map<string, number>();
-  for (const e of events as { startAt: string; endAt: string }[]) {
-    const d = new Date(e.startAt).toISOString().slice(0, 10);
-    const mins = Math.max(
-      0,
-      (new Date(e.endAt).getTime() - new Date(e.startAt).getTime()) / 60_000,
-    );
+  for (const e of events) {
+    const d = todayInTimeZone(tz, new Date(e.startAt));
+    const mins = Math.max(0, (Date.parse(e.endAt) - Date.parse(e.startAt)) / 60_000);
     byDay.set(d, (byDay.get(d) ?? 0) + mins);
   }
   const bookedMinutesByDay = Array.from(
     { length: 7 },
-    (_, i) => byDay.get(new Date(now.getTime() + i * 86_400_000).toISOString().slice(0, 10)) ?? 0,
+    (_, i) => byDay.get(todayInTimeZone(tz, new Date(now.getTime() + i * DAY))) ?? 0,
   );
 
-  // Workload forecast: readiness stand-in history from the current signal.
-  const readiness = health ? health.readiness : 60;
-  const workload = Math.min(100, openTasks.length * 8);
-
-  const input: PredictionInput = {
+  return {
     deadlines,
     goals: goalInputs,
-    schedule: { bookedMinutesByDay, dayCapacityMinutes: 480 },
-    workload: {
-      workloadHistory: [workload, workload, workload],
-      readinessHistory: [readiness, readiness, readiness],
-    },
-    health: {
-      readinessHistory: [readiness, readiness, readiness],
-      sleepHistory: [7, 7, 7],
-      workoutDays: [1, 0, 1, 0, 1],
-    },
+    ...(events.length > 0 ? { schedule: { bookedMinutesByDay, dayCapacityMinutes: 480 } } : {}),
+    ...(readinessHistory.length >= MIN_HEALTH_DAYS
+      ? { health: { readinessHistory, sleepHistory: [], workoutDays: [] } }
+      : {}),
   };
-  return input;
 }

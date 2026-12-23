@@ -62,11 +62,11 @@ async function callApply(entry: OutboxEntry): Promise<void> {
   });
   const body = (await res.json()) as Array<{
     result?: unknown;
-    error?: { json?: { message?: string } };
+    error?: { message?: string };
   }>;
   const item = body?.[0];
   if (!res.ok || item?.error) {
-    throw new Error(item?.error?.json?.message ?? `Sync failed (${res.status})`);
+    throw new Error(item?.error?.message ?? `Sync failed (${res.status})`);
   }
 }
 
@@ -77,6 +77,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
   const entriesRef = useRef<OutboxEntry[]>([]);
   const syncingRef = useRef(false);
+  const syncRef = useRef<(() => Promise<void>) | null>(null);
 
   /** Single writer: update ref + state + durable store together. */
   const commit = useCallback((next: OutboxEntry[]) => {
@@ -92,21 +93,30 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
       const revived = loaded.map((e) =>
         e.status === "syncing" ? { ...e, status: "pending" as const } : e,
       );
-      entriesRef.current = revived;
-      setEntries(revived);
+      // Anything captured while the store was still opening comes after what was saved earlier.
+      const known = new Set(revived.map((e) => e.clientMutationId));
+      const early = entriesRef.current.filter((e) => !known.has(e.clientMutationId));
+      const base = revived.reduce((max, e) => Math.max(max, e.seq), 0);
+      const merged = [...revived, ...early.map((e, i) => ({ ...e, seq: base + i + 1 }))];
+      commit(merged);
+      void syncRef.current?.();
     });
     setOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
-  }, []);
+  }, [commit]);
 
   const syncNow = useCallback(async () => {
     if (syncingRef.current) return;
     if (typeof navigator !== "undefined" && !navigator.onLine) return;
-    const ready = nextSendable(entriesRef.current);
-    if (ready.length === 0) return;
+    if (nextSendable(entriesRef.current).length === 0) return;
     syncingRef.current = true;
     let anySucceeded = false;
     try {
-      for (const entry of ready) {
+      // Re-read each pass: more may be queued (or unblocked) while one is being sent.
+      for (
+        let entry = nextSendable(entriesRef.current)[0];
+        entry;
+        entry = nextSendable(entriesRef.current)[0]
+      ) {
         commit(markSyncing(entriesRef.current, entry.clientMutationId, new Date().toISOString()));
         try {
           await callApply(entry);
@@ -135,6 +145,7 @@ export function OfflineProvider({ children }: { children: ReactNode }) {
       syncingRef.current = false;
     }
   }, [commit, queryClient]);
+  syncRef.current = syncNow;
 
   // Online/offline transitions; drain the outbox on reconnect.
   useEffect(() => {

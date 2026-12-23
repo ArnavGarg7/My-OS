@@ -133,7 +133,7 @@ export function FoodLogger({ date }: { date: string }) {
           </div>
         </div>
         <Select value={meal} onValueChange={(v) => setMeal(v as Meal)}>
-          <SelectTrigger className="sm:w-32">
+          <SelectTrigger className="sm:w-32" aria-label="Meal">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -194,7 +194,7 @@ export function FoodLogger({ date }: { date: string }) {
                         value={String(picks[i]?.candidateIdx ?? 0)}
                         onValueChange={(v) => setPick(i, { candidateIdx: Number(v) })}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Matching food">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>

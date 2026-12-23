@@ -1,6 +1,7 @@
 import PgBoss from "pg-boss";
 import { loadRootEnv, parseServerEnv } from "@myos/shared/env";
 import { createDb } from "@myos/db";
+import { callInternal } from "./internal";
 import { logger } from "./logger";
 
 loadRootEnv();
@@ -36,62 +37,41 @@ async function main(): Promise<void> {
     logger.info({ ts: new Date().toISOString() }, "worker heartbeat");
   }, HEARTBEAT_MS);
 
-  // 3b. Always-on proactive evaluation (Stage 6). A real pg-boss cron drives the OS to
-  // evaluate meaningful state without the user opening a page. It calls the web app's
-  // internal endpoint (where the evaluation services live). Honest about the environment:
-  // it only schedules when the shared secret is configured — otherwise it says so, and
-  // proactivity runs solely via the in-app `proactive.evaluate` trigger.
-  const PROACTIVE_QUEUE = "proactive-eval";
-  if (env.MYOS_INTERNAL_SECRET) {
-    await boss.createQueue(PROACTIVE_QUEUE).catch(() => {});
-    await boss.work(PROACTIVE_QUEUE, async () => {
-      try {
-        const res = await fetch(`${env.MYOS_APP_URL}/api/internal/proactive`, {
-          method: "POST",
-          headers: { "x-internal-secret": env.MYOS_INTERNAL_SECRET as string },
-        });
-        logger.info({ status: res.status }, "proactive evaluation tick");
-      } catch (error) {
-        logger.error({ err: error }, "proactive evaluation tick failed");
-      }
-    });
-    await boss.schedule(PROACTIVE_QUEUE, env.PROACTIVE_EVAL_CRON);
-    logger.info(
-      { cron: env.PROACTIVE_EVAL_CRON, url: env.MYOS_APP_URL },
-      "proactive evaluation scheduled (always-on active)",
-    );
+  // 3b. Scheduled calls into the web app, where the services live. Each needs the shared secret.
+  const jobs = [
+    { queue: "proactive-eval", path: "/api/internal/proactive", cron: env.PROACTIVE_EVAL_CRON },
+    {
+      queue: "connector-sync",
+      path: "/api/internal/connectors/sync",
+      cron: env.CONNECTOR_SYNC_CRON,
+    },
+    // Snoozed / scheduled / quiet-hours notifications: checked every minute.
+    {
+      queue: "notification-deliver",
+      path: "/api/internal/notifications/deliver",
+      cron: "* * * * *",
+    },
+  ];
+  const secret = env.MYOS_INTERNAL_SECRET;
+  if (secret) {
+    for (const job of jobs) {
+      await boss.createQueue(job.queue).catch(() => {});
+      await boss.work(job.queue, async () => {
+        try {
+          const result = await callInternal(env.MYOS_APP_URL, job.path, secret);
+          logger.info({ job: job.queue, result }, "job ran");
+        } catch (error) {
+          // Rethrow so pg-boss records the failure — a job that didn't run must never look like one that did.
+          logger.error({ err: error, job: job.queue }, "job FAILED");
+          throw error;
+        }
+      });
+      await boss.schedule(job.queue, job.cron);
+      logger.info({ job: job.queue, cron: job.cron }, "job scheduled");
+    }
   } else {
-    logger.info(
-      "proactive evaluation NOT scheduled — set MYOS_INTERNAL_SECRET (+ MYOS_APP_URL) to enable always-on",
-    );
-  }
-
-  // 3c. Background connector sync (Stage B). A pg-boss cron keeps live connectors
-  // (Google Calendar/Gmail/Drive, GitHub) fresh without the user clicking "Sync now".
-  // Same guard + internal-endpoint pattern as the proactive tick; no-op for sample-only
-  // accounts. Only scheduled when the shared secret is configured.
-  const CONNECTOR_SYNC_QUEUE = "connector-sync";
-  if (env.MYOS_INTERNAL_SECRET) {
-    await boss.createQueue(CONNECTOR_SYNC_QUEUE).catch(() => {});
-    await boss.work(CONNECTOR_SYNC_QUEUE, async () => {
-      try {
-        const res = await fetch(`${env.MYOS_APP_URL}/api/internal/connectors/sync`, {
-          method: "POST",
-          headers: { "x-internal-secret": env.MYOS_INTERNAL_SECRET as string },
-        });
-        logger.info({ status: res.status }, "connector sync tick");
-      } catch (error) {
-        logger.error({ err: error }, "connector sync tick failed");
-      }
-    });
-    await boss.schedule(CONNECTOR_SYNC_QUEUE, env.CONNECTOR_SYNC_CRON);
-    logger.info(
-      { cron: env.CONNECTOR_SYNC_CRON, url: env.MYOS_APP_URL },
-      "connector sync scheduled (background auto-sync active)",
-    );
-  } else {
-    logger.info(
-      "connector sync NOT scheduled — set MYOS_INTERNAL_SECRET (+ MYOS_APP_URL) to enable background sync",
+    logger.warn(
+      "background jobs are OFF — set MYOS_INTERNAL_SECRET and MYOS_APP_URL to enable them",
     );
   }
 

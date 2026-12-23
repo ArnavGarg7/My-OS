@@ -21,7 +21,7 @@ export default function NotFound() {
         </Text>
       </div>
       <Button asChild>
-        <Link href="/command-center">Back to Command Center</Link>
+        <Link href="/today">Back to Today</Link>
       </Button>
     </main>
   );

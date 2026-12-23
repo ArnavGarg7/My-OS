@@ -239,3 +239,38 @@ export function planToday(params: {
     nextCheckpoint: calculateNextCheckpoint(now, workingHours, tz),
   };
 }
+
+/**
+ * Shift an instant so its UTC fields read as the wall clock in `timeZone`. The habit engine buckets by
+ * UTC fields; handing it a shifted `now` makes "today" the person's today (1am in India is not yesterday).
+ */
+export function wallClockNow(timeZone: string, now: Date = new Date()): Date {
+  const hms = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).format(now);
+  return new Date(`${todayInTimeZone(timeZone, now)}T${hms}Z`);
+}
+
+/** The calendar day of `now` in the runtime's own zone (browser: the person's; server: `TZ`). */
+export function localDateISO(now: Date = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+}
+
+/** The real start/end instants (ISO) of calendar day `date` in `timeZone`. */
+export function dayRangeInZone(timeZone: string, date: string): { from: string; to: string } {
+  const instant = (wall: number) => {
+    const offset = (at: number) =>
+      wallClockNow(timeZone, new Date(at)).getTime() - Math.floor(at / 1000) * 1000;
+    return wall - offset(wall - offset(wall));
+  };
+  const start = Date.parse(`${date}T00:00:00Z`);
+  return {
+    from: new Date(instant(start)).toISOString(),
+    to: new Date(instant(start + 86_400_000) - 1).toISOString(),
+  };
+}

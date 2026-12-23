@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   listHabits: vi.fn(),
@@ -35,7 +35,9 @@ import {
 
 const db = {} as never;
 
+// Completions below end on this date, so "now" has to stay there too.
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-07-15T12:00:00Z") });
   vi.clearAllMocks();
   h.listHabits.mockResolvedValue([makeHabit()]);
   h.listCompletions.mockResolvedValue(dailyCompletions("habit-1", "2026-07-15", 10));
@@ -49,6 +51,8 @@ beforeEach(() => {
   h.listBody.mockResolvedValue([]);
   h.listVision.mockResolvedValue([makeVision()]);
 });
+
+afterEach(() => vi.useRealTimers());
 
 describe("life derivations", () => {
   it("readiness derives a weighted score with components", async () => {

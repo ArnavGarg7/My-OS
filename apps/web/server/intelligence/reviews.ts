@@ -1,4 +1,5 @@
 import "server-only";
+import { localDateISO } from "@myos/core/today";
 import { randomUUID } from "node:crypto";
 import {
   createIntelligenceEngine,
@@ -23,7 +24,7 @@ import * as repo from "./repository";
 const engine = createIntelligenceEngine({ newId: () => randomUUID(), now: () => new Date() });
 
 function todayYmd(): string {
-  return new Date().toISOString().slice(0, 10);
+  return localDateISO();
 }
 
 /** Generate a review for a period and store the snapshot as history. */

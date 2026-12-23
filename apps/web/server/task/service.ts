@@ -215,11 +215,12 @@ export async function convertInbox(
     estimatedMinutes?: number | null | undefined;
     dueAt?: string | null | undefined;
   },
+  tz?: string,
 ): Promise<Task> {
   const itemRow = await inboxRepo.getById(db, input.inboxId);
   if (!itemRow) throw new Error("Inbox item not found");
   const now = new Date();
-  const draft = parseTask(itemRow.content || itemRow.title, now);
+  const draft = parseTask(itemRow.content || itemRow.title, now, tz);
 
   const task = taskEngine.create(
     {

@@ -1,5 +1,6 @@
 import "server-only";
 import { buildStatistics, correlate, type Correlation, type LifeStatistics } from "@myos/core/life";
+import { wallClockNow } from "@myos/core/today";
 import type { Database } from "@myos/db";
 import * as repo from "./repository";
 import { readiness } from "./summary";
@@ -9,7 +10,7 @@ import { readiness } from "./summary";
  * pure core derivations. Correlations are pure Pearson calculations over paired series.
  */
 export async function statistics(db: Database): Promise<LifeStatistics> {
-  const now = new Date();
+  const now = wallClockNow(Intl.DateTimeFormat().resolvedOptions().timeZone);
   const [habits, completions, routines, routineCompletions, workouts, vision, r] =
     await Promise.all([
       repo.listHabits(db),
@@ -45,7 +46,7 @@ export async function correlations(db: Database): Promise<Correlation[]> {
 
   // Build per-day series over the last 14 days.
   const days: string[] = [];
-  const now = new Date();
+  const now = wallClockNow(Intl.DateTimeFormat().resolvedOptions().timeZone);
   for (let i = 13; i >= 0; i--) {
     const d = new Date(now);
     d.setUTCDate(d.getUTCDate() - i);

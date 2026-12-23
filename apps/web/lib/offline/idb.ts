@@ -105,3 +105,24 @@ export async function kvSet(key: string, value: unknown): Promise<void> {
     /* best-effort */
   }
 }
+
+/** Remove everything this app stored on the device. Called on sign-out; never throws or hangs. */
+export async function clearDeviceData(): Promise<void> {
+  try {
+    const db = await open();
+    await new Promise<void>((resolve) => {
+      const t = db.transaction([OUTBOX, KV], "readwrite");
+      t.objectStore(OUTBOX).clear();
+      t.objectStore(KV).clear();
+      t.oncomplete =
+        t.onerror =
+        t.onabort =
+          () => {
+            db.close();
+            resolve();
+          };
+    });
+  } catch {
+    /* nothing stored, or storage unavailable */
+  }
+}

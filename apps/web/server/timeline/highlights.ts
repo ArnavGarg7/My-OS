@@ -1,4 +1,5 @@
 import "server-only";
+import { localDateISO } from "@myos/core/today";
 import {
   timelineEngine,
   type SnapshotType,
@@ -25,7 +26,7 @@ export async function highlights(
       ...(opts.to ? { to: opts.to } : {}),
     });
   }
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateISO();
   return timelineEngine.highlights(events, today);
 }
 

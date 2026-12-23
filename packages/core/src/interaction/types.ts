@@ -17,6 +17,13 @@ export type IntentKind =
   | "recommend"
   | "workload"
   | "weather"
+  | "complete_task"
+  | "reschedule"
+  | "create_event"
+  | "create_habit"
+  | "complete_habit"
+  | "log_water"
+  | "log_expense"
   | "unknown";
 
 export type Intent =
@@ -28,6 +35,14 @@ export type Intent =
       estimatedMinutes: number | null;
     }
   | { kind: "capture_inbox"; content: string }
+  | { kind: "complete_task"; query: string }
+  /** Move a task's due date or a calendar event to a new time. */
+  | { kind: "reschedule"; query: string; to: string }
+  | { kind: "create_event"; title: string; startAt: string; endAt: string }
+  | { kind: "create_habit"; name: string }
+  | { kind: "complete_habit"; query: string }
+  | { kind: "log_water"; amountMl: number }
+  | { kind: "log_expense"; amount: number; category: string; note: string }
   | { kind: "start_focus"; taskQuery: string | null; durationMinutes: number | null }
   | { kind: "query_calendar"; range: "today" | "tomorrow" }
   | { kind: "recommend" }

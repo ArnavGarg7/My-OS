@@ -32,6 +32,8 @@ function isPublicPath(pathname: string): boolean {
     pathname.startsWith("/showcase") ||
     pathname.startsWith("/api/health") ||
     pathname.startsWith("/api/auth") ||
+    // Worker → web calls carry no session; each route checks MYOS_INTERNAL_SECRET itself.
+    pathname.startsWith("/api/internal/") ||
     // Native-app auth bridge (Stage D): start/handoff/exchange run before a WebView session exists.
     pathname.startsWith("/api/mobile/auth")
   );

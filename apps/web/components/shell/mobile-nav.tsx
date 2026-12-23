@@ -6,7 +6,7 @@ import { Drawer, DrawerContent, DrawerTitle } from "@myos/ui";
 import { useShellStore } from "@/lib/shell/store";
 import { SidebarBrand } from "./sidebar-brand";
 import { SidebarContent } from "./sidebar-content";
-import { OmniLauncherButton } from "./omni-launcher-button";
+import { AskAiButton } from "./ask-ai-button";
 
 /** Mobile navigation drawer (below md). Closes on route change. */
 export function MobileNav() {
@@ -26,7 +26,7 @@ export function MobileNav() {
           <SidebarBrand />
         </div>
         <div className="px-2 pb-2">
-          <OmniLauncherButton />
+          <AskAiButton onNavigate={() => setOpen(false)} />
         </div>
         <SidebarContent collapsed={false} onNavigate={() => setOpen(false)} />
       </DrawerContent>

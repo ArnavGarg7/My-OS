@@ -274,7 +274,7 @@ function CoursesSection({
             >
               <span
                 className="size-2.5 rounded-full"
-                style={{ background: c.color || "var(--fg-subtle)" }}
+                style={{ background: c.color || "var(--text-tertiary)" }}
               />
               <Text variant="body-s" className="font-medium">
                 {c.title}

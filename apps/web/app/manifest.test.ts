@@ -9,7 +9,7 @@ describe("web app manifest", () => {
     expect(m.display).toBe("standalone");
     expect(m.start_url).toBe("/today");
     expect(m.scope).toBe("/");
-    expect(m.theme_color).toBe("#0a0a0c");
+    expect(m.theme_color).toBe("#0c0d0e");
   });
 
   it("provides 192 + 512 icons including a maskable purpose", () => {

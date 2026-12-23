@@ -53,9 +53,9 @@ export const TIME_FORMATS: { value: "12h" | "24h"; label: string }[] = [
 
 /** Landing pages a user may choose to open on load. Mirrors the shell nav. */
 export const LANDING_PAGES: { value: string; label: string }[] = [
-  { value: "/command-center", label: "Command Center" },
   { value: "/today", label: "Today" },
   { value: "/chief", label: "Chief of Staff" },
+  { value: "/habits", label: "Habits" },
   { value: "/planner", label: "Planner" },
   { value: "/calendar", label: "Calendar" },
   { value: "/inbox", label: "Inbox" },
@@ -65,4 +65,13 @@ export const LANDING_PAGES: { value: string; label: string }[] = [
 ];
 
 /** The default surface a brand-new user opens on (the operational home). */
-export const DEFAULT_LANDING_PAGE = "/command-center";
+export const DEFAULT_LANDING_PAGE = "/today";
+
+/**
+ * Where to open. The old automatic defaults (/command-center, /home) were never a choice anyone made,
+ * so they follow the current default; a page picked in Settings is respected.
+ */
+export function landingPath(preferred: string | null | undefined): string {
+  const chosen = LANDING_PAGES.some((p) => p.value === preferred);
+  return chosen && preferred ? preferred : DEFAULT_LANDING_PAGE;
+}

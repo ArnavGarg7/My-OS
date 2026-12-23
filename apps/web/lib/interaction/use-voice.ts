@@ -3,9 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
- * Voice input (Stage 9). A thin wrapper over the browser Web Speech API — no audio is ever
- * stored or sent to a server; only the final transcript text is surfaced (which then flows
- * through the same text-interpretation path). Honest states: `unsupported` when the browser
+ * Voice input (Stage 9). A thin wrapper over the browser Web Speech API — My OS never
+ * receives audio, only the final transcript; the browser itself may use its maker's speech service. Honest states: `unsupported` when the browser
  * lacks the API, `error` on failure. Voice is never required — every action has a
  * keyboard/mouse path. This is an interface, not a source of truth.
  */
@@ -45,7 +44,8 @@ export function useVoice(onTranscript: (text: string) => void) {
       setState("unsupported");
       return;
     }
-    rec.lang = "en-US";
+    // Follow the device (en-IN hears Indian names and places far better than en-US).
+    rec.lang = navigator.language?.startsWith("en") ? navigator.language : "en-IN";
     rec.interimResults = true;
     rec.continuous = false;
     rec.onresult = (e) => {

@@ -35,7 +35,7 @@ export function HabitCalendar({
               <div
                 className="bg-success h-full rounded-full"
                 style={{ width: `${pct}%` }}
-                aria-label={`${pct}% consistent`}
+                aria-hidden
               />
             </div>
             <Text variant="caption" tone="subtle" className="w-10 text-right">

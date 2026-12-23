@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, ListChecks, Plus, Sun, Timer, type LucideIcon } from "lucide-react";
+import { ListChecks, Menu, Plus, Repeat, Sun, type LucideIcon } from "lucide-react";
 import { useShellStore } from "@/lib/shell/store";
 
 /**
@@ -15,22 +15,23 @@ import { useShellStore } from "@/lib/shell/store";
  * Touch targets are ≥44px. Kinetic Obsidian throughout.
  */
 const ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/command-center", label: "Home", icon: LayoutGrid },
   { href: "/today", label: "Today", icon: Sun },
   { href: "/tasks", label: "Tasks", icon: ListChecks },
-  { href: "/focus", label: "Focus", icon: Timer },
+  { href: "/habits", label: "Habits", icon: Repeat },
 ];
 
 export function MobileBottomNav() {
   const pathname = usePathname();
   const setQuickAddOpen = useShellStore((s) => s.setQuickAddOpen);
 
+  const setMobileNavOpen = useShellStore((s) => s.setMobileNavOpen);
+
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <nav
       aria-label="Primary"
-      className="border-border bg-surface fixed inset-x-0 bottom-0 z-40 flex h-16 items-stretch justify-around border-t px-1 pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="border-border bg-surface fixed inset-x-0 bottom-0 z-40 flex h-[calc(4rem+env(safe-area-inset-bottom))] items-stretch justify-around border-t px-1 pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {ITEMS.slice(0, 2).map((item) => (
         <NavButton key={item.href} {...item} active={isActive(item.href)} />
@@ -45,12 +46,20 @@ export function MobileBottomNav() {
         <span className="bg-accent text-on-accent -mt-5 flex size-12 items-center justify-center rounded-full shadow-lg">
           <Plus size={22} aria-hidden />
         </span>
-        <span className="text-fg-subtle mt-0.5 text-[10px]">Add</span>
+        <span className="text-fg-muted mt-0.5 text-xs">Add</span>
       </button>
 
       {ITEMS.slice(2).map((item) => (
         <NavButton key={item.href} {...item} active={isActive(item.href)} />
       ))}
+      <button
+        type="button"
+        onClick={() => setMobileNavOpen(true)}
+        className="text-fg-muted flex min-w-[56px] flex-1 flex-col items-center justify-center gap-0.5 text-xs"
+      >
+        <Menu size={20} aria-hidden />
+        <span>More</span>
+      </button>
     </nav>
   );
 }
@@ -69,8 +78,9 @@ function NavButton({
   return (
     <Link
       href={href}
-      className={`flex min-w-[56px] flex-1 flex-col items-center justify-center gap-0.5 text-[10px] ${
-        active ? "text-accent" : "text-fg-subtle"
+      aria-current={active ? "page" : undefined}
+      className={`flex min-w-[56px] flex-1 flex-col items-center justify-center gap-0.5 text-xs ${
+        active ? "text-accent" : "text-fg-muted"
       }`}
     >
       <Icon size={20} aria-hidden />

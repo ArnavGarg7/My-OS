@@ -21,7 +21,8 @@ export function mergeTinyGaps(blocks: PlannerBlock[]): PlannerBlock[] {
     }
     const start = ms(block.startTime);
     const gap = start - prevEnd;
-    if (!block.locked && gap > 0 && gap < thresholdMs) {
+    // Meetings happen when the calendar says — only the work around them may shift.
+    if (!block.locked && block.type !== "meeting" && gap > 0 && gap < thresholdMs) {
       const duration = ms(block.endTime) - start;
       const newStart = prevEnd;
       const shifted: PlannerBlock = {

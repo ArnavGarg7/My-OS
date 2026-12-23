@@ -35,6 +35,22 @@ describe("mergeTinyGaps", () => {
     expect(new Date(keep!.startTime).getMinutes()).toBe(10);
   });
 
+  it("never moves a meeting — it is a real appointment", () => {
+    const a = makeBlockFixture({
+      id: "a",
+      startTime: at(9).toISOString(),
+      endTime: at(10).toISOString(),
+    });
+    const b = makeBlockFixture({
+      id: "b",
+      type: "meeting",
+      startTime: at(10, 10).toISOString(),
+      endTime: at(10, 40).toISOString(),
+    });
+    const [, keep] = mergeTinyGaps([a, b]);
+    expect(new Date(keep!.startTime).getMinutes()).toBe(10);
+  });
+
   it("leaves large gaps intact", () => {
     const a = makeBlockFixture({
       id: "a",

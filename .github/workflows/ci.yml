@@ -31,6 +31,29 @@ jobs:
       - name: Build
         run: pnpm build
 
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The web suite is split so one runner never has to hold it all in memory.
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enable corepack (pnpm)
+        run: corepack enable
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Packages + worker
+        if: matrix.shard == 1
+        run: pnpm -r --filter "./packages/*" --filter @myos/worker --if-present run test
+      - name: Web
+        run: pnpm --filter @myos/web exec vitest run --shard=${{ matrix.shard }}/4
+
   database:
     name: Migrate · Connect
     runs-on: ubuntu-latest

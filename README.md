@@ -126,7 +126,7 @@ Tooling       pnpm workspaces · Turborepo · ESLint · Prettier · Vitest
 apps/
   web/          Next.js app — UI, tRPC API, SSE, 35+ page sections
   mobile/       Capacitor Android shell (WebView → deployed web app)
-  worker/       Node worker — jobs, schedulers, notifications, backups
+  worker/       Node worker — scheduled jobs and notifications
 
 packages/
   ui/           Design system — tokens, components, animations

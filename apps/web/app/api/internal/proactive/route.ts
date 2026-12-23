@@ -1,5 +1,5 @@
 import { getDb } from "@/server/db";
-import { getEnv } from "@/server/env";
+import { internalAuth } from "@/server/internal-auth";
 import { evaluateForOwner } from "@/server/proactive/service";
 
 /**
@@ -13,16 +13,8 @@ import { evaluateForOwner } from "@/server/proactive/service";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request): Promise<Response> {
-  const secret = getEnv().MYOS_INTERNAL_SECRET;
-  if (!secret) {
-    return Response.json(
-      { status: "disabled", reason: "MYOS_INTERNAL_SECRET not configured" },
-      { status: 503 },
-    );
-  }
-  if (req.headers.get("x-internal-secret") !== secret) {
-    return Response.json({ status: "unauthorized" }, { status: 401 });
-  }
+  const denied = internalAuth(req);
+  if (denied) return denied;
   try {
     const result = await evaluateForOwner(getDb().db);
     return Response.json({ status: "ok", ...result, ts: new Date().toISOString() });

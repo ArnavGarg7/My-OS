@@ -7,7 +7,7 @@ import { SIDEBAR_DEFAULT_WIDTH, SIDEBAR_RAIL_WIDTH, useShellStore } from "@/lib/
 import { SidebarBrand } from "./sidebar-brand";
 import { SidebarContent } from "./sidebar-content";
 import { SidebarProfile } from "./sidebar-profile";
-import { OmniLauncherButton } from "./omni-launcher-button";
+import { AskAiButton } from "./ask-ai-button";
 
 /**
  * Desktop / tablet sidebar (md+). Collapsible to an icon rail, resizable within
@@ -83,9 +83,9 @@ export function Sidebar({ hydrated }: { hydrated: boolean }) {
         </IconButton>
       </div>
 
-      {/* Omni Launcher */}
+      {/* Ask AI (search lives in the top bar) */}
       <div className="px-2 pb-2">
-        <OmniLauncherButton collapsed={collapsed} />
+        <AskAiButton collapsed={collapsed} />
       </div>
 
       <SidebarContent collapsed={collapsed} />

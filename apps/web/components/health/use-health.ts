@@ -1,5 +1,6 @@
 "use client";
 
+import { localDateISO } from "@myos/core/today";
 import { useState } from "react";
 import { parseLog } from "@myos/core/health";
 import type { EnergyLevel, Mood, WorkoutType } from "@myos/core/health";
@@ -22,7 +23,7 @@ export function useHealthController() {
   const timeline = useOptionalTimeline();
   const analytics = useOptionalAnalytics();
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateISO();
   const [selectedDate, setSelectedDate] = useState(today);
 
   const summary = trpc.health.summary.useQuery({ date: selectedDate });

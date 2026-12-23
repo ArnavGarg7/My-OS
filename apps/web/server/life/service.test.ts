@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
+  getHabit: vi.fn(),
+  findCompletion: vi.fn(),
+  deleteCompletions: vi.fn(),
   insertHabit: vi.fn(),
   updateHabitRow: vi.fn(),
   insertCompletion: vi.fn(),
@@ -31,13 +34,16 @@ import {
   logBody,
   logMedication,
   logWorkout,
+  uncompleteHabit,
 } from "./service";
-import { makeRoutine } from "@myos/core/life";
+import { makeHabit, makeRoutine } from "@myos/core/life";
 
 const db = {} as never;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.getHabit.mockResolvedValue(makeHabit());
+  h.findCompletion.mockResolvedValue(null);
   h.insertHabit.mockImplementation((_db, x) => Promise.resolve(x));
   h.insertRoutine.mockImplementation((_db, x) => Promise.resolve(x));
   h.insertCompletion.mockResolvedValue({ id: "c1" });
@@ -67,6 +73,17 @@ describe("life service", () => {
       "habit-1",
       expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
     );
+  });
+
+  it("ticking a habit twice in a day records it once", async () => {
+    h.findCompletion.mockResolvedValue({ id: "c1", habitId: "habit-1", date: "2026-07-15" });
+    await completeHabit(db, "habit-1", "2026-07-15");
+    expect(h.insertCompletion).not.toHaveBeenCalled();
+  });
+
+  it("unticking removes that day's tick", async () => {
+    await uncompleteHabit(db, "habit-1", "2026-07-15");
+    expect(h.deleteCompletions).toHaveBeenCalledWith(db, "habit-1", "2026-07-15");
   });
 
   it("createRoutine mints a routine with ordered steps", async () => {

@@ -86,8 +86,8 @@ describe("scheduler", () => {
     expect(schedule(n, { now: day, timezone: TZ, prefs: prefs() }).action).toBe("suppress");
   });
 
-  it("tomorrowAt returns next-day morning ISO", () => {
+  it("tomorrowAt returns next-day morning, in local time", () => {
     const iso = tomorrowAt(new Date("2026-07-15T12:00:00Z"));
-    expect(iso).toBe("2026-07-16T09:00:00.000Z");
+    expect(iso).toBe(new Date(2026, 6, 16, 9).toISOString());
   });
 });

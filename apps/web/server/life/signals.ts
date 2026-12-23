@@ -1,5 +1,6 @@
 import "server-only";
 import { computeSignals, type LifeSignals } from "@myos/core/life";
+import { wallClockNow } from "@myos/core/today";
 import type { Database } from "@myos/db";
 import * as repo from "./repository";
 import { readiness } from "./summary";
@@ -10,7 +11,7 @@ import { readiness } from "./summary";
  * engine turns these into recommendations; life never emits decisions itself.
  */
 export async function signals(db: Database): Promise<LifeSignals> {
-  const now = new Date();
+  const now = wallClockNow(Intl.DateTimeFormat().resolvedOptions().timeZone);
   const [
     habits,
     completions,

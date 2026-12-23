@@ -8,7 +8,9 @@ import type { LifeAreaView, WheelSlice } from "./types";
  */
 
 export function wheelOfLife(areas: LifeAreaView[]): WheelSlice[] {
-  return areas.map((a) => ({ area: a.area, label: a.label, value: a.score }));
+  return areas
+    .filter((a) => a.hasData)
+    .map((a) => ({ area: a.area, label: a.label, value: a.score }));
 }
 
 /** The average spoke length — a single "how full is the wheel" number for the centre. */

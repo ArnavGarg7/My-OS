@@ -1,5 +1,5 @@
 import "server-only";
-import { desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Database } from "@myos/db";
 import {
   bodyMeasurements as healthBody,
@@ -92,6 +92,23 @@ export async function updateHabitRow(
 export async function listCompletions(db: Database): Promise<HabitCompletion[]> {
   const rows = await db.select().from(habitCompletions);
   return rows.map(m.completionRowToCompletion);
+}
+export async function findCompletion(
+  db: Database,
+  habitId: string,
+  date: string,
+): Promise<HabitCompletion | null> {
+  const [row] = await db
+    .select()
+    .from(habitCompletions)
+    .where(and(eq(habitCompletions.habitId, habitId), eq(habitCompletions.date, date)))
+    .limit(1);
+  return row ? m.completionRowToCompletion(row) : null;
+}
+export async function deleteCompletions(db: Database, habitId: string, date: string) {
+  await db
+    .delete(habitCompletions)
+    .where(and(eq(habitCompletions.habitId, habitId), eq(habitCompletions.date, date)));
 }
 export async function insertCompletion(
   db: Database,

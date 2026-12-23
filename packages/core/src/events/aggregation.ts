@@ -69,12 +69,12 @@ function severest(group: readonly Signal[]): Signal["severity"] {
 function summaryHeadline(category: SignalCategory): string {
   switch (category) {
     case "planning":
-      return "Schedule slipping";
+      return "Your schedule is slipping";
     case "productivity":
-      return "Productivity pattern";
+      return "Your work pattern has changed";
     case "risks":
-      return "Multiple risks emerging";
+      return "A few things need your attention";
     default:
-      return "Related signals";
+      return "Some related updates";
   }
 }

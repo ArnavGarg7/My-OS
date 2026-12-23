@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Badge, Button, Card, Text, Textarea } from "@myos/ui";
+import { useRouter } from "next/navigation";
+import { Mic } from "lucide-react";
+import { Badge, Button, Card, IconButton, Text, Textarea } from "@myos/ui";
+import { useVoice } from "@/lib/interaction/use-voice";
 import { PageContainer, PageContent, PageHeader } from "@/components/framework";
-import { trpc, type RouterOutputs } from "@/lib/trpc/client";
+import { trpc, type RouterInputs, type RouterOutputs } from "@/lib/trpc/client";
 
 type ChatResult = RouterOutputs["assistant"]["chat"];
 type Turn = ChatResult["turn"];
@@ -17,11 +20,8 @@ interface UiMessage {
 }
 
 /**
- * The Chief Chat — the conversational interface to My OS (Sprint 5.3). The user talks to the Chief
- * instead of navigating modules. Every assistant answer is GROUNDED: built from deterministic tool
- * results (citations shown), mutations are PROPOSALS (never applied here), and when the OS doesn't
- * know something the Chief says so. Runs on the Local provider offline; a cloud provider swaps in via
- * the Provider Policy without changing this UI.
+ * Ask AI — talk to the app. Answers come from the configured AI over a small snapshot of the day; any
+ * change it suggests appears as a card that does nothing until Accept, which then really makes it.
  */
 export function ChiefChat() {
   const [messages, setMessages] = useState<UiMessage[]>([]);
@@ -62,8 +62,8 @@ export function ChiefChat() {
   return (
     <PageContainer>
       <PageHeader
-        title="Chief"
-        description="Talk to your operating system. Every answer is grounded in your real data — the Chief never makes things up."
+        title="Ask AI"
+        description="Ask about your day, or say what you want changed. Nothing changes until you accept it."
       />
       <PageContent>
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
@@ -80,7 +80,7 @@ export function ChiefChat() {
             {chat.isPending ? <ThinkingIndicator /> : null}
             {chat.isError ? (
               <Text variant="body-s" className="text-danger">
-                Something went wrong reaching the Chief. Try again.
+                That didn't go through. Check your connection and try again.
               </Text>
             ) : null}
             <div ref={endRef} />
@@ -90,6 +90,7 @@ export function ChiefChat() {
             draft={draft}
             setDraft={setDraft}
             onSend={() => send(draft)}
+            onSpeak={send}
             pending={chat.isPending}
           />
         </div>
@@ -100,9 +101,9 @@ export function ChiefChat() {
 
 const SUGGESTIONS = [
   "What should I do now?",
-  "What's on my calendar today?",
-  "Why is this my priority?",
-  "Move my workout to Friday",
+  "What's left this week?",
+  "Plan my evening",
+  "Add a task: revise trees tomorrow 7pm",
 ];
 
 function EmptyState({ onPick }: { onPick: (text: string) => void }) {
@@ -110,8 +111,8 @@ function EmptyState({ onPick }: { onPick: (text: string) => void }) {
     <Card className="flex flex-col gap-3 p-6">
       <Text variant="heading-m">How can I help?</Text>
       <Text variant="body-s" className="text-fg-muted">
-        Ask about your day, your tasks, your calendar — or ask me to reshuffle your plan. I answer
-        from your operating system's real data and propose changes before applying anything.
+        I can see your open tasks, calendar, habits and goals. I can't see your journal, health,
+        money, notes or vault.
       </Text>
       <div className="flex flex-wrap gap-2">
         {SUGGESTIONS.map((s) => (
@@ -128,17 +129,22 @@ function Composer({
   draft,
   setDraft,
   onSend,
+  onSpeak,
   pending,
 }: {
   draft: string;
   setDraft: (v: string) => void;
   onSend: () => void;
+  onSpeak: (text: string) => void;
   pending: boolean;
 }) {
+  const voice = useVoice(onSpeak);
+  const listening = voice.state === "listening";
   return (
-    <div className="bg-base border-border sticky bottom-0 flex items-end gap-2 border-t pt-3">
+    <div className="bg-base border-border sticky bottom-0 flex items-end gap-2 border-t pb-3 pt-3">
       <Textarea
-        value={draft}
+        value={listening ? voice.transcript : draft}
+        aria-label="Message"
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey) {
@@ -146,11 +152,27 @@ function Composer({
             onSend();
           }
         }}
-        placeholder="Ask the Chief anything…  (Enter to send, Shift+Enter for a new line)"
+        placeholder="Ask anything…"
         className="min-h-11 flex-1 resize-none"
         rows={1}
       />
-      <Button variant="primary" onClick={onSend} disabled={pending || !draft.trim()}>
+      {voice.supported ? (
+        <IconButton
+          variant={listening ? "primary" : "ghost"}
+          aria-label={listening ? "Stop listening" : "Speak instead of typing"}
+          aria-pressed={listening}
+          className="size-11"
+          onClick={() => (listening ? voice.stop() : voice.start())}
+        >
+          <Mic size={18} aria-hidden />
+        </IconButton>
+      ) : null}
+      <Button
+        variant="primary"
+        className="min-h-11"
+        onClick={onSend}
+        disabled={pending || !draft.trim()}
+      >
         Send
       </Button>
     </div>
@@ -176,12 +198,9 @@ function AssistantBubble({ message }: { message: UiMessage }) {
       <Card className="flex flex-col gap-3 p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Text variant="body-s" className="text-fg-muted">
-              Chief
-            </Text>
             {turn ? <ProviderBadge provider={turn.provider} /> : null}
           </div>
-          {turn ? <GroundingBadge grounded={turn.grounded} unknown={turn.unknown} /> : null}
+          {turn?.unknown ? <Badge variant="warning">not found in your data</Badge> : null}
         </div>
 
         <Text variant="body-m" className="whitespace-pre-wrap">
@@ -202,14 +221,20 @@ function AssistantBubble({ message }: { message: UiMessage }) {
   );
 }
 
-function ProviderBadge({ provider }: { provider: string }) {
-  return <Badge variant={provider === "local" ? "neutral" : "accent"}>via {provider}</Badge>;
-}
+const PROVIDER_NAME: Record<string, string> = {
+  groq: "Groq",
+  gemini: "Gemini",
+  openai: "OpenAI",
+  anthropic: "Claude",
+};
 
-function GroundingBadge({ grounded, unknown }: { grounded: boolean; unknown: boolean }) {
-  if (unknown) return <Badge variant="warning">not in your OS</Badge>;
+/** Names what actually answered. */
+function ProviderBadge({ provider }: { provider: string }) {
+  const name = PROVIDER_NAME[provider];
   return (
-    <Badge variant={grounded ? "success" : "neutral"}>{grounded ? "grounded" : "general"}</Badge>
+    <Text variant="caption" className="text-fg-muted">
+      {name ? `Answered by ${name}` : "Basic answer, no AI used"}
+    </Text>
   );
 }
 
@@ -263,41 +288,61 @@ function ToolTrail({ calls }: { calls: NonNullable<Turn["message"]["toolCalls"]>
   );
 }
 
+type ExecuteInput = RouterInputs["interaction"]["execute"];
+
 function ProposalPreview({ proposal }: { proposal: NonNullable<Turn["proposal"]> }) {
-  const [decided, setDecided] = useState<"accepted" | "dismissed" | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+  const router = useRouter();
+  const utils = trpc.useUtils();
+  const run = trpc.interaction.execute.useMutation({
+    onSuccess: (res) => {
+      if (!res.ok) return;
+      void utils.invalidate();
+      if (res.kind === "start_focus" && res.navigateHref) router.push(res.navigateHref);
+    },
+  });
+  // Validated by the server when proposed, and again when run.
+  const intent = proposal.payload.intent as ExecuteInput["intent"] | undefined;
+  if (!intent) return null;
+
   return (
-    <Card className="border-accent ml-4 flex flex-col gap-3 border p-4">
-      <div className="flex items-center justify-between">
-        <Text variant="heading-s">Proposed change</Text>
-        <Badge variant="accent">{proposal.kind}</Badge>
-      </div>
+    <Card className="border-accent-border flex flex-col gap-3 border p-4" aria-live="polite">
       <Text variant="body-m">{proposal.summary}</Text>
-      {proposal.preview.length > 0 ? (
-        <div className="flex flex-col gap-1">
-          {proposal.preview.map((line, i) => (
-            <Text key={i} variant="body-s" className="text-fg-muted">
-              • {line}
-            </Text>
-          ))}
-        </div>
-      ) : null}
-      {decided ? (
-        <Badge variant={decided === "accepted" ? "success" : "neutral"}>
-          {decided === "accepted" ? "Accepted — the plan is yours to apply" : "Dismissed"}
-        </Badge>
+      {run.data?.ok ? (
+        <Text variant="body-s" className="text-success">
+          {run.data.message}
+        </Text>
+      ) : dismissed ? (
+        <Text variant="body-s" className="text-fg-muted">
+          Left as it was.
+        </Text>
       ) : (
-        <div className="flex gap-2">
-          <Button variant="primary" size="sm" onClick={() => setDecided("accepted")}>
-            Accept
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => setDecided("dismissed")}>
-            Dismiss
-          </Button>
-        </div>
+        <>
+          {run.data || run.isError ? (
+            <Text variant="body-s" className="text-danger">
+              {run.data?.message ?? "That didn't save. Try again."}
+            </Text>
+          ) : null}
+          <div className="flex gap-2">
+            <Button
+              variant="primary"
+              className="min-h-11"
+              loading={run.isPending}
+              onClick={() => run.mutate({ intent })}
+            >
+              Accept
+            </Button>
+            <Button
+              variant="ghost"
+              className="min-h-11"
+              disabled={run.isPending}
+              onClick={() => setDismissed(true)}
+            >
+              No thanks
+            </Button>
+          </div>
+        </>
       )}
-      <Text variant="body-s" className="text-fg-muted">
-        Nothing changes until you accept. The Chief never edits your plan directly.
-      </Text>
     </Card>
   );
 }
@@ -311,7 +356,7 @@ function ThinkingIndicator() {
         <span className="bg-fg-muted h-2 w-2 animate-bounce rounded-full" />
       </div>
       <Text variant="body-s" className="text-fg-muted">
-        The Chief is checking your operating system…
+        Thinking…
       </Text>
     </div>
   );

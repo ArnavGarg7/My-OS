@@ -15,6 +15,11 @@ export type TaskStatus = (typeof TASK_STATUSES)[number];
 /** Statuses that count as "open" work (not done, not archived). */
 export const OPEN_STATUSES: TaskStatus[] = ["not_started", "in_progress", "blocked"];
 
+/** Is a task still to be done? The one open/closed test — never compare status strings by hand. */
+export function isOpenStatus(status: string): boolean {
+  return (OPEN_STATUSES as string[]).includes(status);
+}
+
 export const TASK_PRIORITIES = ["low", "medium", "high", "urgent"] as const;
 export type TaskPriority = (typeof TASK_PRIORITIES)[number];
 

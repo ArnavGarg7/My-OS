@@ -19,8 +19,12 @@ import { MOBILE_SESSION_COOKIE, verifyMobileSession } from "@/lib/auth/mobile-se
 /** One-time token lifetime — long enough to complete a deep-link round trip, short enough to be safe. */
 const OTT_TTL_MS = 2 * 60 * 1000;
 
-function hashToken(token: string): string {
-  return createHash("sha256").update(token).digest("hex");
+/**
+ * Stored key = hash(token + challenge). The token alone, caught by another app through the deep link,
+ * matches nothing: redeeming it also needs the verifier the challenge was made from.
+ */
+function hashToken(token: string, challenge: string): string {
+  return createHash("sha256").update(`${token}.${challenge}`).digest("hex");
 }
 
 /** The authenticated owner email from a valid mobile-session cookie, gated by the owner allowlist. */
@@ -42,6 +46,7 @@ export async function readMobileSessionEmail(): Promise<string | null> {
 export async function mintOneTimeToken(
   db: Database,
   email: string,
+  challenge: string,
   now = new Date(),
 ): Promise<string> {
   await db
@@ -50,7 +55,7 @@ export async function mintOneTimeToken(
     .catch(() => {});
   const token = randomBytes(32).toString("base64url");
   await db.insert(mobileAuthTokens).values({
-    tokenHash: hashToken(token),
+    tokenHash: hashToken(token, challenge),
     email: email.toLowerCase(),
     expiresAt: new Date(now.getTime() + OTT_TTL_MS),
   });
@@ -64,9 +69,11 @@ export async function mintOneTimeToken(
 export async function consumeOneTimeToken(
   db: Database,
   token: string,
+  verifier: string,
   now = new Date(),
 ): Promise<string | null> {
-  const hash = hashToken(token);
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  const hash = hashToken(token, challenge);
   const rows = await db
     .update(mobileAuthTokens)
     .set({ usedAt: now })

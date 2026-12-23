@@ -1,5 +1,6 @@
 "use client";
 
+import { localDateISO } from "@myos/core/today";
 import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
 import { Button } from "@myos/ui";
 
@@ -15,7 +16,7 @@ export function HealthDateNav({
   date: string; // YYYY-MM-DD
   onChange: (date: string) => void;
 }) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDateISO();
   const isToday = date === today;
 
   const shift = (days: number) => {
@@ -38,7 +39,7 @@ export function HealthDateNav({
       className={[
         "flex w-full items-center justify-between rounded-lg px-3 py-2",
         isToday
-          ? "border border-[hsl(var(--border))] bg-[hsl(var(--surface-2))]"
+          ? "border border-[hsl(var(--border-subtle))] bg-[hsl(var(--surface-2))]"
           : "border border-[hsl(var(--accent)/0.4)] bg-[hsl(var(--accent)/0.12)]",
       ].join(" ")}
     >

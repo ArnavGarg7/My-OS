@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   insert: vi.fn(),
   update: vi.fn(),
   enqueue: vi.fn(),
+  listDueQueue: vi.fn(),
   dequeue: vi.fn(),
   queueCount: vi.fn(),
   getPreferences: vi.fn(),
@@ -44,6 +45,7 @@ beforeEach(() => {
   h.update.mockImplementation((_db, n) => Promise.resolve(n));
   h.recordHistory.mockResolvedValue(undefined);
   h.enqueue.mockResolvedValue(undefined);
+  h.listDueQueue.mockResolvedValue([]);
   h.dequeue.mockResolvedValue(undefined);
   h.gatherRuleContext.mockResolvedValue({ now: NOW });
 });
@@ -198,5 +200,30 @@ describe("reads", () => {
     expect(h.listHistory).toHaveBeenCalledWith(db, 10);
     await service.list(db, 5);
     expect(h.listAll).toHaveBeenCalledWith(db, 5);
+  });
+});
+
+describe("deliverDue", () => {
+  const snoozed = () =>
+    makeNotification({
+      id: "n1",
+      status: "snoozed",
+      priority: "high",
+      snoozedUntil: "2026-07-15T11:00:00.000Z",
+    });
+
+  it("brings a snoozed notification back once its time has come", async () => {
+    h.listDueQueue.mockResolvedValue(["n1"]);
+    h.getById.mockResolvedValue(snoozed());
+    expect(await service.deliverDue(db, TZ, NOW)).toEqual({ due: 1, delivered: 1 });
+    expect(h.update).toHaveBeenCalledWith(db, expect.objectContaining({ status: "delivered" }));
+    expect(h.dequeue).toHaveBeenCalledWith(db, "n1");
+  });
+
+  it("drops the queue row of one that was dismissed meanwhile", async () => {
+    h.listDueQueue.mockResolvedValue(["n1"]);
+    h.getById.mockResolvedValue({ ...snoozed(), status: "dismissed" });
+    expect(await service.deliverDue(db, TZ, NOW)).toEqual({ due: 1, delivered: 0 });
+    expect(h.dequeue).toHaveBeenCalledWith(db, "n1");
   });
 });

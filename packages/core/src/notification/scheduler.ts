@@ -93,6 +93,6 @@ export function schedule(notification: Notification, ctx: ScheduleContext): Sche
 /** Resolve `tomorrow` reminder → next local morning start (default 09:00). */
 export function tomorrowAt(now: Date, hourLocalStartMinutes = 540): string {
   const base = new Date(now.getTime() + DAY_MS);
-  base.setUTCHours(0, 0, 0, 0);
+  base.setHours(0, 0, 0, 0); // local midnight: "tomorrow at 9" is 9 where the person is
   return new Date(base.getTime() + hourLocalStartMinutes * 60_000).toISOString();
 }

@@ -284,6 +284,11 @@
 
   --color-border: var(--border-subtle);
   --color-border-strong: var(--border-strong);
+  /* Aliases many screens already use. Undefined, they fell back to currentColor (stark white borders). */
+  --color-border-subtle: var(--border-subtle);
+  --color-subtle: var(--border-subtle);
+  --color-surface-raised: var(--bg-elevated);
+  --color-surface-subtle: var(--bg-inset);
 
   --color-fg: var(--text-primary);
   --color-fg-muted: var(--text-secondary);

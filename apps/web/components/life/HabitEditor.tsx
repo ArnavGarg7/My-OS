@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { Button, Input, MonoLabel, cn } from "@myos/ui";
+import { Button, Input, Text, cn } from "@myos/ui";
 import { HABIT_FREQUENCIES, HABIT_SUGGESTIONS, type HabitFrequency } from "@myos/core/life";
 
 const FREQUENCY_LABEL: Record<HabitFrequency, string> = {
@@ -65,7 +65,9 @@ export function HabitEditor({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <MonoLabel tone="subtle">Or add a common one</MonoLabel>
+        <Text variant="caption" tone="subtle">
+          Or add a common one
+        </Text>
         <div className="flex flex-wrap gap-1.5">
           {HABIT_SUGGESTIONS.map((s) => (
             <button

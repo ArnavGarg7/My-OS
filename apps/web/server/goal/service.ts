@@ -17,6 +17,7 @@ import {
   type Objective,
   type ReviewPeriod,
 } from "@myos/core/goal";
+import { todayInTimeZone } from "@myos/core/today";
 import type { Database } from "@myos/db";
 import * as repo from "./repository";
 import {
@@ -235,11 +236,11 @@ export async function createHabit(
 export async function completeHabit(
   db: Database,
   input: { id: string; date?: string | undefined },
-  _tz: string,
+  tz: string,
 ): Promise<Habit> {
   const row = await repo.getHabit(db, input.id);
   if (!row) throw new Error("Habit not found");
-  const date = input.date ?? new Date().toISOString().slice(0, 10);
+  const date = input.date ?? todayInTimeZone(tz);
   const next = engineCompleteHabit(habitRowToHabit(row), date);
   const streaks = computeStreaks(next.history);
   const updated = await repo.updateHabitRow(db, input.id, {

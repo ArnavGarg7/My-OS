@@ -15,7 +15,7 @@ import {
   type SleepSession,
   type Workout,
 } from "@myos/core/health";
-import { todayInTimeZone } from "@myos/core/today";
+import { localDateISO, todayInTimeZone } from "@myos/core/today";
 import type { Database } from "@myos/db";
 import type {
   LogMealInput,
@@ -99,8 +99,8 @@ export async function trends(
   correlations: Correlation[];
 }> {
   const measurements = (await repo.listBody(db, days)).map(bodyRowToMeasurement);
-  const today = todayInTimeZone("UTC");
-  const from = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+  const today = localDateISO();
+  const from = localDateISO(new Date(Date.now() - days * 86_400_000));
   const dailies = (await repo.listDaily(db, from, today)).map(dailyRowToDaily);
   const sessions = (await repo.listSleep(db, days)).map(sleepRowToSleep);
   return {
@@ -111,9 +111,17 @@ export async function trends(
 }
 
 export async function history(db: Database, days = 14): Promise<HealthDaily[]> {
-  const today = todayInTimeZone("UTC");
-  const from = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+  const today = localDateISO();
+  const from = localDateISO(new Date(Date.now() - days * 86_400_000));
   return (await repo.listDaily(db, from, today)).map(dailyRowToDaily);
+}
+
+/** Readiness on days sleep was actually logged — real measurements only, oldest first. */
+export async function measuredReadiness(db: Database, days = 14): Promise<number[]> {
+  const from = localDateISO(new Date(Date.now() - days * 86_400_000));
+  return (await repo.listDaily(db, from, localDateISO())).flatMap((d) =>
+    d.sleepScore !== null && d.readinessScore !== null ? [d.readinessScore] : [],
+  );
 }
 
 // --- aggregate sync ---
@@ -127,7 +135,7 @@ async function syncDailyAggregates(db: Database, tz: string, date: string): Prom
   const protein = nu.reduce((s, n) => s + n.protein, 0);
   const carbs = nu.reduce((s, n) => s + n.carbs, 0);
   const fat = nu.reduce((s, n) => s + n.fat, 0);
-  const s = await buildSummary(db, date);
+  const s = await buildSummary(db, date, new Date(), tz);
   await repo.upsertDaily(db, date, {
     waterMl,
     calories,
@@ -151,7 +159,7 @@ export async function logWater(
     amountMl: input.amountMl,
     source: input.source,
   });
-  await syncDailyAggregates(db, tz, dateFor(tz, time.toISOString().slice(0, 10)));
+  await syncDailyAggregates(db, tz, todayInTimeZone(tz, time));
   return hydrationRowToLog(row);
 }
 
@@ -169,7 +177,7 @@ export async function logMeal(
     fat: input.fat,
     loggedAt,
   });
-  await syncDailyAggregates(db, tz, loggedAt.toISOString().slice(0, 10));
+  await syncDailyAggregates(db, tz, todayInTimeZone(tz, loggedAt));
   return nutritionRowToLog(row);
 }
 
@@ -234,7 +242,7 @@ export async function logSleep(
     durationMinutes,
     quality: input.quality,
   });
-  await syncDailyAggregates(db, tz, wake.toISOString().slice(0, 10));
+  await syncDailyAggregates(db, tz, todayInTimeZone(tz, wake));
   return sleepRowToSleep(row);
 }
 

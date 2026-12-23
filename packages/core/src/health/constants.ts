@@ -26,9 +26,10 @@ export type HydrationSource = (typeof HYDRATION_SOURCES)[number];
 
 /** Default daily goals (single-user; overridable via preferences later). */
 export const DEFAULT_GOALS = {
-  waterMl: 3000,
-  calories: 2200,
-  proteinG: 140,
+  // Same as the Nutrition defaults (packages/db health schema) — one app, one set of targets.
+  waterMl: 2500,
+  calories: 2000,
+  proteinG: 120,
   sleepMinutes: 480, // 8h
   steps: 8000,
 } as const;

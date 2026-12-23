@@ -4,6 +4,31 @@ All notable changes to My OS are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/). Dates are ISO-8601.
 
+## [Unreleased]
+
+### Added
+
+- One simple Today page: add box ("call mom tomorrow 6pm", "drank 500ml water", "spent 250 on lunch"),
+  the day's tasks and events, one-tap habits, water glasses and energy. The old page is `/today/briefing`.
+- Habits page (`/habits`) and an Ask AI button at the top of the menu.
+- Ask AI calls the configured provider (Groq → Gemini → OpenAI → Anthropic) and can propose a change that
+  runs only after Accept. Without a working key it falls back to the built-in answers and says so.
+
+### Changed
+
+- Menu reduced to six everyday items; everything else is under More.
+
+### Fixed
+
+- Background jobs were redirected to the sign-in page and never ran; snoozed and scheduled notifications
+  never came back.
+- Overdue tasks were forecast as "on track"; finished tasks were still counted as open.
+- Dates and times in typed text were dropped or read in the server's time zone.
+- The planner moved meetings.
+- Text colour or size was silently lost wherever both were set (`cn`).
+- `useRegisterShortcut` looped forever when given inline options.
+- Android sign-in hands its code over with PKCE; signing out clears offline data.
+
 ## [1.0.0] — 2026-07-22
 
 The first stable release. Phases 1–6 complete. Architecture frozen (ADR-010).

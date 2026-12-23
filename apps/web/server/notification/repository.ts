@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, lte } from "drizzle-orm";
 import type { Database } from "@myos/db";
 import {
   notificationHistory,
@@ -86,6 +86,17 @@ export async function enqueue(
 
 export async function dequeue(db: Database, notificationId: string): Promise<void> {
   await db.delete(notificationQueue).where(eq(notificationQueue.notificationId, notificationId));
+}
+
+/** Notification ids whose delivery time has arrived, oldest first. */
+export async function listDueQueue(db: Database, now: Date, limit = 50): Promise<string[]> {
+  const rows = await db
+    .select({ id: notificationQueue.notificationId })
+    .from(notificationQueue)
+    .where(lte(notificationQueue.deliverAt, now))
+    .orderBy(notificationQueue.deliverAt)
+    .limit(limit);
+  return rows.map((r) => r.id);
 }
 
 export async function queueCount(db: Database): Promise<number> {

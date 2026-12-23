@@ -1,5 +1,6 @@
 import "server-only";
 import { buildPortfolio, type LifePortfolio } from "@myos/core/life";
+import { wallClockNow } from "@myos/core/today";
 import type { Database } from "@myos/db";
 import * as repo from "./repository";
 
@@ -28,6 +29,6 @@ export async function portfolio(db: Database): Promise<LifePortfolio> {
     appointments,
     workouts,
     vision,
-    now: new Date(),
+    now: wallClockNow(Intl.DateTimeFormat().resolvedOptions().timeZone),
   });
 }
