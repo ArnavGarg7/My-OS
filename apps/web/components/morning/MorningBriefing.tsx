@@ -29,7 +29,6 @@ import { FocusSection } from "./FocusSection";
 import { RemainingDaySection } from "./RemainingDaySection";
 import { CalendarSection } from "./CalendarSection";
 import { WorkoutSection } from "./WorkoutSection";
-import { WeatherSection } from "./WeatherSection";
 import { YesterdaySection } from "./YesterdaySection";
 import { NotificationsSection } from "./NotificationsSection";
 import { ClosingSection } from "./ClosingSection";
@@ -265,10 +264,6 @@ export function MorningBriefing() {
 
               <MorningSection label="Workout">
                 <WorkoutSection data={briefing.workout} />
-              </MorningSection>
-
-              <MorningSection label="Weather">
-                <WeatherSection data={briefing.weather} />
               </MorningSection>
 
               <MorningSection id="morning-yesterday" label="Yesterday">

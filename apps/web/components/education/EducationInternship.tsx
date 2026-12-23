@@ -8,7 +8,6 @@ import {
   Card,
   Field,
   Input,
-  MonoLabel,
   Select,
   SelectContent,
   SelectItem,
@@ -74,17 +73,20 @@ export function EducationInternship() {
       <PageContent stagger className="w-full space-y-6 py-2">
         <header className="flex items-end justify-between gap-3">
           <div className="space-y-1">
-            <MonoLabel tone="subtle">Internship</MonoLabel>
             <Text asChild variant="heading-l" className="tracking-tight">
-              <h1>Work log</h1>
+              <h1>Internship log</h1>
             </Text>
           </div>
-          <div className="text-right">
-            <Text variant="heading-m" className="tabular-nums">
-              {totalHours.toFixed(1)}
-            </Text>
-            <MonoLabel tone="subtle">hours logged</MonoLabel>
-          </div>
+          {totalHours > 0 ? (
+            <div className="flex flex-col items-end">
+              <Text variant="heading-m" className="tabular-nums">
+                {totalHours.toFixed(1)}
+              </Text>
+              <Text variant="body-s" tone="subtle">
+                hours logged
+              </Text>
+            </div>
+          ) : null}
         </header>
 
         <div className="flex justify-end">

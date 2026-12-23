@@ -32,9 +32,10 @@ export function HealthQuickLog({ onLog }: { onLog: (text: string) => boolean }) 
             setText(e.target.value);
             setError(false);
           }}
-          placeholder="Quick log — e.g. drank 500ml, ran 30 min…"
+          placeholder="e.g. drank 500ml, ran 30 min, slept 7h30"
           onKeyDown={(e) => e.key === "Enter" && submit()}
           aria-label="Quick health log"
+          className="min-w-0 max-w-xl flex-1"
         />
         <Button variant="secondary" onClick={submit} disabled={!text.trim()}>
           <Sparkles size={14} aria-hidden />

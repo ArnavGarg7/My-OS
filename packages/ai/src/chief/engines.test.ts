@@ -71,17 +71,21 @@ describe("signals", () => {
     expect(bestFocusWindow(makeContext())?.uninterrupted).toBe(true);
   });
   it("flags the single-focus-block risk", () => {
-    const ctx = makeContext({
-      focusWindows: [
-        {
-          start: "2026-07-18T10:00:00.000Z",
-          end: "2026-07-18T11:30:00.000Z",
-          minutes: 90,
-          uninterrupted: true,
-        },
-      ],
-    });
-    expect(biggestRisk(ctx)).toContain("one uninterrupted");
+    const focusWindows = [
+      {
+        start: "2026-07-18T10:00:00.000Z",
+        end: "2026-07-18T11:30:00.000Z",
+        minutes: 90,
+        uninterrupted: true,
+      },
+    ];
+    const event = makeContext().calendarEvents[0]!;
+    const calendarEvents = ["a", "b", "c"].map((id) => ({ ...event, id }));
+    expect(biggestRisk(makeContext({ focusWindows, calendarEvents }))).toContain(
+      "one uninterrupted",
+    );
+    // One long free stretch on a quiet day is not a risk.
+    expect(biggestRisk(makeContext({ focusWindows })) ?? "").not.toContain("one uninterrupted");
   });
   it("surfaces an opportunity for an ideal window", () => {
     expect(topOpportunity(makeContext())).toContain("uninterrupted");

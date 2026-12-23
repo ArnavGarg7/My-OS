@@ -24,19 +24,9 @@ export function FocusPage() {
 
   if (focus.fullscreen) return <FocusOverlay focus={focus} />;
 
-  const active = Boolean(focus.active);
-
   return (
     <PageContainer aurora>
-      <PageHeader
-        eyebrow={
-          <MonoLabel tone={active ? "accent" : "subtle"} bead>
-            {active ? "Focus state · active" : "Focus state · idle"}
-          </MonoLabel>
-        }
-        title="Focus"
-        description="An operating mode for deep work — everything else recedes."
-      />
+      <PageHeader title="Focus" description="Pick something, set a timer and work on just that." />
       <div className="flex flex-col gap-8">
         <FocusWorkspace focus={focus} />
         <PomodoroCard focus={focus} />

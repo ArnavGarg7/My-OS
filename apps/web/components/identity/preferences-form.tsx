@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   Button,
@@ -16,19 +17,9 @@ import { PageContainer, PageContent, PageHeader } from "@/components/framework";
 import { usePreferences, useToaster } from "@/lib/framework";
 import { trpc } from "@/lib/trpc/client";
 import { useIdentity } from "@/lib/identity";
-import {
-  CURRENCIES,
-  DATE_FORMATS,
-  LANDING_PAGES,
-  LANGUAGES,
-  LOCALES,
-  THEMES,
-  TIME_FORMATS,
-  TIMEZONES,
-} from "@/lib/identity/options";
+import { LANDING_PAGES, THEMES, TIMEZONES } from "@/lib/identity/options";
 import type { UserPreferences } from "@/server/identity/types";
 import { PlatformDiagnostics } from "@/components/platform/platform-diagnostics";
-import { InboxPreferences } from "@/components/inbox/InboxPreferences";
 import { LabeledSelect, ToggleRow } from "./form-controls";
 
 /**
@@ -60,7 +51,6 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
       // Reflect appearance choices into the running app immediately.
       applyTheme(form.theme);
       setPreference("reduceMotion", form.reducedMotion);
-      setPreference("compactDensity", form.compactMode);
       toaster.success("Preferences saved");
     },
     onError: (e) => toaster.error("Couldn’t save preferences", e.message),
@@ -69,11 +59,11 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
   return (
     <PageContainer width="content">
       <PageHeader
-        title="Preferences"
-        description="Personalize how My OS looks and behaves."
+        title="Settings"
+        description="How the app looks and when your day runs."
         actions={
           <Button onClick={onSave} loading={save.isPending}>
-            Save preferences
+            Save
           </Button>
         }
       />
@@ -82,7 +72,7 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
           <Card padding="lg" className="flex flex-col gap-4">
             <CardHeader className="p-0">
               <CardTitle>Appearance</CardTitle>
-              <CardDescription>Theme, density and motion.</CardDescription>
+              <CardDescription>Theme and motion.</CardDescription>
             </CardHeader>
             <LabeledSelect
               label="Theme"
@@ -94,12 +84,6 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
               options={THEMES}
             />
             <ToggleRow
-              label="Compact mode"
-              description="Tighten spacing across the app."
-              checked={form.compactMode}
-              onChange={(v) => set("compactMode", v)}
-            />
-            <ToggleRow
               label="Reduced motion"
               description="Minimize animations and transitions."
               checked={form.reducedMotion}
@@ -109,8 +93,8 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
 
           <Card padding="lg" className="flex flex-col gap-4">
             <CardHeader className="p-0">
-              <CardTitle>Localization</CardTitle>
-              <CardDescription>Region, language and formats.</CardDescription>
+              <CardTitle>Where you are</CardTitle>
+              <CardDescription>Used for due times, reminders and “today”.</CardDescription>
             </CardHeader>
             <LabeledSelect
               label="Timezone"
@@ -118,47 +102,15 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
               onChange={(v) => set("timezone", v)}
               options={TIMEZONES}
             />
-            <div className="grid grid-cols-2 gap-3">
-              <LabeledSelect
-                label="Locale"
-                value={form.locale}
-                onChange={(v) => set("locale", v)}
-                options={LOCALES}
-              />
-              <LabeledSelect
-                label="Language"
-                value={form.language}
-                onChange={(v) => set("language", v)}
-                options={LANGUAGES}
-              />
-              <LabeledSelect
-                label="Currency"
-                value={form.preferredCurrency}
-                onChange={(v) => set("preferredCurrency", v)}
-                options={CURRENCIES}
-              />
-              <LabeledSelect
-                label="Date format"
-                value={form.preferredDateFormat}
-                onChange={(v) => set("preferredDateFormat", v)}
-                options={DATE_FORMATS}
-              />
-            </div>
-            <LabeledSelect
-              label="Time format"
-              value={form.preferredTimeFormat}
-              onChange={(v) => set("preferredTimeFormat", v as "12h" | "24h")}
-              options={TIME_FORMATS}
-            />
           </Card>
 
           <Card padding="lg" className="flex flex-col gap-4">
             <CardHeader className="p-0">
-              <CardTitle>Shell & daily rhythm</CardTitle>
-              <CardDescription>Defaults for navigation and your day.</CardDescription>
+              <CardTitle>Your day</CardTitle>
+              <CardDescription>Where the app opens and when your day runs.</CardDescription>
             </CardHeader>
             <LabeledSelect
-              label="Default landing page"
+              label="Open the app on"
               value={form.defaultLandingPage}
               onChange={(v) => set("defaultLandingPage", v)}
               options={LANDING_PAGES}
@@ -169,7 +121,7 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
               onChange={(v) => set("sidebarCollapsed", v)}
             />
             <div className="grid grid-cols-3 gap-3">
-              <Field label="Focus (min)">
+              <Field label="Focus length (min)">
                 <Input
                   type="number"
                   min={5}
@@ -198,32 +150,14 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
           <Card padding="lg" className="flex flex-col gap-3">
             <CardHeader className="p-0">
               <CardTitle>Notifications</CardTitle>
-              <CardDescription>Preferences only — delivery arrives later.</CardDescription>
+              <CardDescription>
+                What to be told about, quiet hours, and what goes to your phone.
+              </CardDescription>
             </CardHeader>
-            <ToggleRow
-              label="Notification sound"
-              checked={form.notificationSoundEnabled}
-              onChange={(v) => set("notificationSoundEnabled", v)}
-            />
-            <ToggleRow
-              label="Desktop notifications"
-              checked={form.desktopNotificationsEnabled}
-              onChange={(v) => set("desktopNotificationsEnabled", v)}
-            />
-            <ToggleRow
-              label="Mobile notifications"
-              checked={form.mobileNotificationsEnabled}
-              onChange={(v) => set("mobileNotificationsEnabled", v)}
-            />
-            <ToggleRow
-              label="Auto-launch Morning Briefing"
-              description="Open the briefing automatically at start of day."
-              checked={form.autoLaunchMorningBriefing}
-              onChange={(v) => set("autoLaunchMorningBriefing", v)}
-            />
+            <Button asChild variant="secondary" size="sm" className="self-start">
+              <Link href="/notifications">Choose notifications</Link>
+            </Button>
           </Card>
-
-          <InboxPreferences />
 
           <PlatformDiagnostics />
         </div>

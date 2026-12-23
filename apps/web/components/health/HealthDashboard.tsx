@@ -57,8 +57,13 @@ export function HealthDashboard({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <SleepCard sleep={summary.sleep} />
-        <RecoveryCard recovery={summary.recovery} />
-        <EnergyCard energy={summary.energy} onSet={controller.setEnergy} />
+        {/* Without sleep, recovery is only a default. */}
+        {summary.sleep ? <RecoveryCard recovery={summary.recovery} /> : null}
+        <EnergyCard
+          energy={summary.energy}
+          known={summary.energy.source === "logged" || summary.sleep !== null}
+          onSet={controller.setEnergy}
+        />
         <WaterCard hydration={summary.hydration} onLog={(ml) => controller.logWater(ml)} />
         <NutritionCard nutrition={summary.nutrition} />
         <WorkoutCard workouts={summary.workouts} />

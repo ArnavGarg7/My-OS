@@ -21,14 +21,14 @@ export const STUDIO_STEPS = [
 export type StudioStep = (typeof STUDIO_STEPS)[number];
 
 export const STEP_LABEL: Record<StudioStep, string> = {
-  review: "Today's Review",
-  carry_forward: "Carry Forward",
-  priorities: "Choose Priorities",
-  calendar: "Tomorrow Calendar",
-  planner: "Planner Preview",
-  readiness: "Readiness",
+  review: "How today went",
+  carry_forward: "Carry over",
+  priorities: "Pick priorities",
+  calendar: "Calendar",
+  planner: "Plan the day",
+  readiness: "How full it looks",
   checklist: "Checklist",
-  finalize: "Finalize Tomorrow",
+  finalize: "Finish",
 };
 
 /** Plan lifecycle (DB enum `tomorrow_status`). */

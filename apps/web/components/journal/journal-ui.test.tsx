@@ -158,6 +158,17 @@ describe("JournalViewer", () => {
     expect(screen.getByText("Untitled entry")).toBeInTheDocument();
   });
 
+  it("names an entry without a title after its first line", () => {
+    render(
+      <JournalHistory
+        entries={[entry({ title: "", content: "\n# Long day\nbut good" })]}
+        selectedId={null}
+        onSelect={() => {}}
+      />,
+    );
+    expect(screen.getByText("Long day")).toBeInTheDocument();
+  });
+
   it("shows a word/reading readout", () => {
     render(<JournalViewer entry={entry()} onArchive={() => {}} onDelete={() => {}} />);
     expect(screen.getByText(/min read/)).toBeInTheDocument();

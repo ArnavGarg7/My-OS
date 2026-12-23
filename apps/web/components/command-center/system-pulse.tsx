@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { MonoLabel, Skeleton, Text } from "@myos/ui";
-import { selectActionable } from "@myos/core/decision";
+import { selectWaiting } from "@myos/core/decision";
 import { trpc } from "@/lib/trpc/client";
 
 type Tone = "accent" | "info" | "success" | "warning" | "danger" | "muted";
@@ -141,7 +141,7 @@ export function SystemPulse({
     }
 
     if (decisions.data) {
-      const actionable = selectActionable(decisions.data, now).length;
+      const actionable = selectWaiting(decisions.data, now).length;
       out.push({
         label: "Decisions",
         value: actionable === 0 ? "Reviewed" : `${actionable} to review`,

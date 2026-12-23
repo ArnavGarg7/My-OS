@@ -42,6 +42,23 @@ export function selectActionable(decisions: Decision[], now: Date): Decision[] {
   return out;
 }
 
+/** Standing advice that is true on any ordinary day. Useful as a suggestion, but nobody is waiting on it. */
+const EVERYDAY_RULES = new Set([
+  "protect-focus",
+  "no-mission",
+  "before-hours-prepare",
+  "morning-not-complete",
+  "log-wake-time",
+  "overall-health-low",
+  "review-due",
+  "quarter-ending-review",
+]);
+
+/** The actionable decisions that something real triggered — what "N waiting" should count. */
+export function selectWaiting(decisions: Decision[], now: Date): Decision[] {
+  return selectActionable(decisions, now).filter((d) => !EVERYDAY_RULES.has(d.ruleId));
+}
+
 /** The single decision the OS is surfacing right now (top actionable). */
 export function selectCurrentDecision(
   decisions: Decision[],

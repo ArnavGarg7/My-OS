@@ -1,7 +1,8 @@
 "use client";
 
+import { FolderKanban } from "lucide-react";
 import { useState } from "react";
-import { Button, Input, MonoLabel, Textarea, cn } from "@myos/ui";
+import { Button, EmptyState, Input, MonoLabel, Textarea, cn } from "@myos/ui";
 import { PageContainer, PageContent, PageLoading } from "@/components/framework";
 import { useModal } from "@/lib/framework";
 import { useShellStore } from "@/lib/shell/store";
@@ -108,50 +109,61 @@ export function ProjectsPage() {
   return (
     <PageContainer width="full" className="p-0" aurora>
       <PageContent stagger className="gap-0 p-0">
-        <ProjectToolbar
-          view={view}
-          onView={setView}
-          sort={controller.sort}
-          onSort={controller.setSort}
-          query={controller.query}
-          onQuery={controller.setQuery}
-          onNew={onNew}
-        />
-        <div className="flex min-h-0 flex-1">
-          <div className="min-w-0 flex-1 overflow-y-auto p-4">
-            {view === "roadmap" ? (
-              <Roadmap projects={controller.allProjects} />
-            ) : view === "portfolio" ? (
-              controller.portfolio ? (
-                <PortfolioOverview summary={controller.portfolio} />
-              ) : null
-            ) : controller.selected ? (
-              <ProjectInspector project={controller.selected} controller={controller} />
-            ) : (
-              <ProjectList
-                projects={controller.projects}
-                selectedId={controller.selectedId}
-                onSelect={select}
-              />
-            )}
-          </div>
-          <aside className="border-border hidden w-72 shrink-0 overflow-y-auto border-l lg:block">
-            {view === "list" && controller.selected ? (
-              <div className="p-4">
-                <Button size="sm" variant="ghost" onClick={() => controller.select(null)}>
-                  ← All projects
-                </Button>
-                <ProjectList
-                  projects={controller.projects}
-                  selectedId={controller.selectedId}
-                  onSelect={select}
-                />
+        {controller.allProjects.length === 0 ? (
+          <EmptyState
+            icon={FolderKanban}
+            title="No projects yet"
+            description="For work with several parts and an end date. Group its milestones and tasks here and watch them add up."
+            action={<Button onClick={onNew}>Start a project</Button>}
+          />
+        ) : (
+          <>
+            <ProjectToolbar
+              view={view}
+              onView={setView}
+              sort={controller.sort}
+              onSort={controller.setSort}
+              query={controller.query}
+              onQuery={controller.setQuery}
+              onNew={onNew}
+            />
+            <div className="flex min-h-0 flex-1">
+              <div className="min-w-0 flex-1 overflow-y-auto p-4">
+                {view === "roadmap" ? (
+                  <Roadmap projects={controller.allProjects} />
+                ) : view === "portfolio" ? (
+                  controller.portfolio ? (
+                    <PortfolioOverview summary={controller.portfolio} />
+                  ) : null
+                ) : controller.selected ? (
+                  <ProjectInspector project={controller.selected} controller={controller} />
+                ) : (
+                  <ProjectList
+                    projects={controller.projects}
+                    selectedId={controller.selectedId}
+                    onSelect={select}
+                  />
+                )}
               </div>
-            ) : (
-              <ProjectSidebar controller={controller} />
-            )}
-          </aside>
-        </div>
+              <aside className="border-border hidden w-72 shrink-0 overflow-y-auto border-l lg:block">
+                {view === "list" && controller.selected ? (
+                  <div className="p-4">
+                    <Button size="sm" variant="ghost" onClick={() => controller.select(null)}>
+                      ← All projects
+                    </Button>
+                    <ProjectList
+                      projects={controller.projects}
+                      selectedId={controller.selectedId}
+                      onSelect={select}
+                    />
+                  </div>
+                ) : (
+                  <ProjectSidebar controller={controller} />
+                )}
+              </aside>
+            </div>
+          </>
+        )}
       </PageContent>
     </PageContainer>
   );

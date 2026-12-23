@@ -21,10 +21,11 @@ export function executiveSummary(input: IntelligenceInput): ExecutiveSummary {
   return {
     overall: balance.overall,
     overallLevel: levelForScore(balance.overall),
-    healthScore: input.health.readiness,
+    healthScore: input.noData?.includes("health") ? null : input.health.readiness,
     focusLabel: focusLabel(input.analytics.focus),
     plannerAccuracy: input.planner.accuracy,
-    habitConsistency: input.habits.consistency,
+    habitConsistency: input.habits.tracked === false ? null : input.habits.consistency,
+    tracked: balance.areas.some((a) => a.hasData),
     learning: {
       coursesActive: input.learning.coursesActive,
       flashcardsDue: input.learning.flashcardsDue,

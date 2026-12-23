@@ -86,11 +86,17 @@ export function EducationCollege() {
           </Text>
         </header>
 
-        <TimetableSection week={week} onDeleteSession={(id) => edu.deleteSession.mutate({ id })} />
-
-        <TimetableImport />
+        {/* A timetable needs courses, so it only leads once there are some. */}
+        {courses.length > 0 ? (
+          <TimetableSection
+            week={week}
+            onDeleteSession={(id) => edu.deleteSession.mutate({ id })}
+          />
+        ) : null}
 
         <CoursesSection edu={edu} courses={courses} />
+
+        <TimetableImport />
 
         <SessionAdder edu={edu} courses={courses} />
 
@@ -119,7 +125,7 @@ function TimetableSection({
         <Card variant="section" padding="lg">
           <EmptyState
             title="No classes yet"
-            description="Add courses below, then add class times to build your weekly timetable."
+            description="Add class times below to build your weekly timetable."
           />
         </Card>
       ) : (
@@ -263,7 +269,7 @@ function CoursesSection({
 
       {courses.length === 0 && !open ? (
         <Text variant="body-s" tone="subtle">
-          No courses yet.
+          No courses yet. Add one here, or upload a photo of your timetable below.
         </Text>
       ) : (
         <div className="flex flex-wrap gap-2">
@@ -502,7 +508,7 @@ function AssignmentsSection({
 
       {items.length === 0 && !open ? (
         <Text variant="body-s" tone="subtle">
-          No assignments.
+          Nothing due. Add one with its deadline so it is not forgotten.
         </Text>
       ) : (
         <div className="space-y-1.5">
@@ -752,8 +758,8 @@ function TargetsSection({ edu }: { edu: ReturnType<typeof useEducation> }) {
         </Button>
       }
     >
-      <Text variant="caption" tone="subtle">
-        Set a goal for a future date — it surfaces in Today as the date approaches.
+      <Text variant="caption" tone="subtle" className="block">
+        Something to reach by a date. It shows up on Today as the date gets close.
       </Text>
       {open ? (
         <Card variant="section" padding="md" className="space-y-3">

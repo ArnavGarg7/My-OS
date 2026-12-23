@@ -2,18 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { PlugZap, RefreshCw, Waypoints, type LucideIcon } from "lucide-react";
+import { Badge, Button, Card, EmptyState, Text } from "@myos/ui";
 import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-  Text,
-} from "@myos/ui";
-import { PageContainer, PageContent, PageHeader, PageLoading } from "@/components/framework";
+  PageContainer,
+  PageContent,
+  PageHeader,
+  PageLoading,
+  PageTabs,
+} from "@/components/framework";
 import { trpc, type RouterOutputs } from "@/lib/trpc/client";
 import { useToaster } from "@/lib/framework";
 
@@ -81,37 +77,60 @@ export function ConnectorCenter() {
     <PageContainer aurora>
       <PageHeader
         title="Connectors"
-        description="External services become normalized event sources. Connectors synchronize and normalize — the Event Engine decides what matters. Credentials are encrypted and never reachable by the AI. Read-first."
+        description="Bring in events from other services. The app only reads them, and the AI never sees your sign-in."
       />
       <PageContent stagger>
-        <Tabs defaultValue="services">
-          <TabsList>
-            <TabsTrigger value="services">Services</TabsTrigger>
-            <TabsTrigger value="health">Health</TabsTrigger>
-            <TabsTrigger value="activity">Activity</TabsTrigger>
-            <TabsTrigger value="syncs">Sync Jobs</TabsTrigger>
-            <TabsTrigger value="metrics">Metrics</TabsTrigger>
-            <TabsTrigger value="settings">Settings</TabsTrigger>
-          </TabsList>
-          <TabsContent value="services">
-            <Services />
-          </TabsContent>
-          <TabsContent value="health">
-            <Health />
-          </TabsContent>
-          <TabsContent value="activity">
-            <Activity />
-          </TabsContent>
-          <TabsContent value="syncs">
-            <SyncJobs />
-          </TabsContent>
-          <TabsContent value="metrics">
-            <Metrics />
-          </TabsContent>
-          <TabsContent value="settings">
-            <Settings />
-          </TabsContent>
-        </Tabs>
+        <PageTabs
+          main={[
+            {
+              value: "services",
+              label: "Services",
+              content: (
+                <>
+                  <Services />
+                </>
+              ),
+            },
+            {
+              value: "activity",
+              label: "Activity",
+              content: (
+                <>
+                  <Activity />
+                </>
+              ),
+            },
+          ]}
+          more={[
+            {
+              value: "health",
+              label: "Status",
+              content: (
+                <>
+                  <Health />
+                </>
+              ),
+            },
+            {
+              value: "syncs",
+              label: "Sync history",
+              content: (
+                <>
+                  <SyncJobs />
+                </>
+              ),
+            },
+            {
+              value: "settings",
+              label: "About",
+              content: (
+                <>
+                  <Settings />
+                </>
+              ),
+            },
+          ]}
+        />
       </PageContent>
     </PageContainer>
   );
@@ -139,11 +158,9 @@ function ConnectorCard({ p, onDone }: { p: Provider; onDone: () => void }) {
 
   return (
     <Card className="flex flex-col gap-2 p-4">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <Text variant="body-m" className="truncate">
-            {p.name}
-          </Text>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <Text variant="body-m">{p.name}</Text>
           <Badge variant="neutral">{CATEGORY_LABEL[p.category] ?? p.category}</Badge>
           {p.readOnly ? <Badge variant="neutral">read-only</Badge> : null}
         </div>
@@ -162,10 +179,6 @@ function ConnectorCard({ p, onDone }: { p: Provider; onDone: () => void }) {
           sample events, not your real data.
         </Text>
       ) : null}
-      <Text variant="body-s" className="text-fg-muted">
-        {p.auth} · {p.syncStrategy}
-        {p.webhookCapable ? " · webhooks" : ""} · emits {p.supportedEvents.length} event types
-      </Text>
       {account?.lastSyncAt ? (
         <Text variant="body-s" className="text-fg-muted">
           Last sync: {new Date(account.lastSyncAt).toLocaleString()}
@@ -220,20 +233,20 @@ function ConnectorCard({ p, onDone }: { p: Provider; onDone: () => void }) {
           >
             Connect {p.name}
           </Button>
-        ) : (
+        ) : p.liveAvailable ? (
           <Button
             variant="primary"
             size="sm"
             disabled={busy}
             onClick={() => connect.mutate({ providerId: p.id }, { onSuccess: onDone })}
           >
-            {p.liveAvailable ? "Connect" : "Connect (sample)"}
+            Connect
           </Button>
-        )}
+        ) : null}
         {sync.data ? (
           <Text variant="body-s" className={sync.data.ok ? "text-success" : "text-warning"}>
             {sync.data.ok
-              ? `Synced — ${sync.data.events.length} event${sync.data.events.length === 1 ? "" : "s"}${sync.data.dropped ? `, ${sync.data.dropped} deduped` : ""}`
+              ? `Synced — ${sync.data.events.length} event${sync.data.events.length === 1 ? "" : "s"}${sync.data.dropped ? `, ${sync.data.dropped} already known` : ""}`
               : "Sync unavailable."}
           </Text>
         ) : null}
@@ -241,16 +254,13 @@ function ConnectorCard({ p, onDone }: { p: Provider; onDone: () => void }) {
       {open ? (
         <div className="border-border bg-elevated mt-2 flex flex-col gap-1 rounded border p-3">
           <Text variant="body-s" className="text-fg-muted">
-            Requested scopes (least-privilege, read-first)
+            What it can read
           </Text>
           {p.permissions.map((perm) => (
             <Text key={perm} variant="body-s">
               • {perm}
             </Text>
           ))}
-          <Text variant="body-s" className="text-fg-muted mt-1">
-            Normalized events: {p.supportedEvents.join(", ")}
-          </Text>
         </div>
       ) : null}
     </Card>
@@ -262,28 +272,26 @@ function Services() {
   const utils = trpc.useUtils();
   if (q.isLoading) return <PageLoading />;
   const refresh = () => void utils.connectors.invalidate();
+  // Without credentials on the server a service could only show made-up sample events, so it is
+  // listed as not set up instead of being offered.
+  const providers = q.data?.providers ?? [];
+  const ready = providers.filter((p) => p.liveAvailable || p.connected);
+  const later = providers.filter((p) => !p.liveAvailable && !p.connected);
   return q.data ? (
     <div className="flex flex-col gap-2">
-      <Text variant="body-s" className="text-fg-muted">
-        {q.data.connectedCount} connected · {q.data.providers.length} available.
-        {(() => {
-          const total = q.data.providers.length;
-          const live = q.data.providers.filter((p) => p.liveAvailable).length;
-          if (live === 0)
-            return " No live provider credentials are configured, so a connection runs against a clearly-labelled sample feed. Sample data is never presented as real.";
-          if (live === total)
-            return " Live credentials are configured — connections sync real data.";
-          return ` ${live} of ${total} providers have live credentials; the rest run against clearly-labelled sample feeds, never presented as real.`;
-        })()}
-      </Text>
-      {q.data.providers.map((p) => (
+      {ready.map((p) => (
         <ConnectorCard key={p.id} p={p} onDone={refresh} />
       ))}
+      {later.length > 0 ? (
+        <Text variant="body-s" tone="muted" className="pt-2">
+          Not set up on this server yet: {later.map((p) => p.name).join(", ")}.
+        </Text>
+      ) : null}
     </div>
   ) : (
     <Empty
-      title="No providers registered"
-      text="Connectors will appear here once providers are available."
+      title="No services available"
+      text="Services show up here once they are set up on the server."
     />
   );
 }
@@ -354,8 +362,8 @@ function Activity() {
   ) : (
     <Empty
       icon={Waypoints}
-      title="No normalized events yet"
-      text="Sync a connected service — its external changes become normalized events here, then flow into Signals."
+      title="Nothing brought in yet"
+      text="Connect a service and its events show up here."
     />
   );
 }
@@ -369,8 +377,7 @@ function SyncJobs() {
         <Card key={i} className="flex items-center justify-between gap-2 p-3">
           <div>
             <Text className="block" variant="body-s">
-              {h.eventsProcessed} events{h.dropped ? ` · ${h.dropped} deduped` : ""} ·{" "}
-              {Math.round(h.durationMs)}ms
+              {h.eventsProcessed} events{h.dropped ? ` · ${h.dropped} already known` : ""}
             </Text>
             <Text variant="body-s" className="text-fg-muted block">
               {new Date(h.at).toLocaleString()}
@@ -381,79 +388,18 @@ function SyncJobs() {
       ))}
     </div>
   ) : (
-    <Empty
-      icon={RefreshCw}
-      title="No sync runs yet"
-      text="Trigger a sync from a connected service to see its runs here."
-    />
-  );
-}
-
-function Metrics() {
-  const q = trpc.connectors.metrics.useQuery();
-  if (q.isLoading) return <PageLoading />;
-  const t = q.data?.totals;
-  const metric = (label: string, value: number | string) => (
-    <div className="border-border bg-elevated rounded border px-4 py-2">
-      <Text variant="body-s" className="text-fg-muted block">
-        {label}
-      </Text>
-      <Text className="block" variant="heading-s">
-        {value}
-      </Text>
-    </div>
-  );
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      {metric("Syncs", t?.syncs ?? 0)}
-      {metric("Events processed", t?.eventsProcessed ?? 0)}
-      {metric("Failures", t?.failures ?? 0)}
-      {metric("Retries", t?.retries ?? 0)}
-      {metric("Avg sync", `${Math.round(t?.avgSyncMs ?? 0)}ms`)}
-      {metric("Rate-limit hits", t?.rateLimitHits ?? 0)}
-    </div>
+    <Empty icon={RefreshCw} title="Not synced yet" text="Each sync is listed here." />
   );
 }
 
 function Settings() {
-  const q = trpc.connectors.settings.useQuery();
-  if (q.isLoading) return <PageLoading />;
   return (
     <Card className="flex flex-col gap-3 p-5">
-      <Text variant="heading-s">Connector platform</Text>
-      <Text variant="body-s" className="text-fg-muted">
-        Every connector is read-first and provider-agnostic. Credentials are encrypted with
-        AES-256-GCM, stored server-side only, and are never returned through the API or reachable by
-        any AI provider. A live connection requires that provider's credentials to be configured on
-        the server; until then a connector runs against a clearly-labelled <strong>sample</strong>{" "}
-        feed so the pipeline is exercisable — sample data is never presented as real.
+      <Text variant="heading-s">How connections work</Text>
+      <Text variant="body-m" tone="muted">
+        The app only reads from the services you connect. Your sign-in is encrypted, stays on the
+        server, and is never shown to the AI. Disconnecting deletes it.
       </Text>
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="border-border bg-elevated rounded border px-4 py-2">
-          <Text variant="body-s" className="text-fg-muted block">
-            Providers
-          </Text>
-          <Text className="block" variant="heading-s">
-            {q.data?.providers ?? 0}
-          </Text>
-        </div>
-        <div className="border-border bg-elevated rounded border px-4 py-2">
-          <Text variant="body-s" className="text-fg-muted block">
-            Connected
-          </Text>
-          <Text className="block" variant="heading-s">
-            {q.data?.connected ?? 0}
-          </Text>
-        </div>
-        <div className="border-border bg-elevated rounded border px-4 py-2">
-          <Text variant="body-s" className="text-fg-muted block">
-            Live-configured
-          </Text>
-          <Text className="block" variant="heading-s">
-            {q.data?.liveConfigured ?? 0}
-          </Text>
-        </div>
-      </div>
     </Card>
   );
 }

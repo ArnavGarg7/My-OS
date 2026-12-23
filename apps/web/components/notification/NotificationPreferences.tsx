@@ -20,12 +20,10 @@ export function NotificationPreferences({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3">
-        <Text variant="caption" tone="subtle" className="uppercase tracking-wide">
-          Global
-        </Text>
+        <Text variant="heading-s">When</Text>
         <ToggleRow
           label="Do not disturb"
-          hint="Mute everything except critical."
+          hint="Only urgent ones get through."
           checked={preferences.muted}
           onChange={(v) => onUpdate({ muted: v })}
         />
@@ -40,23 +38,21 @@ export function NotificationPreferences({
           }
         />
         <ToggleRow
-          label="Weekend suppression"
-          hint="Hold non-critical notifications on weekends."
+          label="Quiet weekends"
+          hint="Only urgent ones on Saturday and Sunday."
           checked={preferences.weekendSuppression}
           onChange={(v) => onUpdate({ weekendSuppression: v })}
         />
         <ToggleRow
           label="Working hours only"
-          hint="Deliver only during your working hours."
+          hint="Nothing outside your start and end of day."
           checked={preferences.workingHoursOnly}
           onChange={(v) => onUpdate({ workingHoursOnly: v })}
         />
       </div>
 
       <div className="flex flex-col gap-3">
-        <Text variant="caption" tone="subtle" className="uppercase tracking-wide">
-          Categories
-        </Text>
+        <Text variant="heading-s">What about</Text>
         {NOTIFICATION_TYPES.map((type) => {
           const cat = preferences.categories.find((c) => c.type === type);
           const Icon = TYPE_ICON[type];

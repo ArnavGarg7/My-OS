@@ -28,7 +28,7 @@ export function CalendarAgenda({
         <EmptyState
           icon={CalendarDays}
           title="Nothing scheduled"
-          description="No events in this range. Create one or sync a calendar."
+          description="Add an event, or type something like “dentist friday 5pm” in the Add box."
         />
       </div>
     );

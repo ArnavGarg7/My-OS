@@ -52,7 +52,7 @@ export function ProjectToolbar({
           variant={view === "portfolio" ? "secondary" : "ghost"}
           onClick={() => onView("portfolio")}
         >
-          Portfolio
+          Overall
         </Button>
       </div>
 

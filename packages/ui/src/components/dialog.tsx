@@ -51,7 +51,7 @@ export const DialogContent = forwardRef<
       <DialogPrimitive.Content
         ref={ref}
         className={cn(
-          "border-border bg-surface shadow-e3 fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-auto rounded-xl border p-5 outline-none",
+          "border-border bg-surface shadow-e3 fixed left-1/2 top-1/2 z-50 grid max-h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 grid-cols-[minmax(0,1fr)] gap-4 overflow-auto rounded-xl border p-5 outline-none",
           "data-[state=open]:animate-scale-in data-[state=closed]:animate-scale-out",
           DIALOG_SIZES[size],
           className,

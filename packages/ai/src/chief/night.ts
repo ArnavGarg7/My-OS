@@ -22,6 +22,8 @@ export interface NightPlan {
   proposal: PlannerProposal;
 }
 
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 /** Step 1–3: review today and gather carry-forward. */
 export function nightReview(ctx: ChiefContext): NightReview {
   const completed = ctx.planBlocks.filter((b) => b.status === "done").map((b) => b.title);
@@ -60,7 +62,7 @@ export function buildNightPlan(ctx: ChiefContext): NightPlan {
   const proposal: PlannerProposal = {
     kind: "night",
     changes,
-    summary: `Tomorrow's draft: ${changes.length} block(s) around ${tomorrowEvents.length} event(s).`,
+    summary: `Tomorrow's draft: ${plural(changes.length, "block")} around ${plural(tomorrowEvents.length, "event")}.`,
     rationale: "Close today and set up tomorrow so you wake up to a plan, not a blank page.",
     confidence: confidenceFor(ctx),
   };

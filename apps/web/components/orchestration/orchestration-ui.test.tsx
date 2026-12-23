@@ -201,7 +201,7 @@ describe("SummaryView", () => {
         }}
       />,
     );
-    expect(screen.getByText("System ready")).toBeInTheDocument();
+    expect(screen.getByText("All working")).toBeInTheDocument();
     expect(screen.getByText("3")).toBeInTheDocument();
   });
 
@@ -219,7 +219,7 @@ describe("SummaryView", () => {
         }}
       />,
     );
-    expect(screen.getByText("Attention needed")).toBeInTheDocument();
+    expect(screen.getByText("Something needs a look")).toBeInTheDocument();
   });
 });
 

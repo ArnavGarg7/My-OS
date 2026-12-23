@@ -1,8 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Button, Card, Tabs, TabsContent, TabsList, TabsTrigger, Text } from "@myos/ui";
-import { PageContainer, PageContent, PageHeader, PageLoading } from "@/components/framework";
+import { Badge, Button, Card, Text } from "@myos/ui";
+import {
+  PageContainer,
+  PageContent,
+  PageHeader,
+  PageLoading,
+  PageTabs,
+} from "@/components/framework";
 import { trpc, type RouterOutputs } from "@/lib/trpc/client";
 
 /**
@@ -34,33 +40,60 @@ export function AutopilotCenter() {
     <PageContainer>
       <PageHeader
         title="Autopilot"
-        description="Proposal-first automation — Signals and predictions become reviewable, reversible proposals. Nothing runs without your approval (or an explicit trusted policy). The AI never executes."
+        description="Changes the app suggests. They run only when you approve them, and you can undo them."
       />
       <PageContent>
-        <Tabs defaultValue="proposals">
-          <TabsList>
-            <TabsTrigger value="proposals">Proposals</TabsTrigger>
-            <TabsTrigger value="active">Active</TabsTrigger>
-            <TabsTrigger value="history">History</TabsTrigger>
-            <TabsTrigger value="analytics">Analytics</TabsTrigger>
-            <TabsTrigger value="settings">Settings</TabsTrigger>
-          </TabsList>
-          <TabsContent value="proposals">
-            <Proposals />
-          </TabsContent>
-          <TabsContent value="active">
-            <Active />
-          </TabsContent>
-          <TabsContent value="history">
-            <History />
-          </TabsContent>
-          <TabsContent value="analytics">
-            <Analytics />
-          </TabsContent>
-          <TabsContent value="settings">
-            <Settings />
-          </TabsContent>
-        </Tabs>
+        <PageTabs
+          main={[
+            {
+              value: "proposals",
+              label: "Suggestions",
+              content: (
+                <>
+                  <Proposals />
+                </>
+              ),
+            },
+            {
+              value: "history",
+              label: "Done",
+              content: (
+                <>
+                  <History />
+                </>
+              ),
+            },
+            {
+              value: "settings",
+              label: "Permissions",
+              content: (
+                <>
+                  <Settings />
+                </>
+              ),
+            },
+          ]}
+          more={[
+            {
+              value: "active",
+              label: "Running now",
+              content: (
+                <>
+                  <Active />
+                </>
+              ),
+            },
+            {
+              value: "analytics",
+              label: "Numbers",
+              content: (
+                <>
+                  <Analytics />
+                </>
+              ),
+            },
+          ]}
+        />
       </PageContent>
     </PageContainer>
   );
@@ -76,7 +109,7 @@ function ExecutionPlanView({ plan }: { plan: Proposal["plan"] }) {
   return (
     <div className="border-border bg-elevated mt-2 flex flex-col gap-1 rounded border p-3">
       <Text variant="body-s" className="text-fg-muted">
-        Execution plan
+        What it will do
       </Text>
       {steps.map((s) => (
         <div key={s.order} className="flex items-center justify-between">
@@ -120,11 +153,11 @@ function ProposalCard({ p, onDone }: { p: Proposal; onDone: () => void }) {
         {p.reason}
       </Text>
       <Text variant="body-s">
-        Expected: {p.expectedBenefit} · Rollback: {p.rollbackSummary}
+        {p.expectedBenefit} · To undo: {p.rollbackSummary}
       </Text>
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="ghost" size="sm" onClick={() => setOpen((o) => !o)}>
-          {open ? "Hide plan" : "View plan"}
+          {open ? "Hide details" : "Details"}
         </Button>
         {p.state === "pending_approval" ? (
           <>
@@ -158,7 +191,7 @@ function ProposalCard({ p, onDone }: { p: Proposal; onDone: () => void }) {
             disabled={busy}
             onClick={() => rollback.mutate({ proposalId: p.id }, { onSuccess: onDone })}
           >
-            Roll back
+            Undo
           </Button>
         ) : null}
         {execute.data && !execute.data.ok ? (
@@ -194,7 +227,7 @@ function Proposals() {
       ))}
     </div>
   ) : (
-    <Empty text="No proposals right now. When a signal or forecast suggests safe, reversible work, it appears here for your approval." />
+    <Empty text="No suggestions right now. When the app spots something it can do for you, it asks here first." />
   );
 }
 
@@ -210,7 +243,7 @@ function Active() {
       ))}
     </div>
   ) : (
-    <Empty text="Nothing executing. Approved proposals run here and are verified before completing." />
+    <Empty text="Nothing is running." />
   );
 }
 
@@ -226,7 +259,7 @@ function History() {
       ))}
     </div>
   ) : (
-    <Empty text="No completed automations yet. Every execution is auditable and reversible." />
+    <Empty text="Nothing done yet." />
   );
 }
 
@@ -246,12 +279,12 @@ function Analytics() {
   );
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {metric("Proposals", a?.proposals ?? 0)}
-      {metric("Executed", a?.executed ?? 0)}
-      {metric("Rolled back", a?.rolledBack ?? 0)}
+      {metric("Suggested", a?.proposals ?? 0)}
+      {metric("Done", a?.executed ?? 0)}
+      {metric("Undone", a?.rolledBack ?? 0)}
       {metric("Approval rate", `${Math.round((a?.approvalRate ?? 0) * 100)}%`)}
       {metric("Success rate", `${Math.round((a?.executionSuccessRate ?? 0) * 100)}%`)}
-      {metric("Trusted usage", a?.trustedUsage ?? 0)}
+      {metric("Ran without asking", a?.trustedUsage ?? 0)}
     </div>
   );
 }
@@ -265,9 +298,9 @@ function Settings() {
   if (q.isLoading) return <PageLoading />;
   return (
     <Card className="flex flex-col gap-3 p-5">
-      <Text variant="heading-s">Automation policies</Text>
+      <Text variant="heading-s">What it may do</Text>
       <Text variant="body-s" className="text-fg-muted">
-        Trust is only available for low-risk, reversible automations. Everything else always asks.
+        Only low-risk changes that can be undone may run without asking.
       </Text>
       <div className="divide-border flex flex-col divide-y">
         {q.data?.automations.map((a) => (
@@ -283,6 +316,7 @@ function Settings() {
             <div className="flex items-center gap-2">
               <Badge variant={RISK[a.risk] ?? "neutral"}>{a.risk}</Badge>
               <select
+                aria-label={`Permission for ${a.name}`}
                 className="border-border bg-base rounded border p-1 text-sm"
                 value={a.policy}
                 onChange={(e) =>

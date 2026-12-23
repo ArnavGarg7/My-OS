@@ -137,7 +137,7 @@ describe("NotificationFilters", () => {
   it("renders all filters and fires onChange", async () => {
     const onChange = vi.fn();
     render(<NotificationFilters filter="active" onChange={onChange} />);
-    for (const label of ["Active", "Unread", "Queued", "All"]) {
+    for (const label of ["Active", "Unread", "Later", "All"]) {
       expect(screen.getByText(label)).toBeInTheDocument();
     }
     await userEvent.click(screen.getByText("Unread"));

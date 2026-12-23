@@ -27,7 +27,7 @@ export function InboxPage() {
       ? "Nothing archived yet."
       : inbox.text.trim()
         ? "No items match your search."
-        : "Your inbox is clear. Capture anything to get started.";
+        : "Nothing to sort out. Save a thought here when you don't know where it goes yet.";
 
   return (
     <PageContainer width="full" className="p-0" aurora>

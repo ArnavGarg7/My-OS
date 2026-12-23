@@ -9,7 +9,7 @@ export function BudgetsCard({ budgets }: { budgets: BudgetStatus[] }) {
   if (budgets.length === 0) {
     return (
       <Text variant="body-s" tone="subtle">
-        No budgets set — add one to track category spending.
+        Set a monthly limit for something, like eating out, and see how much is left.
       </Text>
     );
   }

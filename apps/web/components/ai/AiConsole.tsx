@@ -1,8 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Button, Card, Tabs, TabsContent, TabsList, TabsTrigger, Text } from "@myos/ui";
-import { PageContainer, PageContent, PageHeader, PageLoading } from "@/components/framework";
+import { Badge, Button, Card, Text } from "@myos/ui";
+import {
+  PageContainer,
+  PageContent,
+  PageHeader,
+  PageLoading,
+  PageTabs,
+} from "@/components/framework";
 import { trpc } from "@/lib/trpc/client";
 import {
   OverviewTab,
@@ -26,75 +32,31 @@ export function AiConsole() {
   return (
     <PageContainer>
       <PageHeader
-        title="AI Developer Console"
-        description="The AI Core Platform + production observability — providers, prompts, benchmarking, cost, performance, reliability, traces, evaluation and security. Runs fully on the deterministic Local tier."
+        title="AI diagnostics"
+        description="For checking the built-in AI engine. Questions sent to Claude, Gemini, Groq or OpenAI are not counted here; see your account with them."
       />
       <PageContent>
-        <Tabs defaultValue="overview">
-          <TabsList className="h-auto flex-wrap gap-y-1">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="providers">Providers</TabsTrigger>
-            <TabsTrigger value="promptRegistry">Prompt Registry</TabsTrigger>
-            <TabsTrigger value="benchmark">Benchmark</TabsTrigger>
-            <TabsTrigger value="costIntel">Cost</TabsTrigger>
-            <TabsTrigger value="performance">Performance</TabsTrigger>
-            <TabsTrigger value="reliability">Reliability</TabsTrigger>
-            <TabsTrigger value="traces">Traces</TabsTrigger>
-            <TabsTrigger value="evaluation">Evaluation</TabsTrigger>
-            <TabsTrigger value="security">Security</TabsTrigger>
-            <TabsTrigger value="context">Context</TabsTrigger>
-            <TabsTrigger value="tools">Tools</TabsTrigger>
-            <TabsTrigger value="structured">Structured</TabsTrigger>
-            <TabsTrigger value="generate">Streaming</TabsTrigger>
-            <TabsTrigger value="telemetry">Telemetry</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="overview">
-            <OverviewTab />
-          </TabsContent>
-          <TabsContent value="providers">
-            <ProvidersTab />
-          </TabsContent>
-          <TabsContent value="promptRegistry">
-            <PromptRegistryTab />
-          </TabsContent>
-          <TabsContent value="benchmark">
-            <BenchmarkTab />
-          </TabsContent>
-          <TabsContent value="costIntel">
-            <CostIntelligenceTab />
-          </TabsContent>
-          <TabsContent value="performance">
-            <PerformanceTab />
-          </TabsContent>
-          <TabsContent value="reliability">
-            <ReliabilityTab />
-          </TabsContent>
-          <TabsContent value="traces">
-            <TracesTab />
-          </TabsContent>
-          <TabsContent value="evaluation">
-            <EvaluationTab />
-          </TabsContent>
-          <TabsContent value="security">
-            <SecurityTab />
-          </TabsContent>
-          <TabsContent value="context">
-            <ContextTab />
-          </TabsContent>
-          <TabsContent value="tools">
-            <ToolsTab />
-          </TabsContent>
-          <TabsContent value="structured">
-            <StructuredTab />
-          </TabsContent>
-          <TabsContent value="generate">
-            <GenerateTab />
-          </TabsContent>
-          <TabsContent value="telemetry">
-            <TelemetryTab />
-          </TabsContent>
-        </Tabs>
+        <PageTabs
+          main={[
+            { value: "overview", label: "Overview", content: <OverviewTab /> },
+            { value: "providers", label: "Providers", content: <ProvidersTab /> },
+            { value: "costIntel", label: "Cost", content: <CostIntelligenceTab /> },
+            { value: "traces", label: "Recent requests", content: <TracesTab /> },
+          ]}
+          more={[
+            { value: "performance", label: "Speed", content: <PerformanceTab /> },
+            { value: "reliability", label: "Failures", content: <ReliabilityTab /> },
+            { value: "security", label: "Security", content: <SecurityTab /> },
+            { value: "telemetry", label: "Telemetry", content: <TelemetryTab /> },
+            { value: "promptRegistry", label: "Prompts", content: <PromptRegistryTab /> },
+            { value: "benchmark", label: "Benchmark", content: <BenchmarkTab /> },
+            { value: "evaluation", label: "Evaluation", content: <EvaluationTab /> },
+            { value: "context", label: "Context", content: <ContextTab /> },
+            { value: "tools", label: "Tools", content: <ToolsTab /> },
+            { value: "structured", label: "Structured output", content: <StructuredTab /> },
+            { value: "generate", label: "Streaming", content: <GenerateTab /> },
+          ]}
+        />
       </PageContent>
     </PageContainer>
   );

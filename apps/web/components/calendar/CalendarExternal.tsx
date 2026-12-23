@@ -134,7 +134,7 @@ export function CalendarExternal() {
           )}
           <div className="mt-1 flex flex-col gap-1">
             <Button variant="secondary" size="sm" onClick={tryWrite} disabled={create.isPending}>
-              {create.isPending ? "Writing…" : "Add to external calendar"}
+              {create.isPending ? "Checking…" : "Send a test event"}
             </Button>
             {create.data ? (
               create.data.ok ? (

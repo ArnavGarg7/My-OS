@@ -3,7 +3,7 @@
 import { Play, Power, Trash2 } from "lucide-react";
 import { Badge, Button, Text } from "@myos/ui";
 import type { AutomationRule } from "@myos/core/automation";
-import { PRIORITY_BADGE, STATUS_BADGE, STATUS_LABEL, TRIGGER_ICON } from "./automation-icons";
+import { ruleTitle, STATUS_BADGE, STATUS_LABEL, TRIGGER_ICON } from "./automation-icons";
 
 /**
  * AutomationCard (Sprint 3.4). Editorial list item — trigger, name, action count,
@@ -37,13 +37,10 @@ export function AutomationCard({
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <div className="flex flex-wrap items-center gap-2">
             <Text variant="body-m" className="font-medium">
-              {rule.name}
+              {ruleTitle(rule)}
             </Text>
             <Badge size="sm" variant={STATUS_BADGE[rule.status]}>
               {STATUS_LABEL[rule.status]}
-            </Badge>
-            <Badge size="sm" variant={PRIORITY_BADGE[rule.priority]}>
-              {rule.priority}
             </Badge>
             {rule.builtIn ? (
               <Badge size="sm" variant="info">
@@ -52,8 +49,8 @@ export function AutomationCard({
             ) : null}
           </div>
           <Text variant="caption" tone="subtle">
-            {rule.trigger.kind} · {rule.trigger.event || "any"} → {rule.actions.length} action
-            {rule.actions.length === 1 ? "" : "s"} · {rule.policy.policy}
+            {rule.description ||
+              `Does ${rule.actions.length} thing${rule.actions.length === 1 ? "" : "s"}`}
           </Text>
         </div>
       </button>

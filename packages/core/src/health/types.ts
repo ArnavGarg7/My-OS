@@ -154,7 +154,8 @@ export interface HealthSummary {
 
 /** Deterministic signals exposed to Decision / Planner / Morning. */
 export interface HealthSignals {
-  readiness: number;
+  /** Null until sleep is logged: without it the score is only the engine's neutral defaults. */
+  readiness: number | null;
   recovery: RecoveryStatus;
   sleepMinutes: number;
   energy: EnergyLevel;

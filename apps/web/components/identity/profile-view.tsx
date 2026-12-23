@@ -20,15 +20,7 @@ import { PageContainer, PageContent, PageHeader } from "@/components/framework";
 import { useToaster } from "@/lib/framework";
 import { trpc } from "@/lib/trpc/client";
 import { useIdentity } from "@/lib/identity";
-import {
-  CURRENCIES,
-  DATE_FORMATS,
-  LANGUAGES,
-  LOCALES,
-  THEMES,
-  TIME_FORMATS,
-  TIMEZONES,
-} from "@/lib/identity/options";
+import { THEMES, TIMEZONES } from "@/lib/identity/options";
 import type { Identity } from "@/server/identity/types";
 import { LabeledSelect, ReadonlyRow } from "./form-controls";
 
@@ -45,11 +37,6 @@ export function ProfileView({ identity }: { identity: Identity }) {
 
   const [displayName, setDisplayName] = useState(p.displayName ?? "");
   const [timezone, setTimezone] = useState(p.timezone);
-  const [locale, setLocale] = useState(p.locale);
-  const [language, setLanguage] = useState(p.language);
-  const [currency, setCurrency] = useState(p.preferredCurrency);
-  const [dateFormat, setDateFormat] = useState(p.preferredDateFormat);
-  const [timeFmt, setTimeFmt] = useState<string>(p.preferredTimeFormat);
   const [theme, setThemeState] = useState<string>(p.theme);
 
   const save = trpc.me.updateProfile.useMutation({
@@ -66,18 +53,13 @@ export function ProfileView({ identity }: { identity: Identity }) {
     save.mutate({
       displayName: displayName.trim() || "Owner",
       timezone,
-      locale,
-      language,
-      preferredCurrency: currency,
-      preferredDateFormat: dateFormat,
-      preferredTimeFormat: timeFmt as "12h" | "24h",
       theme: theme as Theme,
     });
   }
 
   return (
     <PageContainer width="content">
-      <PageHeader title="Profile" description="Your identity and how My OS presents to you." />
+      <PageHeader title="Profile" description="Your name and account." />
       <PageContent>
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
           {/* Editable preferences */}
@@ -107,31 +89,6 @@ export function ProfileView({ identity }: { identity: Identity }) {
                 value={timezone}
                 onChange={setTimezone}
                 options={TIMEZONES}
-              />
-              <LabeledSelect label="Locale" value={locale} onChange={setLocale} options={LOCALES} />
-              <LabeledSelect
-                label="Language"
-                value={language}
-                onChange={setLanguage}
-                options={LANGUAGES}
-              />
-              <LabeledSelect
-                label="Currency"
-                value={currency}
-                onChange={setCurrency}
-                options={CURRENCIES}
-              />
-              <LabeledSelect
-                label="Date format"
-                value={dateFormat}
-                onChange={setDateFormat}
-                options={DATE_FORMATS}
-              />
-              <LabeledSelect
-                label="Time format"
-                value={timeFmt}
-                onChange={setTimeFmt}
-                options={TIME_FORMATS}
               />
               <LabeledSelect
                 label="Theme"

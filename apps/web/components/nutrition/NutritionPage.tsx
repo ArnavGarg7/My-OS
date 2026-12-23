@@ -37,10 +37,10 @@ function MacroBar({
           </span>
         </Text>
       </div>
-      <div className="bg-surface-2 h-2 overflow-hidden rounded-full">
+      <div className="bg-overlay h-2 overflow-hidden rounded-full">
         <div
           className={cn("h-full rounded-full transition-[width]", over && "opacity-90")}
-          style={{ width: `${Math.max(2, pct)}%`, background: tone }}
+          style={{ width: `${pct === 0 ? 0 : Math.max(2, pct)}%`, background: tone }}
         />
       </div>
     </div>
@@ -58,7 +58,6 @@ export function NutritionPage() {
       <PageContent stagger className="mx-auto w-full max-w-3xl space-y-6 py-2">
         <header className="flex items-center justify-between gap-3">
           <div className="space-y-1">
-            <MonoLabel tone="subtle">Nutrition</MonoLabel>
             <Text asChild variant="heading-l" className="tracking-tight">
               <h1>Today&apos;s food</h1>
             </Text>
@@ -69,7 +68,7 @@ export function NutritionPage() {
             leftIcon={<Settings2 size={14} />}
             onClick={() => setShowGoals((v) => !v)}
           >
-            Goals
+            Targets
           </Button>
         </header>
 

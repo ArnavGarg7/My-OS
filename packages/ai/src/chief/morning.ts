@@ -29,7 +29,7 @@ function salutationFor(nowIso: string, timezone: string): string {
     hour = new Date(nowIso).getHours();
   }
   if (Number.isNaN(hour)) hour = new Date(nowIso).getHours();
-  if (hour < 5) return "Good evening"; // pre-dawn reads as late night
+  if (hour < 5) return "You're up late"; // pre-dawn is still last night
   if (hour < 12) return "Good morning";
   if (hour < 17) return "Good afternoon";
   return "Good evening";

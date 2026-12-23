@@ -1,6 +1,7 @@
 "use client";
 
-import { Badge, StatBlock, Text } from "@myos/ui";
+import { Badge, Text } from "@myos/ui";
+import { QuickStats } from "@/components/framework";
 import type { OrchestrationSummary } from "@myos/core/orchestration";
 
 /**
@@ -11,17 +12,18 @@ export function SummaryView({ summary }: { summary: OrchestrationSummary }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <Text variant="heading-s">System status</Text>
+        <Text variant="heading-s">Status</Text>
         <Badge size="sm" variant={summary.systemReady ? "success" : "warning"}>
-          {summary.systemReady ? "System ready" : "Attention needed"}
+          {summary.systemReady ? "All working" : "Something needs a look"}
         </Badge>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatBlock label="Runs today" value={String(summary.runsToday)} />
-        <StatBlock label="Recovered" value={String(summary.recoveriesToday)} />
-        <StatBlock label="Failed" value={String(summary.failuresToday)} />
-        <StatBlock label="Last run modules" value={String(summary.affectedModulesLastRun)} />
-      </div>
+      <QuickStats
+        items={[
+          { label: "Runs today", value: summary.runsToday },
+          { label: "Failed", value: summary.failuresToday },
+          { label: "Fixed by itself", value: summary.recoveriesToday },
+        ]}
+      />
     </div>
   );
 }

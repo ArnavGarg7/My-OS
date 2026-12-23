@@ -25,7 +25,7 @@ describe("buildGreeting", () => {
   it("includes the name and a subtitle", () => {
     const g = buildGreeting(makeContext({ name: "Arnav" }));
     expect(g.name).toBe("Arnav");
-    expect(g.subtitle).toBe("Here's today's operating briefing.");
+    expect(g.subtitle).toBe("Here's your day.");
   });
   it("formats a date + time label", () => {
     const g = buildGreeting(makeContext());

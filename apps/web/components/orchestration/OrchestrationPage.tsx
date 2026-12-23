@@ -1,7 +1,7 @@
 "use client";
 
-import { PageHeader, Tabs, TabsContent, TabsList, TabsTrigger } from "@myos/ui";
-import { PageContainer, PageLoading } from "@/components/framework";
+import { PageHeader } from "@myos/ui";
+import { PageContainer, PageLoading, PageTabs } from "@/components/framework";
 import { useOrchestration } from "./use-orchestration";
 import { SummaryView } from "./SummaryView";
 import { PipelineView } from "./PipelineView";
@@ -21,62 +21,80 @@ export function OrchestrationPage() {
   const o = useOrchestration();
 
   if (o.isLoading && o.history.length === 0 && !o.summary) {
-    return <PageLoading label="Loading orchestration…" />;
+    return <PageLoading label="Loading…" />;
   }
 
   return (
     <PageContainer>
       <PageHeader
         title="Orchestration"
-        description="Every engine, cooperating automatically — one operating system, not twenty apps."
+        description="What the app updates by itself when something changes. Useful when something looks stuck."
       />
 
       {o.summary ? <SummaryView summary={o.summary} /> : null}
 
-      <Tabs defaultValue="pipelines">
-        <TabsList>
-          <TabsTrigger value="pipelines">Pipelines</TabsTrigger>
-          <TabsTrigger value="history">History</TabsTrigger>
-          <TabsTrigger value="recovery">Recovery</TabsTrigger>
-          <TabsTrigger value="stats">Statistics</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="pipelines">
-          <div className="flex flex-col gap-4">
-            {o.preview ? <ExecutionPreview plan={o.preview} /> : null}
-            <PipelineView onRun={o.runEvent} onPreview={o.previewEvent} pending={o.pending} />
-          </div>
-        </TabsContent>
-
-        <TabsContent value="history">
-          <div className="grid gap-6 lg:grid-cols-2">
-            <RunHistory runs={o.history} selectedId={o.selectedId} onSelect={o.setSelectedId} />
-            <div>
-              {o.selected ? (
-                <OrchestrationInspector run={o.selected} />
-              ) : (
-                <p className="text-fg-subtle text-sm">Select a run to inspect its steps.</p>
-              )}
-            </div>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="recovery">
-          <RecoveryView
-            failures={o.failures}
-            recovery={o.recovery.map((r) => ({
-              id: r.id,
-              module: r.module,
-              strategy: r.strategy,
-              reason: r.reason,
-            }))}
-          />
-        </TabsContent>
-
-        <TabsContent value="stats">
-          {o.statistics ? <StatisticsView statistics={o.statistics} /> : null}
-        </TabsContent>
-      </Tabs>
+      <PageTabs
+        main={[
+          {
+            value: "pipelines",
+            label: "What runs",
+            content: (
+              <>
+                <div className="flex flex-col gap-4">
+                  {o.preview ? <ExecutionPreview plan={o.preview} /> : null}
+                  <PipelineView onRun={o.runEvent} onPreview={o.previewEvent} pending={o.pending} />
+                </div>
+              </>
+            ),
+          },
+          {
+            value: "history",
+            label: "History",
+            content: (
+              <>
+                <div className="grid gap-6 lg:grid-cols-2">
+                  <RunHistory
+                    runs={o.history}
+                    selectedId={o.selectedId}
+                    onSelect={o.setSelectedId}
+                  />
+                  <div>
+                    {o.selected ? (
+                      <OrchestrationInspector run={o.selected} />
+                    ) : (
+                      <p className="text-fg-subtle text-sm">Pick a run to see its steps.</p>
+                    )}
+                  </div>
+                </div>
+              </>
+            ),
+          },
+        ]}
+        more={[
+          {
+            value: "recovery",
+            label: "Problems",
+            content: (
+              <>
+                <RecoveryView
+                  failures={o.failures}
+                  recovery={o.recovery.map((r) => ({
+                    id: r.id,
+                    module: r.module,
+                    strategy: r.strategy,
+                    reason: r.reason,
+                  }))}
+                />
+              </>
+            ),
+          },
+          {
+            value: "stats",
+            label: "Numbers",
+            content: <>{o.statistics ? <StatisticsView statistics={o.statistics} /> : null}</>,
+          },
+        ]}
+      />
     </PageContainer>
   );
 }

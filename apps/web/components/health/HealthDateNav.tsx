@@ -39,8 +39,8 @@ export function HealthDateNav({
       className={[
         "flex w-full items-center justify-between rounded-lg px-3 py-2",
         isToday
-          ? "border border-[hsl(var(--border-subtle))] bg-[hsl(var(--surface-2))]"
-          : "border border-[hsl(var(--accent)/0.4)] bg-[hsl(var(--accent)/0.12)]",
+          ? "border-border bg-elevated border"
+          : "border-accent-border bg-accent-muted border",
       ].join(" ")}
     >
       <Button variant="ghost" size="sm" onClick={() => shift(-1)} aria-label="Previous day">
@@ -54,16 +54,16 @@ export function HealthDateNav({
         aria-label={isToday ? "Today" : `Viewing ${date} — click to go to today`}
         style={{ cursor: isToday ? "default" : "pointer" }}
       >
-        <CalendarDays size={14} className={isToday ? "opacity-40" : "text-[hsl(var(--accent))]"} />
+        <CalendarDays size={14} className={isToday ? "text-fg-subtle" : "text-accent-fg"} />
         <span
           className={[
             "text-sm font-semibold tracking-tight",
-            isToday ? "opacity-70" : "text-[hsl(var(--accent))]",
+            isToday ? "text-fg" : "text-accent-fg",
           ].join(" ")}
         >
           {label}
         </span>
-        {!isToday && <span className="ml-1 text-xs opacity-50">(tap to go to today)</span>}
+        {!isToday && <span className="text-fg-muted ml-1 text-xs">(tap to go to today)</span>}
       </button>
 
       <Button

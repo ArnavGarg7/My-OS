@@ -5,7 +5,7 @@ import { dayRangeInZone, todayInTimeZone } from "@myos/core/today";
 import type { Database } from "@myos/db";
 import type { ChiefContext, PersonalProfile, ScoredTask } from "@myos/ai/chief";
 import { defaultProfile } from "@myos/ai/chief";
-import { selectActionable, type Decision } from "@myos/core/decision";
+import { selectWaiting, type Decision } from "@myos/core/decision";
 import * as taskService from "../task/service";
 import * as calendarService from "../calendar/service";
 import * as goalService from "../goal/service";
@@ -135,7 +135,7 @@ export async function composeChiefContext(
     // Only decisions genuinely waiting on the user — pending, unexpired, one per
     // rule. The raw decision_history count (resolved + stale rows) is not it.
     pendingDecisions: Array.isArray(decisions)
-      ? selectActionable(decisions as Decision[], now).length
+      ? selectWaiting(decisions as Decision[], now).length
       : 0,
     disruptions,
     profile: resolvedProfile,

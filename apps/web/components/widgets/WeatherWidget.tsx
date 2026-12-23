@@ -40,6 +40,8 @@ export function WeatherWidget() {
   };
 
   const data = query.data;
+  // No weather key on this server: there is nothing the person can do about it here, so show nothing.
+  if (data?.status === "unavailable") return null;
   const Icon = iconFor(data?.condition ?? null);
 
   return (

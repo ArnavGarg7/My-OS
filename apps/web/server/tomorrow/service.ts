@@ -9,6 +9,7 @@ import {
   type TomorrowContext,
   type TomorrowStatus,
 } from "@myos/core/tomorrow";
+import { selectWaiting } from "@myos/core/decision";
 import { todayInTimeZone } from "@myos/core/today";
 import type { Database } from "@myos/db";
 import { list as taskList } from "../task/service";
@@ -83,7 +84,7 @@ export async function buildContext(
     deepWorkMinutes: metrics?.deepWorkMinutes ?? 0,
     calendarCompletion: 100,
     goalProgress: goals?.overallProgress ?? 0,
-    healthReadiness: health?.readiness ?? 0,
+    healthReadiness: health?.readiness ?? null,
     journalCompleted: journal?.loggedToday ?? false,
   };
 
@@ -105,15 +106,13 @@ export async function buildContext(
       reason: `${m.projectName} · due in ${m.dueInDays}d`,
       entityId: `${m.projectName}:${m.title}`,
     })),
-    ...decisions
-      .filter((d) => d.state === "pending")
-      .map((d) => ({
-        id: `decision:${d.id}`,
-        kind: "decision" as const,
-        title: d.title,
-        reason: "Active decision",
-        entityId: d.id,
-      })),
+    ...selectWaiting(decisions, now).map((d) => ({
+      id: `decision:${d.id}`,
+      kind: "decision" as const,
+      title: d.title,
+      reason: "Active decision",
+      entityId: d.id,
+    })),
     ...inbox.map((it) => ({
       id: `inbox:${it.id}`,
       kind: "inbox" as const,
@@ -171,7 +170,7 @@ export async function buildContext(
     readiness: {
       expectedWorkloadMinutes,
       meetingMinutes: Math.round(meetingMinutes),
-      healthReadiness: health?.readiness ?? 0,
+      healthReadiness: health?.readiness ?? null,
     },
   };
 }

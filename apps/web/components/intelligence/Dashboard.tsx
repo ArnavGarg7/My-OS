@@ -1,8 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@myos/ui";
-import { PageContainer, PageContent, PageHeader, PageLoading } from "@/components/framework";
+import {
+  PageContainer,
+  PageContent,
+  PageHeader,
+  PageLoading,
+  PageTabs,
+} from "@/components/framework";
 import { useIntelligence } from "./use-intelligence";
 import { ExecutiveSummary } from "./ExecutiveSummary";
 import { AttentionPanel } from "./AttentionPanel";
@@ -15,7 +20,6 @@ import { Achievements } from "./Achievements";
 import { Reviews } from "./Reviews";
 import { Reports } from "./Reports";
 import { Collections } from "./Collections";
-import { DashboardSettings } from "./DashboardSettings";
 import { DashboardLayout } from "./DashboardLayout";
 
 /**
@@ -32,92 +36,123 @@ const WheelOfLife = dynamic(() => import("./WheelOfLife").then((m) => m.WheelOfL
 export function Dashboard() {
   const i = useIntelligence();
 
-  if (i.isLoading) return <PageLoading label="Composing your dashboard…" />;
+  if (i.isLoading) return <PageLoading label="Putting it together…" />;
+
+  // Without anything logged a scorecard is only defaults.
+  const untracked = new Set<string>(i.lifeAreas.filter((a) => !a.hasData).map((a) => a.area));
 
   return (
     <PageContainer>
-      <PageHeader title="Dashboard" description="How your whole life is progressing." />
+      <PageHeader
+        title="Life balance"
+        description="How each part of your life is going, based on what you log."
+      />
       <PageContent>
-        <ExecutiveSummary summary={i.dashboard?.summary} />
+        {i.dashboard?.summary.tracked ? <ExecutiveSummary summary={i.dashboard.summary} /> : null}
 
-        <Tabs defaultValue="overview">
-          <TabsList>
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="scorecards">Scorecards</TabsTrigger>
-            <TabsTrigger value="attention">Attention</TabsTrigger>
-            <TabsTrigger value="trends">Trends</TabsTrigger>
-            <TabsTrigger value="milestones">Milestones</TabsTrigger>
-            <TabsTrigger value="reviews">Reviews</TabsTrigger>
-            <TabsTrigger value="collections">Collections</TabsTrigger>
-            <TabsTrigger value="settings">Settings</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="overview">
-            <div className="grid gap-4 lg:grid-cols-2">
-              <DashboardLayout title="Wheel of Life">
-                <WheelOfLife slices={i.wheel} />
-              </DashboardLayout>
-              <DashboardLayout title="Life areas">
-                <LifeAreas areas={i.lifeAreas} />
-              </DashboardLayout>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="scorecards">
-            <Scorecards cards={i.scorecards} />
-          </TabsContent>
-
-          <TabsContent value="attention">
-            <div className="grid gap-4 lg:grid-cols-2">
-              <DashboardLayout title="Needs attention">
-                <AttentionPanel items={i.attention} />
-              </DashboardLayout>
-              <DashboardLayout title="Priority matrix">
-                <PriorityMatrix items={i.matrix} />
-              </DashboardLayout>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="trends">
-            <DashboardLayout title="Trends">
-              <Trends trends={i.trends} />
-            </DashboardLayout>
-          </TabsContent>
-
-          <TabsContent value="milestones">
-            <div className="grid gap-4 lg:grid-cols-2">
-              <DashboardLayout title="Milestones">
-                <Milestones milestones={i.milestones} />
-              </DashboardLayout>
-              <DashboardLayout title="Achievements">
-                <Achievements achievements={i.achievements} />
-              </DashboardLayout>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="reviews">
-            <div className="grid gap-4 lg:grid-cols-2">
-              <DashboardLayout title="Reviews">
-                <Reviews reviews={i.reviews} onGenerate={i.generateReview} />
-              </DashboardLayout>
-              <DashboardLayout title="Reports">
-                <Reports reports={i.reports} onGenerate={i.generateReport} />
-              </DashboardLayout>
-            </div>
-          </TabsContent>
-
-          <TabsContent value="collections">
-            <Collections
-              collections={i.collections}
-              onCreate={i.createCollection}
-              onDelete={i.deleteCollection}
-            />
-          </TabsContent>
-
-          <TabsContent value="settings">
-            <DashboardSettings preferences={i.preferences} onSave={i.savePreferences} />
-          </TabsContent>
-        </Tabs>
+        <PageTabs
+          main={[
+            {
+              value: "overview",
+              label: "Overview",
+              content: (
+                <>
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    <DashboardLayout title="Wheel of Life">
+                      <WheelOfLife slices={i.wheel} />
+                    </DashboardLayout>
+                    <DashboardLayout title="Life areas">
+                      <LifeAreas areas={i.lifeAreas} />
+                    </DashboardLayout>
+                  </div>
+                </>
+              ),
+            },
+            {
+              value: "attention",
+              label: "Needs attention",
+              content: (
+                <>
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    <DashboardLayout title="Needs attention">
+                      <AttentionPanel items={i.attention} />
+                    </DashboardLayout>
+                    <DashboardLayout title="Do first">
+                      <PriorityMatrix items={i.matrix} />
+                    </DashboardLayout>
+                  </div>
+                </>
+              ),
+            },
+            {
+              value: "milestones",
+              label: "Milestones",
+              content: (
+                <>
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    <DashboardLayout title="Milestones">
+                      <Milestones milestones={i.milestones} />
+                    </DashboardLayout>
+                    <DashboardLayout title="Achievements">
+                      <Achievements achievements={i.achievements} />
+                    </DashboardLayout>
+                  </div>
+                </>
+              ),
+            },
+            {
+              value: "reviews",
+              label: "Reviews",
+              content: (
+                <>
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    <DashboardLayout title="Reviews">
+                      <Reviews reviews={i.reviews} onGenerate={i.generateReview} />
+                    </DashboardLayout>
+                    <DashboardLayout title="Reports">
+                      <Reports reports={i.reports} onGenerate={i.generateReport} />
+                    </DashboardLayout>
+                  </div>
+                </>
+              ),
+            },
+          ]}
+          more={[
+            {
+              value: "scorecards",
+              label: "Scorecards",
+              content: (
+                <>
+                  <Scorecards cards={i.scorecards.filter((c) => !untracked.has(c.key))} />
+                </>
+              ),
+            },
+            {
+              value: "trends",
+              label: "Trends",
+              content: (
+                <>
+                  <DashboardLayout title="Trends">
+                    <Trends trends={i.trends} />
+                  </DashboardLayout>
+                </>
+              ),
+            },
+            {
+              value: "collections",
+              label: "Collections",
+              content: (
+                <>
+                  <Collections
+                    collections={i.collections}
+                    onCreate={i.createCollection}
+                    onDelete={i.deleteCollection}
+                  />
+                </>
+              ),
+            },
+          ]}
+        />
       </PageContent>
     </PageContainer>
   );

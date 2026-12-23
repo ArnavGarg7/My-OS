@@ -12,6 +12,8 @@ import { TaskQuickCreate } from "./TaskQuickCreate";
 import { TaskSidebar } from "./TaskSidebar";
 import { TaskList } from "./TaskList";
 
+const SEARCH_FROM = 5;
+
 /**
  * Tasks page (Sprint 2.5). Toolbar (search · quick-create · facets · filters)
  * over an editorial list. Selecting a row opens it in the shared context panel.
@@ -48,24 +50,27 @@ export function TaskPage() {
     <PageContainer width="full" className="p-0" aurora>
       <PageContent stagger className="gap-0 p-0">
         <div className="border-border flex flex-col gap-3 border-b p-4">
-          <div className="flex items-center gap-2">
-            <div className="min-w-0 flex-1">
-              <TaskSearch value={t.text} onChange={t.setText} />
-            </div>
-          </div>
           <TaskQuickCreate onCreate={(title) => t.create({ title })} pending={t.pending} />
-          <TaskSidebar active={t.status} counts={sidebarCounts} onSelect={t.setStatus} />
-          <TaskFilters
-            status={t.status}
-            onStatus={t.setStatus}
-            priority={t.priority}
-            onPriority={t.setPriority}
-            labelId={t.labelId}
-            onLabel={t.setLabelId}
-            labels={t.labels}
-            sort={t.sort}
-            onSort={t.setSort}
-          />
+          {t.tasks.length > 0 ? (
+            <TaskSidebar active={t.status} counts={sidebarCounts} onSelect={t.setStatus} />
+          ) : null}
+          {/* Search and filters only earn their space once there is a list to dig through. */}
+          {t.tasks.length > SEARCH_FROM ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="min-w-48 flex-1">
+                <TaskSearch value={t.text} onChange={t.setText} />
+              </div>
+              <TaskFilters
+                priority={t.priority}
+                onPriority={t.setPriority}
+                labelId={t.labelId}
+                onLabel={t.setLabelId}
+                labels={t.labels}
+                sort={t.sort}
+                onSort={t.setSort}
+              />
+            </div>
+          ) : null}
         </div>
         <TaskList
           tasks={t.view}

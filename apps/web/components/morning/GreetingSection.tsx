@@ -13,7 +13,7 @@ export function GreetingSection({ data }: { data: GreetingData }) {
           ·
         </span>
         <MonoLabel tone="accent" bead>
-          Operating desk
+          Daily briefing
         </MonoLabel>
       </div>
       <Text variant="display-l" className="tracking-tight" asChild>

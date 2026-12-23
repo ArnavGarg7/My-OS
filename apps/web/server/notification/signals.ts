@@ -100,7 +100,7 @@ export async function gatherRuleContext(
   if (health) {
     ctx.health = {
       waterOverdue: health.hydrationPercent < 50,
-      recoveryNeeded: health.readiness < 55,
+      recoveryNeeded: health.readiness !== null && health.readiness < 55,
     };
   }
   if (finance) {

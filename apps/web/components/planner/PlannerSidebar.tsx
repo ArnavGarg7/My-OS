@@ -12,22 +12,20 @@ export function PlannerSidebar({ planner }: { planner: ReturnType<typeof usePlan
     <div className="flex flex-col gap-5 p-4">
       <section className="flex flex-col gap-2">
         <Text variant="label" tone="subtle">
-          Utilization
+          How full
         </Text>
         <Progress value={util?.percentUtilized ?? 0} />
         <Text variant="caption" tone="subtle">
-          {util?.percentUtilized ?? 0}% · {util?.freeMinutes ?? 0} min free
+          {util?.percentUtilized ?? 0}% · {Math.round((util?.freeMinutes ?? 0) / 30) / 2}h free
         </Text>
       </section>
 
       <section className="flex flex-col gap-1">
         <Text variant="label" tone="subtle">
-          Conflicts
+          Clashes
         </Text>
         <Text variant="body-s" tone={planner.conflicts.length > 0 ? "default" : "subtle"}>
-          {planner.conflicts.length === 0
-            ? "None — plan is clean."
-            : `${planner.conflicts.length} to review`}
+          {planner.conflicts.length === 0 ? "None" : `${planner.conflicts.length} to review`}
         </Text>
       </section>
 

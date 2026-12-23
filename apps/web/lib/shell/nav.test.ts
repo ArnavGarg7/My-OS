@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 import { getNavItem, NAV_HREFS, NAV_ITEMS, NAV_SECTIONS, resolveActive } from "./nav";
 
 describe("nav config", () => {
-  it("has the five expected sections in order", () => {
+  it("has the six expected sections in order", () => {
     expect(NAV_SECTIONS.map((s) => s.label)).toEqual([
       "Everyday",
       "Plan",
       "Life",
       "Insights",
       "System",
+      "Advanced",
     ]);
   });
 

@@ -1,6 +1,7 @@
 "use client";
 
-import { Badge, StatBlock, Text } from "@myos/ui";
+import { Badge, Text } from "@myos/ui";
+import { QuickStats } from "@/components/framework";
 import type { ExecutiveSummary as Summary } from "@myos/core/intelligence";
 import { ATTENTION_LABEL, ATTENTION_TONE, SummaryIcon } from "./intelligence-icons";
 
@@ -20,26 +21,22 @@ export function ExecutiveSummary({ summary }: { summary: Summary | undefined }) 
         </Badge>
       </span>
 
-      <div className="flex flex-wrap gap-4">
-        <StatBlock label="Overall" value={String(summary.overall)} />
-        <StatBlock label="Health" value={String(summary.healthScore)} />
-        <StatBlock label="Focus" value={summary.focusLabel} />
-        <StatBlock label="Planner" value={`${summary.plannerAccuracy}%`} />
-        <StatBlock label="Habits" value={`${summary.habitConsistency}%`} />
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge size="sm" variant="neutral">
-          Learning: {summary.learning.coursesActive} courses · {summary.learning.flashcardsDue}{" "}
-          cards due
-        </Badge>
-        <Badge size="sm" variant={summary.resources.upcomingRenewals > 0 ? "warning" : "neutral"}>
-          Resources: {summary.resources.upcomingRenewals} renewals
-        </Badge>
-        <Badge size="sm" variant="neutral">
-          Goals: {summary.goals.onTrack} on track · {summary.goals.slipping} slipping
-        </Badge>
-      </div>
+      <QuickStats
+        items={[
+          { label: "Overall", value: summary.overall },
+          { label: "Health", value: summary.healthScore ?? 0 },
+          {
+            label: "Habits",
+            value: summary.habitConsistency ?? 0,
+            text: `${summary.habitConsistency ?? 0}%`,
+          },
+          { label: "Courses", value: summary.learning.coursesActive },
+          { label: "Cards to review", value: summary.learning.flashcardsDue },
+          { label: "Goals on track", value: summary.goals.onTrack },
+          { label: "Goals slipping", value: summary.goals.slipping },
+          { label: "Renewals coming up", value: summary.resources.upcomingRenewals },
+        ]}
+      />
 
       {summary.topAttention ? (
         <Text variant="caption" tone="subtle">

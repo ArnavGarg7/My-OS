@@ -140,13 +140,14 @@ describe("TimelineFilters", () => {
         onToggleSource={onToggle}
         grouping="day"
         onGrouping={vi.fn()}
-        minImportance={0}
-        onMinImportance={vi.fn()}
+        available={["task", "journal", "health"]}
         onClear={vi.fn()}
       />,
     );
-    await userEvent.click(screen.getByRole("button", { name: "Goal" }));
-    expect(onToggle).toHaveBeenCalledWith("goal");
+    // Only kinds that appear in the history get a chip.
+    expect(screen.queryByRole("button", { name: "Goal" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Journal" }));
+    expect(onToggle).toHaveBeenCalledWith("journal");
   });
   it("changes grouping", async () => {
     const onGrouping = vi.fn();
@@ -156,8 +157,7 @@ describe("TimelineFilters", () => {
         onToggleSource={vi.fn()}
         grouping="day"
         onGrouping={onGrouping}
-        minImportance={0}
-        onMinImportance={vi.fn()}
+        available={["task", "journal", "health"]}
         onClear={vi.fn()}
       />,
     );

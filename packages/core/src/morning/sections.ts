@@ -60,7 +60,7 @@ export function buildGreeting(ctx: BriefingContext): GreetingSection {
     name: ctx.name?.trim() || null,
     dateLabel,
     timeLabel,
-    subtitle: "Here's today's operating briefing.",
+    subtitle: "Here's your day.",
   };
 }
 

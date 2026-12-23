@@ -46,9 +46,14 @@ export function aggregateSignals(signals: readonly Signal[], deps: AggregateDeps
       severity: highest,
       confidence: Math.max(...group.map((g) => g.confidence)),
       explanation: {
-        headline: summaryHeadline(first.category),
-        reasons: [`${group.length} related ${first.category} signals`, "Collapsed to reduce noise"],
-        implication: "A pattern is forming — worth one deliberate response.",
+        headline: summaryHeadline(first.category, group.length),
+        reasons: group.map((g) => g.explanation.headline),
+        // Name them: a summary that doesn't say what it is about sends people hunting.
+        implication:
+          group
+            .slice(0, NAMED)
+            .map((g) => g.explanation.headline)
+            .join(" · ") + (group.length > NAMED ? ` · and ${group.length - NAMED} more` : ""),
       },
       relatedObjects: group.flatMap((g) => g.relatedObjects),
       eventIds: group.flatMap((g) => g.eventIds),
@@ -58,6 +63,9 @@ export function aggregateSignals(signals: readonly Signal[], deps: AggregateDeps
   return out;
 }
 
+/** How many of the grouped signals the summary spells out. */
+const NAMED = 2;
+
 const ORDER = ["info", "low", "medium", "high", "critical"] as const;
 function severest(group: readonly Signal[]): Signal["severity"] {
   return group.reduce<Signal["severity"]>(
@@ -66,14 +74,14 @@ function severest(group: readonly Signal[]): Signal["severity"] {
   );
 }
 
-function summaryHeadline(category: SignalCategory): string {
+function summaryHeadline(category: SignalCategory, count: number): string {
   switch (category) {
     case "planning":
       return "Your schedule is slipping";
     case "productivity":
       return "Your work pattern has changed";
     case "risks":
-      return "A few things need your attention";
+      return `${count} things need your attention`;
     default:
       return "Some related updates";
   }

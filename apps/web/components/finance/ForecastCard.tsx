@@ -16,7 +16,7 @@ export function ForecastCard({ forecast }: { forecast: Forecast }) {
       <div className="flex items-center gap-2">
         <TrendingUp size={16} aria-hidden className="text-fg-subtle" />
         <Text variant="body-s" tone="subtle">
-          Projected month-end
+          You'll have about
         </Text>
         <Text
           variant="body-m"
@@ -27,10 +27,10 @@ export function ForecastCard({ forecast }: { forecast: Forecast }) {
       </div>
       <dl className="grid grid-cols-2 gap-2">
         {[
-          ["Avg daily spend", formatMoney(forecast.averageDailySpend)],
-          ["Recurring", formatMoney(forecast.recurringExpenses)],
-          ["Proj. expenses", formatMoney(forecast.projectedExpenses)],
-          ["Proj. income", formatMoney(forecast.projectedIncome)],
+          ["Spend per day", formatMoney(forecast.averageDailySpend)],
+          ["Subscriptions", formatMoney(forecast.recurringExpenses)],
+          ["Likely spending", formatMoney(forecast.projectedExpenses)],
+          ["Likely income", formatMoney(forecast.projectedIncome)],
         ].map(([label, value]) => (
           <div key={label} className="border-border rounded-md border p-2">
             <dt>

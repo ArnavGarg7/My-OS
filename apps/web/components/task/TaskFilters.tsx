@@ -1,23 +1,14 @@
 "use client";
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@myos/ui";
-import {
-  TASK_PRIORITIES,
-  TASK_STATUSES,
-  type TaskLabel,
-  type TaskPriority,
-  type TaskSort,
-  type TaskStatus,
-} from "@myos/core/task";
-import { PRIORITY_LABEL, STATUS_LABEL } from "./task-icons";
+import { TASK_PRIORITIES, type TaskLabel, type TaskPriority, type TaskSort } from "@myos/core/task";
+import { PRIORITY_LABEL } from "./task-icons";
 
 /**
- * Task filters (Sprint 2.5). Status · priority · label · sort. These shape the
+ * Task filters (Sprint 2.5). Priority · label · sort; status has its own row of chips. These shape the
  * current view; they never mutate tasks.
  */
 export function TaskFilters({
-  status,
-  onStatus,
   priority,
   onPriority,
   labelId,
@@ -26,8 +17,6 @@ export function TaskFilters({
   sort,
   onSort,
 }: {
-  status: TaskStatus | null;
-  onStatus: (s: TaskStatus | null) => void;
   priority: TaskPriority | null;
   onPriority: (p: TaskPriority | null) => void;
   labelId: string | null;
@@ -38,23 +27,6 @@ export function TaskFilters({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Select
-        value={status ?? "all"}
-        onValueChange={(v) => onStatus(v === "all" ? null : (v as TaskStatus))}
-      >
-        <SelectTrigger className="w-36" aria-label="Filter by status">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All statuses</SelectItem>
-          {TASK_STATUSES.map((s) => (
-            <SelectItem key={s} value={s}>
-              {STATUS_LABEL[s]}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-
       <Select
         value={priority ?? "all"}
         onValueChange={(v) => onPriority(v === "all" ? null : (v as TaskPriority))}

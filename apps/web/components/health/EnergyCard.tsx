@@ -8,8 +8,11 @@ import { ENERGY_LABEL } from "./health-icons";
 /** Energy card (Sprint 2.9): current level + inline setter. */
 export function EnergyCard({
   energy,
+  known = true,
   onSet,
 }: {
+  /** False when it was neither logged nor derivable, so the level is only a default. */
+  known?: boolean;
   energy: EnergyResult;
   onSet?: (level: EnergyLevel) => void;
 }) {
@@ -19,18 +22,26 @@ export function EnergyCard({
         <Zap size={16} aria-hidden className="text-warning" />
         <Text variant="heading-s">Energy</Text>
       </div>
-      <Text variant="heading-xl">{ENERGY_LABEL[energy.level]}</Text>
-      <Text variant="caption" tone="subtle">
-        {energy.source === "logged" ? "You logged this" : "Derived from sleep"}
-      </Text>
+      {known ? (
+        <>
+          <Text variant="heading-xl">{ENERGY_LABEL[energy.level]}</Text>
+          <Text variant="caption" tone="subtle">
+            {energy.source === "logged" ? "You logged this" : "Worked out from your sleep"}
+          </Text>
+        </>
+      ) : (
+        <Text variant="body-s" tone="subtle">
+          How do you feel?
+        </Text>
+      )}
       {onSet && (
         <div className="flex gap-1.5 pt-1">
           {ENERGY_LEVELS.map((level) => (
             <Button
               key={level}
               size="sm"
-              variant={energy.level === level ? "secondary" : "ghost"}
-              className={cn(energy.level === level && "ring-accent/40 ring-1")}
+              variant={known && energy.level === level ? "secondary" : "ghost"}
+              className={cn(known && energy.level === level && "ring-accent/40 ring-1")}
               onClick={() => onSet(level)}
             >
               {ENERGY_LABEL[level]}

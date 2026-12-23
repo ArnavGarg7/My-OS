@@ -24,6 +24,7 @@ import { TransactionEditor } from "./TransactionEditor";
 import { FinanceSearch } from "./FinanceSearch";
 import { FinanceTimeline } from "./FinanceTimeline";
 import { formatMoney } from "./finance-icons";
+import { AddBudget, AddSavingsGoal, AddSubscription } from "./AddForms";
 
 const iso = (d: number) => new Date(Date.UTC(2026, 6, d, 12)).toISOString();
 
@@ -157,7 +158,7 @@ describe("BudgetProgress", () => {
     const { rerender } = render(<BudgetsCard budgets={[status]} />);
     expect(screen.getByText("groceries")).toBeInTheDocument();
     rerender(<BudgetsCard budgets={[]} />);
-    expect(screen.getByText(/No budgets set/)).toBeInTheDocument();
+    expect(screen.getByText(/Set a monthly limit/)).toBeInTheDocument();
   });
 });
 
@@ -200,7 +201,7 @@ describe("SubscriptionsCard", () => {
 
   it("shows an empty message with no active subs", () => {
     render(<SubscriptionsCard subscriptions={[{ ...sub, active: false }]} summary={null} />);
-    expect(screen.getByText("No active subscriptions.")).toBeInTheDocument();
+    expect(screen.getByText(/things you pay for regularly/)).toBeInTheDocument();
   });
 });
 
@@ -232,7 +233,7 @@ describe("SavingsCard", () => {
 
   it("shows an empty state", () => {
     render(<SavingsCard goals={[]} />);
-    expect(screen.getByText(/No savings goals/)).toBeInTheDocument();
+    expect(screen.getByText(/Saving for something/)).toBeInTheDocument();
   });
 });
 
@@ -252,8 +253,42 @@ describe("ForecastCard", () => {
 
   it("shows the forecast inputs", () => {
     render(<ForecastCard forecast={f} />);
-    expect(screen.getByText("Avg daily spend")).toBeInTheDocument();
-    expect(screen.getByText("Recurring")).toBeInTheDocument();
+    expect(screen.getByText("Spend per day")).toBeInTheDocument();
+    expect(screen.getByText("Subscriptions")).toBeInTheDocument();
+  });
+});
+
+describe("Add forms", () => {
+  it("adds a budget only once a limit is given", async () => {
+    const onAdd = vi.fn();
+    const user = userEvent.setup();
+    render(<AddBudget categories={[]} onAdd={onAdd} />);
+    await user.click(screen.getByRole("button", { name: "Add a budget" }));
+    expect(screen.getByRole("button", { name: "Add" })).toBeDisabled();
+    await user.type(screen.getByLabelText("Limit per month"), "3000{Enter}");
+    expect(onAdd).toHaveBeenCalledWith({ category: "groceries", monthlyLimit: 3000 });
+  });
+
+  it("adds a subscription and a savings goal", async () => {
+    const onSub = vi.fn();
+    const onGoal = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <>
+        <AddSubscription onAdd={onSub} />
+        <AddSavingsGoal onAdd={onGoal} />
+      </>,
+    );
+    await user.click(screen.getByRole("button", { name: "Add a subscription" }));
+    await user.type(screen.getByLabelText("Subscription name"), "Spotify");
+    await user.type(screen.getByLabelText("Subscription amount"), "119{Enter}");
+    expect(onSub).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Spotify", amount: 119, billingCycle: "monthly" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Add a savings goal" }));
+    await user.type(screen.getByLabelText("Savings goal"), "Laptop");
+    await user.type(screen.getByLabelText("Target amount"), "60000{Enter}");
+    expect(onGoal).toHaveBeenCalledWith({ title: "Laptop", targetAmount: 60000, deadline: null });
   });
 });
 

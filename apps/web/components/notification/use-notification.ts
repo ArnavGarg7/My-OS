@@ -41,11 +41,7 @@ export function useNotification() {
   const generate = trpc.notification.generate.useMutation({
     onSuccess: (r) => {
       refresh();
-      toaster.success(
-        r.created > 0
-          ? `${r.delivered} delivered · ${r.created} generated`
-          : "No new notifications",
-      );
+      toaster.success(r.created > 0 ? `${r.created} new` : "Nothing new");
       timeline.emit({
         kind: "notification.generated",
         source: "notification",

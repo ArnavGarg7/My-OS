@@ -161,20 +161,20 @@ function mockPlanner(over: Partial<ReturnType<typeof usePlanner>> = {}) {
 }
 
 describe("PlannerToolbar", () => {
-  it("shows Regenerate once a plan exists and triggers generate", async () => {
+  it("offers to plan again once a plan exists and triggers generate", async () => {
     const planner = mockPlanner();
     const user = userEvent.setup();
     render(<PlannerToolbar planner={planner} />);
-    await user.click(screen.getByRole("button", { name: /regenerate/i }));
+    await user.click(screen.getByRole("button", { name: /plan again/i }));
     expect(planner.generate).toHaveBeenCalledOnce();
   });
-  it("shows Generate Plan when empty", () => {
+  it("offers to plan when empty", () => {
     render(
       <PlannerToolbar
         planner={mockPlanner({ blocks: [], day: { ...mockPlanner().day!, status: "empty" } })}
       />,
     );
-    expect(screen.getByRole("button", { name: /generate plan/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /plan my day/i })).toBeInTheDocument();
   });
   it("surfaces a conflict badge", () => {
     render(
@@ -267,13 +267,13 @@ describe("PlannerNowIndicator", () => {
 });
 
 describe("PlannerToolbar disabled state", () => {
-  it("disables Optimize and Clear when there is no plan", () => {
+  it("disables Tidy up and Clear when there is no plan", () => {
     render(
       <PlannerToolbar
         planner={mockPlanner({ blocks: [], day: { ...mockPlanner().day!, status: "empty" } })}
       />,
     );
-    expect(screen.getByRole("button", { name: /optimize/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /tidy up/i })).toBeDisabled();
     expect(screen.getByRole("button", { name: /clear/i })).toBeDisabled();
   });
 });

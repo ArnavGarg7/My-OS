@@ -5,6 +5,15 @@ import { cn, EmptyState, Text } from "@myos/ui";
 import type { JournalEntry } from "@myos/core/journal";
 import { ENTRY_ICON, ENTRY_LABEL, MOOD_EMOJI } from "./journal-icons";
 
+/** Most entries have no title, so the first line stands in for one. */
+function entryTitle(entry: JournalEntry): string {
+  const firstLine = entry.content
+    .split("\n")
+    .map((l) => l.replace(/^[#>*\-\s]+/, "").trim())
+    .find(Boolean);
+  return entry.title || firstLine || "Untitled entry";
+}
+
 /**
  * JournalHistory (Sprint 2.10). The chronological list of entries; selecting one
  * opens it in the viewer / context panel.
@@ -46,7 +55,7 @@ export function JournalHistory({
               <Icon size={16} aria-hidden className="text-fg-subtle mt-0.5 shrink-0" />
               <div className="min-w-0 flex-1">
                 <Text variant="body-s" className="block truncate font-medium">
-                  {entry.title || "Untitled entry"}
+                  {entryTitle(entry)}
                 </Text>
                 <Text variant="caption" tone="subtle" className="block truncate">
                   {ENTRY_LABEL[entry.entryType]} · {new Date(entry.createdAt).toLocaleDateString()}

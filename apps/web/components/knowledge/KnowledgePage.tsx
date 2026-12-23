@@ -135,7 +135,12 @@ export function KnowledgePage() {
                   </div>
                   <div className="flex flex-col gap-3">
                     {k.selectedNote ? (
-                      <NoteViewer note={k.selectedNote} />
+                      <NoteViewer
+                        key={k.selectedNote.id}
+                        note={k.selectedNote}
+                        onSave={(patch) => k.updateNote(k.selectedNote!.id, patch)}
+                        onDelete={() => k.deleteNote(k.selectedNote!.id)}
+                      />
                     ) : k.resurface.length > 0 ? (
                       <>
                         <Text variant="heading-s">Worth another look</Text>

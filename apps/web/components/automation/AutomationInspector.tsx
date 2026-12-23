@@ -7,9 +7,8 @@ import type { AutomationPreview as Preview, AutomationRule } from "@myos/core/au
 import { TriggerEditor } from "./TriggerEditor";
 import { ConditionBuilder } from "./ConditionBuilder";
 import { ActionBuilder } from "./ActionBuilder";
-import { ExecutionPolicyEditor } from "./ExecutionPolicyEditor";
 import { AutomationPreview } from "./AutomationPreview";
-import { STATUS_BADGE, STATUS_LABEL } from "./automation-icons";
+import { ruleTitle, STATUS_BADGE, STATUS_LABEL } from "./automation-icons";
 
 /**
  * AutomationInspector (Sprint 3.4). The editorial detail view of a selected rule —
@@ -32,7 +31,7 @@ export function AutomationInspector({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Text variant="heading-s">{rule.name}</Text>
+        <Text variant="heading-s">{ruleTitle(rule)}</Text>
         <Badge size="sm" variant={STATUS_BADGE[rule.status]}>
           {STATUS_LABEL[rule.status]}
         </Badge>
@@ -63,7 +62,6 @@ export function AutomationInspector({
       <TriggerEditor kind={rule.trigger.kind} event={rule.trigger.event} />
       <ConditionBuilder conditions={rule.conditions} />
       <ActionBuilder actions={rule.actions} />
-      <ExecutionPolicyEditor policy={rule.policy} />
       {preview ? <AutomationPreview preview={preview} /> : null}
     </div>
   );

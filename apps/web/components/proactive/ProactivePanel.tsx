@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Radar, X, Zap } from "lucide-react";
-import { Badge, Button, Card, MonoLabel, Text } from "@myos/ui";
+import { Badge, Button, Card, Text } from "@myos/ui";
 import { trpc } from "@/lib/trpc/client";
 import { useFocusLauncher } from "@/lib/focus/use-focus-launcher";
 import type { ProactiveInterventionView } from "@/server/proactive/service";
@@ -57,9 +57,9 @@ export function ProactivePanel() {
             <Radar size={15} aria-hidden />
           </span>
           <div className="flex flex-col gap-0.5">
-            <MonoLabel tone="accent">OS interventions</MonoLabel>
+            <Text variant="heading-s">Things worth a nudge</Text>
             <Text variant="body-s" tone="muted">
-              Things My OS proactively surfaced — grounded, and only when they cross a threshold.
+              The app speaks up when your day is too full or something is about to slip.
             </Text>
           </div>
         </div>
@@ -69,22 +69,21 @@ export function ProactivePanel() {
           disabled={setEnabled.isPending}
           onClick={() => setEnabled.mutate({ enabled: !enabled })}
         >
-          {enabled ? "Proactive: On" : "Proactive: Off"}
+          {enabled ? "Turn off" : "Turn on"}
         </Button>
       </div>
 
       {!enabled ? (
         <Text variant="body-s" tone="subtle">
-          Proactive OS is off. My OS won't surface interventions until you turn it back on.
+          Nudges are off.
         </Text>
       ) : interventions.length === 0 ? (
         <div className="border-border rounded-lg border border-dashed px-4 py-6 text-center">
           <Text variant="body-m" className="block font-medium">
-            You&rsquo;re clear.
+            All good.
           </Text>
           <Text variant="body-s" tone="subtle" className="mt-1 block">
-            My OS will surface something here when your schedule, workload, or decisions need
-            attention.
+            Nothing needs a nudge right now.
           </Text>
         </div>
       ) : (

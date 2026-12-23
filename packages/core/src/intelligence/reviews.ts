@@ -55,7 +55,7 @@ export function reviewHighlights(input: IntelligenceInput, areas: LifeAreaView[]
 /** Is a given period review overdue? Owned "days since last review" drives it. */
 export function reviewOverdue(input: IntelligenceInput, period: ReviewPeriod): boolean {
   const daysSince = input.reviewsDue[period];
-  if (daysSince === null) return true; // never done
+  if (daysSince === null) return false; // never used — nothing to be late for
   const cadence: Record<ReviewPeriod, number> = {
     weekly: 7,
     monthly: 30,

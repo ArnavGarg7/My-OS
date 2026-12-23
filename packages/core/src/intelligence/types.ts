@@ -66,7 +66,7 @@ export interface IntelligenceInput {
   /** Goal signals, from the Goal engine. */
   goals: { onTrack: number; slipping: number; total: number; velocity: number };
   /** Habit signals, from the Life platform. */
-  habits: { consistency: number; bestStreak: number; atRisk: number };
+  habits: { consistency: number; bestStreak: number; atRisk: number; tracked?: boolean };
   /** Planner completion, from the Planner engine. */
   planner: { accuracy: number; completionRate: number };
   /** Journal/review activity, from the Journal engine. */
@@ -93,10 +93,13 @@ export interface ScoreBoardLike {
 export interface ExecutiveSummary {
   overall: number;
   overallLevel: AttentionLevel;
-  healthScore: number;
+  /** Null when nothing has been logged — show nothing rather than a default. */
+  healthScore: number | null;
   focusLabel: "high" | "medium" | "low";
   plannerAccuracy: number;
-  habitConsistency: number;
+  habitConsistency: number | null;
+  /** Whether any life area has data behind it. */
+  tracked: boolean;
   learning: { coursesActive: number; flashcardsDue: number };
   resources: { upcomingRenewals: number };
   goals: { onTrack: number; slipping: number };

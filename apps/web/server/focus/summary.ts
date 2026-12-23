@@ -41,6 +41,7 @@ export async function readiness(
   const date = todayInTimeZone(tz);
   try {
     const health = await buildHealthSignals(db, date, now);
+    if (health.readiness === null) return buildReadiness(null);
     return buildReadiness({
       score: health.readiness,
       hydrationPercent: health.hydrationPercent,

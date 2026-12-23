@@ -51,6 +51,16 @@
   }
 }
 
+/* The in-app "Reduced motion" switch does what the system setting below does. */
+html[data-reduce-motion] *,
+html[data-reduce-motion] *::before,
+html[data-reduce-motion] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
 /* Respect reduced-motion globally (03 §2.4): near-instant, no springs/shimmer. */
 @media (prefers-reduced-motion: reduce) {
   *,

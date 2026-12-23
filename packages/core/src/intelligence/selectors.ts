@@ -21,11 +21,12 @@ import type { IntelligenceInput, IntelligenceSignals, IntelligenceSummary } from
 
 export function computeSignals(input: IntelligenceInput): IntelligenceSignals {
   const balance = lifeBalance(input);
+  const tracked = balance.areas.some((a) => a.hasData);
   const declining = decliningAreas(balance.areas).length;
   const attention = needsAttention(attentionItems(input)).length;
   return {
     multipleAreasDeclining: declining >= DECLINING_AREAS_LIMIT,
-    overallHealthLow: balance.overall < OVERALL_LOW_LIMIT,
+    overallHealthLow: tracked && balance.overall < OVERALL_LOW_LIMIT,
     overallGrowthPositive: balance.overall >= OVERALL_POSITIVE_LIMIT,
     reviewDue: reviewsDueCount(input) > 0,
     lifeBalanceLow: balance.imbalanced,

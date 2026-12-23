@@ -42,12 +42,16 @@ describe("reviews — immutable snapshots", () => {
     expect(reviewOverdue(input, "monthly")).toBe(false);
   });
 
-  it("a never-done review is overdue", () => {
+  it("a review that was never done is not nagged about, one past its cadence is", () => {
     const input = makeInput({
       reviewsDue: { weekly: null, monthly: 5, quarterly: 10, yearly: 10 },
     });
-    expect(reviewOverdue(input, "weekly")).toBe(true);
-    expect(reviewsDueCount(input)).toBeGreaterThanOrEqual(1);
+    expect(reviewOverdue(input, "weekly")).toBe(false);
+    expect(reviewsDueCount(input)).toBe(0);
+    const late = makeInput({
+      reviewsDue: { weekly: 9, monthly: 5, quarterly: 10, yearly: 10 },
+    });
+    expect(reviewOverdue(late, "weekly")).toBe(true);
   });
 });
 

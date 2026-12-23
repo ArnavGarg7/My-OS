@@ -10,7 +10,7 @@ import type { NotificationFilter } from "./use-notification";
 const FILTERS: { key: NotificationFilter; label: string }[] = [
   { key: "active", label: "Active" },
   { key: "unread", label: "Unread" },
-  { key: "queued", label: "Queued" },
+  { key: "queued", label: "Later" },
   { key: "all", label: "All" },
 ];
 
@@ -27,7 +27,7 @@ export function NotificationFilters({
         <Button
           key={f.key}
           size="sm"
-          variant={filter === f.key ? "primary" : "ghost"}
+          variant={filter === f.key ? "secondary" : "ghost"}
           onClick={() => onChange(f.key)}
         >
           {f.label}
