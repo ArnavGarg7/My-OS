@@ -122,8 +122,9 @@ export default function PrivacyPolicyPage() {
           Your data stays until you delete it or your account. To delete your account, open the app
           and go to <strong>Settings, Delete my account</strong>, or use the{" "}
           <a href="/delete-account">account deletion page</a>. Your account and its database are
-          removed straight away. Backup copies of your data are removed the next time backups run,
-          and your email drops out as older backups are replaced (the latest seven are kept).
+          removed straight away. Backups are kept on the server and, locked with a key, on the
+          developer&rsquo;s own computer. Copies of a deleted account disappear as newer backups
+          replace the older ones (the latest seven are kept).
         </p>
         <p>
           You can also write to <Contact /> to ask for a copy of your data or to have something

@@ -17,6 +17,8 @@ All notable changes to My OS are documented here. The format follows
   linked from the bottom of Settings.
 - An access code for Google's review team (`MYOS_REVIEW_CODE`).
 - Android: offline screen with Try again, back button, room for the Android 15 system bars, notification icon.
+- A daily, locked copy of the server's backups on a Windows PC (`scripts/ops/windows/pc-backup.ps1`), and
+  `scripts/ops/restore-offsite.sh` to bring everything back from one.
 - Fewer pages: the menu goes from 38 to 26. Orchestration, AI diagnostics, Signals, Predictions, What it
   learned, Autopilot, Overview and Collaboration are out (old links redirect; code and data stay).
   Tomorrow, Nutrition, Timeline and Internship are now tabs beside Planner, Health, Analytics and College.
