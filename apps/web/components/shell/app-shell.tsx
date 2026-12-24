@@ -6,6 +6,7 @@ import { useLastPath } from "@/lib/shell/use-last-path";
 import { useShellStore } from "@/lib/shell/store";
 import { useNav } from "@/lib/shell/use-nav";
 import { Sidebar } from "./sidebar";
+import { PageGroupTabs } from "./page-group-tabs";
 import { OwnerPageGuard } from "./owner-page-guard";
 import { TopBar } from "./top-bar";
 import { StatusBar } from "./status-bar";
@@ -36,13 +37,10 @@ import { FocusCommands } from "@/components/focus/FocusCommands";
 import { NotificationCommands } from "@/components/notification/NotificationCommands";
 import { NotificationBanner } from "@/components/notification/NotificationBanner";
 import { AutomationCommands } from "@/components/automation/AutomationCommands";
-import { OrchestrationCommands } from "@/components/orchestration/OrchestrationCommands";
 import { KnowledgeCommands } from "@/components/knowledge/KnowledgeCommands";
 import { LifeCommands } from "@/components/life/LifeCommands";
 import { ResourceCommands } from "@/components/resource/ResourceCommands";
 import { IntelligenceCommands } from "@/components/intelligence/IntelligenceCommands";
-import { AdaptationCommands } from "@/components/adaptation/AdaptationCommands";
-import { CollaborationCommands } from "@/components/collaboration/CollaborationCommands";
 import { ConnectorCommands } from "@/components/connectors/ConnectorCommands";
 
 /**
@@ -76,7 +74,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="animate-slide-up-fade min-w-0 flex-1 overflow-y-auto pb-[calc(4.5rem+env(safe-area-inset-bottom))] [animation-fill-mode:both] md:pb-0"
               style={{ animationDelay: "120ms" }}
             >
-              <OwnerPageGuard>{children}</OwnerPageGuard>
+              <OwnerPageGuard>
+                <PageGroupTabs />
+                {children}
+              </OwnerPageGuard>
             </main>
             <ContextPanel />
           </div>
@@ -115,7 +116,6 @@ export function AppShell({ children }: { children: ReactNode }) {
  */
 function PaletteModuleCommands() {
   const open = useShellStore((state) => state.commandOpen);
-  const { isOwner } = useNav();
   if (!open) return null;
   return (
     <>
@@ -141,13 +141,6 @@ function PaletteModuleCommands() {
       <LifeCommands />
       <ResourceCommands />
       <IntelligenceCommands />
-      {isOwner ? (
-        <>
-          <OrchestrationCommands />
-          <AdaptationCommands />
-          <CollaborationCommands />
-        </>
-      ) : null}
     </>
   );
 }

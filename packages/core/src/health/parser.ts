@@ -46,8 +46,11 @@ const MEAL_WORDS: Record<string, MealType> = {
 
 /** Parse a duration expression like "30 min", "1h", "7h30", "90m" → minutes. */
 export function parseDuration(text: string): number {
-  const hm = text.match(/(\d+)\s*h(?:ours?)?\s*(\d+)?/i);
-  if (hm) return parseInt(hm[1]!, 10) * 60 + (hm[2] ? parseInt(hm[2], 10) : 0);
+  const hm = text.match(/(\d+(?:\.\d+)?)\s*h(?:(?:ou)?rs?)?\b\s*(?:and\s+)?(\d+)?/i);
+  if (hm) return Math.round(parseFloat(hm[1]!) * 60) + (hm[2] ? parseInt(hm[2], 10) : 0);
+  // "7h30": no gap after the h.
+  const tight = text.match(/(\d+)h(\d{1,2})\b/i);
+  if (tight) return parseInt(tight[1]!, 10) * 60 + parseInt(tight[2]!, 10);
   const m = text.match(/(\d+)\s*m(?:in(?:utes?)?)?\b/i);
   if (m) return parseInt(m[1]!, 10);
   return 0;

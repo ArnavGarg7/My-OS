@@ -38,6 +38,10 @@ export const intentSchema = z.discriminatedUnion("kind", [
   }),
   z.object({ kind: z.literal("create_habit"), name: z.string().min(1).max(200) }),
   z.object({ kind: z.literal("complete_habit"), query: z.string().min(1).max(200) }),
+  z.object({
+    kind: z.literal("log_sleep"),
+    durationMinutes: z.number().int().min(10).max(1440),
+  }),
   z.object({ kind: z.literal("log_water"), amountMl: z.number().int().min(1).max(5000) }),
   z.object({
     kind: z.literal("log_expense"),

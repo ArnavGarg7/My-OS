@@ -64,6 +64,9 @@ describe("deterministic intent parsing", () => {
       dueAt: "2026-12-25T03:30:00.000Z",
     });
     expect(p("drank 500ml water")).toEqual({ kind: "log_water", amountMl: 500 });
+    expect(p("slept 7 hours")).toEqual({ kind: "log_sleep", durationMinutes: 420 });
+    expect(p("i slept for 6.5h")).toEqual({ kind: "log_sleep", durationMinutes: 390 });
+    expect(p("sleep 8 hours daily")?.kind).not.toBe("log_sleep");
     expect(p("2 glasses of water")).toEqual({ kind: "log_water", amountMl: 500 });
     expect(p("spent 250 on lunch")).toMatchObject({
       kind: "log_expense",

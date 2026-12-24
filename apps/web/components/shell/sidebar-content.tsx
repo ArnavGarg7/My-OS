@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown, ChevronRight, Pin, PinOff } from "lucide-react";
 import { MonoLabel } from "@myos/ui";
-import { getNavItem } from "@/lib/shell/nav";
+import { getNavItem, isActiveItem, menuHref } from "@/lib/shell/nav";
 import { useNav } from "@/lib/shell/use-nav";
 import { usePins } from "@/lib/shell/use-pins";
 import { SidebarNavItem } from "./sidebar-nav-item";
@@ -19,7 +19,7 @@ const STORE_KEY = "myos.sidebar.sections.v2";
 const MORE = "More";
 
 function sectionHasActive(items: { href: string }[], pathname: string): boolean {
-  return items.some((it) => pathname === it.href || pathname.startsWith(`${it.href}/`));
+  return items.some((it) => isActiveItem(it.href, pathname));
 }
 
 /** Hover-revealed pin/unpin control overlaid on a sidebar row (expanded mode only). */
@@ -101,8 +101,9 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
     );
   }
 
-  // Resolve pinned hrefs to nav items, skipping any that no longer exist.
-  const pinnedItems = pinned
+  // Resolve pinned hrefs to nav items, skipping any that no longer exist. A page that has moved in with
+  // another counts as that one.
+  const pinnedItems = [...new Set(pinned.map(menuHref))]
     .map((href) => {
       try {
         return getNavItem(href);
@@ -112,6 +113,10 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
     })
     .filter((item): item is ReturnType<typeof getNavItem> => item !== null)
     .filter((item) => items.some((visible) => visible.href === item.href));
+
+  // Every pin that leads to this place, including one saved under an older address.
+  const unpin = (href: string) =>
+    pinned.filter((pin) => menuHref(pin) === href).forEach((pin) => togglePin(pin));
 
   return (
     <nav aria-label="Primary" className="flex-1 space-y-3 overflow-y-auto px-2 py-2">
@@ -126,7 +131,7 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
             {pinnedItems.map((item) => (
               <div key={item.href} className="group relative">
                 <SidebarNavItem item={item} collapsed={false} onNavigate={onNavigate} />
-                <PinToggle href={item.href} pinned onToggle={togglePin} />
+                <PinToggle href={item.href} pinned onToggle={unpin} />
               </div>
             ))}
           </div>

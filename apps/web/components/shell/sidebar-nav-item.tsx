@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { NavigationItem, SimpleTooltip } from "@myos/ui";
-import type { NavItem } from "@/lib/shell/nav";
+import { isActiveItem, type NavItem } from "@/lib/shell/nav";
 
 export interface SidebarNavItemProps {
   item: NavItem;
@@ -18,7 +18,7 @@ export interface SidebarNavItemProps {
 export function SidebarNavItem({ item, collapsed, onNavigate }: SidebarNavItemProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+  const active = isActiveItem(item.href, pathname);
 
   const node = (
     <NavigationItem
