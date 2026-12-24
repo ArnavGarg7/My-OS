@@ -13,7 +13,8 @@ All notable changes to My OS are documented here. The format follows
   Linked accounts and the server console stay with the owner. Nothing about the owner's data moves.
 - Anyone can add their own AI key in AI Settings. It is checked, stored encrypted, and used only for them.
   The server's own keys are only ever used for the owner.
-- Delete my account, in the app and at `/delete-account`. Public privacy policy and terms.
+- Delete my account, in the app and at `/delete-account`. Public privacy policy and terms,
+  linked from the bottom of Settings.
 - An access code for Google's review team (`MYOS_REVIEW_CODE`).
 - Android: offline screen with Try again, back button, room for the Android 15 system bars, notification icon.
 - `scripts/ops/set-encryption-key.sh` gives a server its own encryption key and re-locks saved entries with it.
