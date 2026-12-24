@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { requireUser } from "@/server/identity";
-import { getDb } from "@/server/db";
+import { requireSession } from "@/server/identity";
 import { exchangeCodeForTokens, publicBaseUrl, verifyState } from "@/server/connectors/oauth";
 import { connectOAuth } from "@/server/connectors/service";
 
@@ -24,14 +23,15 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: s
   if (!verifyState(state, provider)) return done("error=bad_state");
   if (!code) return done("error=no_code");
 
-  await requireUser(); // only the owner completes the connection
+  // Only the owner may connect outside services: the Google app behind them is approved for no one else.
+  const { account } = await requireSession();
+  if (!account.owner) return done("error=not_available");
 
   const redirectUri = `${base}/api/connectors/oauth/callback/${provider}`;
   const bundle = await exchangeCodeForTokens(provider, code, redirectUri);
   if (!bundle?.accessToken) return done("error=exchange_failed");
 
-  const { db } = getDb();
-  const result = await connectOAuth(db, provider, bundle);
+  const result = await connectOAuth(account.handle.db, provider, bundle);
   if (!result.ok) return done(`error=${result.error}`);
   return done(`connected=${encodeURIComponent(provider)}`);
 }

@@ -15,17 +15,18 @@ const MINUTE = 60_000;
 /** After an outage, catch up on this much and drop the rest: a 9:00 reminder is no use at noon. */
 const MAX_CATCH_UP = 10;
 
-let lastMinute: number | null = null;
+/** The last minute handled, for each account's database. */
+const lastMinutes = new WeakMap<Database, number>();
 
 export async function tick(
   db: Database,
   prefs: AutomationPrefs,
   now = new Date(),
-  since = lastMinute,
+  since: number | null = lastMinutes.get(db) ?? null,
 ): Promise<{ fired: number }> {
   const minute = Math.floor(now.getTime() / MINUTE);
   const from = Math.max((since ?? minute - 1) + 1, minute - MAX_CATCH_UP + 1);
-  lastMinute = Math.max(minute, lastMinute ?? 0);
+  lastMinutes.set(db, Math.max(minute, lastMinutes.get(db) ?? 0));
   if (from > minute) return { fired: 0 };
 
   await seedBuiltins(db);

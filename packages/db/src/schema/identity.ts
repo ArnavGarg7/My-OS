@@ -64,6 +64,9 @@ export const userPreferences = pgTable("user_preferences", {
   sidebarWidth: integer("sidebar_width").notNull().default(236),
   defaultLandingPage: text("default_landing_page").notNull().default("/today"),
 
+  /** Pages switched on beyond the everyday ones. Null = show every page (the owner's own install). */
+  extraPages: text("extra_pages").array(),
+
   // Daily rhythm
   defaultFocusDuration: integer("default_focus_duration").notNull().default(25), // minutes
   preferredStartOfDay: text("preferred_start_of_day").notNull().default("06:00"), // HH:mm

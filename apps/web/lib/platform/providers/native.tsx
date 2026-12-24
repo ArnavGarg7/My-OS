@@ -11,6 +11,7 @@ import {
 } from "react";
 import { trpc } from "@/lib/trpc/client";
 import { isNativeApp, nativePlatform } from "../native/capacitor";
+import { PUSH_TOKEN_KEY } from "../native/push-token";
 import { handleAuthReturn } from "../native/native-auth";
 
 /**
@@ -85,6 +86,8 @@ export function NativeProvider({ children }: { children: ReactNode }) {
         const { PushNotifications } = await import("@capacitor/push-notifications");
 
         await PushNotifications.addListener("registration", (token: { value: string }) => {
+          // Kept so signing out can stop this phone getting this account's reminders.
+          window.localStorage.setItem(PUSH_TOKEN_KEY, token.value);
           registerDevice.mutate({
             token: token.value,
             platform: "android",

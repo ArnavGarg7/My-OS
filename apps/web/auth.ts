@@ -13,6 +13,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   callbacks: {
     ...authConfig.callbacks,
+    /** After the "who may sign in" check, make sure the person has an account to land in. */
+    async signIn(params) {
+      if (!authConfig.callbacks.signIn(params)) return false;
+      const email = params.profile?.email;
+      if (!email) return false;
+      const { signUp } = await import("@/server/account");
+      const result = await signUp(email);
+      return result === "ready" ? true : `/sign-in?error=${result}`;
+    },
     jwt({ token, account }) {
       // `account` is present only on the initial sign-in; persist the grant for connector seeding.
       // Standard claims (email/name/picture) are populated by Auth.js from the Google profile itself.
@@ -37,8 +46,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
      * Auto-connect the Google connector from the sign-in grant (Part B). Dynamically imported so the
      * connectors graph never loads on the identity hot-path (this event fires only at sign-in, Node-side).
      */
-    async signIn({ account }) {
+    async signIn({ account, profile }) {
       if (account?.provider !== "google" || !account.access_token) return;
+      // Connectors are the owner's alone; a member's grant must never land in the owner's database.
+      const { isOwner } = await import("@/server/account");
+      if (!profile?.email || !isOwner(profile.email)) return;
       const { seedGoogleConnectorsFromGrant } = await import("@/server/identity/connector-seed");
       await seedGoogleConnectorsFromGrant({
         accessToken: account.access_token,

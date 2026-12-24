@@ -16,7 +16,7 @@ import {
   User,
 } from "lucide-react";
 import { useTheme } from "@myos/ui";
-import { NAV_ITEMS } from "@/lib/shell/nav";
+import { useNav } from "@/lib/shell/use-nav";
 import { useShellStore } from "@/lib/shell/store";
 import { useIdentity } from "@/lib/identity";
 import { useRegisterGroups } from "@/lib/command-center";
@@ -31,9 +31,10 @@ export function BuiltinCommands() {
   const router = useRouter();
   const { setTheme, toggle } = useTheme();
   const { signOut } = useIdentity();
+  const { items } = useNav();
 
   const groups = useMemo<CommandGroup[]>(() => {
-    const navigation: Command[] = NAV_ITEMS.map((item, index) => ({
+    const navigation: Command[] = items.map((item, index) => ({
       id: `nav:${item.href}`,
       title: `Open ${item.label}`,
       subtitle: item.description,
@@ -221,7 +222,7 @@ export function BuiltinCommands() {
         commands: developer,
       },
     ];
-  }, [router, setTheme, toggle, signOut]);
+  }, [router, setTheme, toggle, signOut, items]);
 
   useRegisterGroups(groups);
   return null;

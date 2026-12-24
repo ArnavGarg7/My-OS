@@ -1,5 +1,6 @@
 import { type NextRequest } from "next/server";
 import { auth } from "@/auth";
+import { signUp } from "@/server/account";
 import { getDb } from "@/server/db";
 import { mintOneTimeToken } from "@/server/identity/mobile";
 
@@ -34,6 +35,19 @@ export async function GET(req: NextRequest): Promise<Response> {
   const challenge = new URL(req.url).searchParams.get("challenge") ?? "";
   if (!/^[A-Za-z0-9_-]{43}$/.test(challenge)) {
     return page(`<div><p>Please update the My OS app, then sign in again.</p></div>`);
+  }
+
+  // Usually a no-op: the account was made when Google signed them in. It matters when the browser was
+  // still signed in from an account that has since been deleted.
+  const account = await signUp(email).catch(() => "error" as const);
+  if (account !== "ready") {
+    return page(
+      account === "full"
+        ? `<div><p>My OS isn't taking new people right now. Please try again another day.</p></div>`
+        : account === "closed"
+          ? `<div><p>This My OS isn't open to new accounts.</p></div>`
+          : `<div><p>Couldn't set up your account. Please try again.</p></div>`,
+    );
   }
 
   let token: string;

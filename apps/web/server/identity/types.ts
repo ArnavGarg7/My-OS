@@ -4,7 +4,8 @@
  * backend must not change these types.
  */
 
-export type UserRole = "owner";
+/** The owner runs this install; members are everybody else, each with a database of their own. */
+export type UserRole = "owner" | "member";
 export type ThemePreference = "light" | "dark" | "system";
 export type TimeFormat = "12h" | "24h";
 
@@ -30,6 +31,8 @@ export interface UserPreferences {
   desktopNotificationsEnabled: boolean;
   mobileNotificationsEnabled: boolean;
   autoLaunchMorningBriefing: boolean;
+  /** Pages switched on beyond the everyday ones. Null = every page. */
+  extraPages: string[] | null;
 }
 
 /** Read-only identity facts sourced from the auth provider (not persisted). */

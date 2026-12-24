@@ -7,6 +7,7 @@ import { SIDEBAR_DEFAULT_WIDTH, SIDEBAR_RAIL_WIDTH, useShellStore } from "@/lib/
 import { SidebarBrand } from "./sidebar-brand";
 import { SidebarContent } from "./sidebar-content";
 import { SidebarProfile } from "./sidebar-profile";
+import { useNav } from "@/lib/shell/use-nav";
 import { AskAiButton } from "./ask-ai-button";
 
 /**
@@ -25,6 +26,7 @@ export function Sidebar({ hydrated }: { hydrated: boolean }) {
   const setWidth = useShellStore((state) => state.setWidth);
 
   const width = collapsed ? SIDEBAR_RAIL_WIDTH : hydrated ? storedWidth : SIDEBAR_DEFAULT_WIDTH;
+  const { isOwner } = useNav();
   const [resizing, setResizing] = useState(false);
 
   const onResizeStart = useCallback(
@@ -84,9 +86,11 @@ export function Sidebar({ hydrated }: { hydrated: boolean }) {
       </div>
 
       {/* Ask AI (search lives in the top bar) */}
-      <div className="px-2 pb-2">
-        <AskAiButton collapsed={collapsed} />
-      </div>
+      {isOwner ? (
+        <div className="px-2 pb-2">
+          <AskAiButton collapsed={collapsed} />
+        </div>
+      ) : null}
 
       <SidebarContent collapsed={collapsed} />
 

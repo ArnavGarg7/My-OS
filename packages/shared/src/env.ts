@@ -69,6 +69,20 @@ export const serverEnvSchema = z.object({
   /** Comma-separated allowlist of Google emails permitted to sign in. Single-user: just your address.
    *  Empty while MYOS_GOOGLE_AUTH is on = nobody can sign in (fail-closed). */
   MYOS_OWNER_EMAILS: z.string().optional(),
+  /**
+   * "true" lets anyone with a Google account sign up. Everyone except the owner emails above gets a
+   * separate database and never uses the owner's AI, weather or connector keys. Off by default.
+   */
+  MYOS_OPEN_SIGNUP: z.string().optional(),
+  /** The most accounts (besides the owner) this server will hold. */
+  MYOS_MAX_ACCOUNTS: z.coerce.number().int().min(0).default(50),
+  /**
+   * Access code for the Google Play review team, who can't use a Google sign-in of ours. Opens one
+   * ordinary, separate account. At least 16 characters; leave empty to switch it off.
+   */
+  MYOS_REVIEW_CODE: z.string().min(16).optional(),
+  /** Shown on the public privacy, terms and account-deletion pages. Defaults to the first owner email. */
+  MYOS_SUPPORT_EMAIL: z.string().email().optional(),
 
   // AI providers (optional). Server-side only — never exposed to the browser,
   // never logged. A provider activates only when its key is present; the Local
@@ -271,6 +285,13 @@ export function ownerEmailAllowlist(env: Pick<ServerEnv, "MYOS_OWNER_EMAILS">): 
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
+}
+
+/** May people other than the owner create an account? Only with Google sign-in, never by accident. */
+export function isOpenSignup(
+  env: Pick<ServerEnv, "MYOS_OPEN_SIGNUP" | "MYOS_GOOGLE_AUTH">,
+): boolean {
+  return env.MYOS_OPEN_SIGNUP === "true" && env.MYOS_GOOGLE_AUTH === "true";
 }
 
 /** Feature flag: is Web Push configured (VAPID keys present)? (Sprint 1.7) */

@@ -87,12 +87,14 @@ export function TodayHome() {
           <Skeleton className="h-64 w-full" />
         )}
 
-        <Link
-          href="/today/briefing"
-          className="text-fg-muted hover:text-fg text-body-s focus-visible:ring-ring inline-flex min-h-11 items-center gap-1.5 rounded-md outline-none focus-visible:ring-2"
-        >
-          See the full daily briefing <ArrowRight size={14} aria-hidden />
-        </Link>
+        {identity?.role === "owner" ? (
+          <Link
+            href="/today/briefing"
+            className="text-fg-muted hover:text-fg text-body-s focus-visible:ring-ring inline-flex min-h-11 items-center gap-1.5 rounded-md outline-none focus-visible:ring-2"
+          >
+            See the full daily briefing <ArrowRight size={14} aria-hidden />
+          </Link>
+        ) : null}
       </PageContent>
     </PageContainer>
   );

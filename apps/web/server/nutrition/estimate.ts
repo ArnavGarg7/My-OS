@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { validateStructured } from "@myos/ai/structured";
 import type { FoodCandidate } from "./food-db";
+import { mayUseOwnerKeys } from "../account/scope";
 import { getEnv } from "../env";
 
 /**
@@ -29,7 +30,7 @@ function round1(n: number): number {
 }
 
 export async function estimateFood(query: string): Promise<FoodCandidate | null> {
-  const apiKey = getEnv().GEMINI_API_KEY;
+  const apiKey = mayUseOwnerKeys() ? getEnv().GEMINI_API_KEY : undefined;
   if (!apiKey) return null;
 
   const prompt =

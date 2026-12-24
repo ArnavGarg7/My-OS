@@ -1,5 +1,6 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import type { Context } from "./context";
+import { checkLimits, runInScope } from "./account";
 import { logOperation, newRequestId, toLogError } from "@/lib/observability/logger";
 
 const t = initTRPC.context<Context>().create();
@@ -36,14 +37,18 @@ export const publicProcedure = observed;
 
 /**
  * Protected procedure (04 §5 / §9). Requires an authenticated identity; injects
- * the non-null `identity` into `ctx`. Auth is resolved through the
+ * the non-null `identity` into `ctx`, plus the database that belongs to that person. Auth is resolved through the
  * IdentityService, so this never references Clerk. Built on the observed procedure,
  * so every protected call is logged too.
  */
-export const protectedProcedure = observed.use(async ({ ctx, next }) => {
-  const identity = await ctx.getIdentity();
-  if (!identity) {
+export const protectedProcedure = observed.use(async ({ ctx, next, path, type }) => {
+  const session = await ctx.getSession();
+  if (!session) {
     throw new TRPCError({ code: "UNAUTHORIZED", message: "Sign in required." });
   }
-  return next({ ctx: { identity } });
+  const { identity, account } = session;
+  await checkLimits(account, path, type);
+  return runInScope(account, () =>
+    next({ ctx: { identity, account, db: account.handle.db, sql: account.handle.sql } }),
+  );
 });

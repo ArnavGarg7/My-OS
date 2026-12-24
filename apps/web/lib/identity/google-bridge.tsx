@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { signOut } from "next-auth/react";
 import { clearDeviceData } from "@/lib/offline/idb";
 import { isNativeApp } from "@/lib/platform/native/capacitor";
+import { PUSH_TOKEN_KEY } from "@/lib/platform/native/push-token";
 import { IdentityProvider } from "./context";
 
 /**
@@ -23,13 +24,24 @@ export function GoogleIdentityBridge({ children }: { children: ReactNode }) {
     await clearDeviceData();
     if (isNativeApp()) {
       try {
-        await fetch("/api/mobile/auth/signout", { method: "POST", credentials: "include" });
+        const pushToken = window.localStorage.getItem(PUSH_TOKEN_KEY);
+        await fetch("/api/mobile/auth/signout", {
+          method: "POST",
+          credentials: "include",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ pushToken }),
+        });
+        window.localStorage.removeItem(PUSH_TOKEN_KEY);
       } catch {
         // ignore — still navigate away below
       }
       window.location.assign("/");
       return;
     }
+    // Someone who came in with an access code has the app's cookie even in a browser.
+    await fetch("/api/mobile/auth/signout", { method: "POST", credentials: "include" }).catch(
+      () => undefined,
+    );
     await signOut({ callbackUrl: "/" });
   };
 

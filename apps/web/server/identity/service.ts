@@ -1,12 +1,12 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import type { UserPreferencesRow } from "@myos/db/schema";
-import { getDb } from "../db";
+import { findAccount, type Account } from "../account";
 import { externalAuthEnabled, isProduction, signInUrl, singleOwnerMode } from "./config";
 import { getProviderIdentity, getProviderUserId } from "./provider";
 import * as repo from "./repository";
 import type { OnboardingInput, PreferencesUpdate, ProfileUpdate } from "./schemas";
-import type { Identity, ProviderIdentity, UserPreferences } from "./types";
+import type { Identity, ProviderIdentity, UserPreferences, UserRole } from "./types";
 
 /**
  * IdentityService — the app's single doorway to "who is using My OS" (Sprint 1.5).
@@ -77,11 +77,12 @@ function toPreferences(row: UserPreferencesRow): UserPreferences {
     desktopNotificationsEnabled: row.desktopNotificationsEnabled,
     mobileNotificationsEnabled: row.mobileNotificationsEnabled,
     autoLaunchMorningBriefing: row.autoLaunchMorningBriefing,
+    extraPages: row.extraPages,
   };
 }
 
 function toIdentity(
-  params: { id: string; role: "owner"; createdAt: Date },
+  params: { id: string; role: UserRole; createdAt: Date },
   row: UserPreferencesRow,
   provider: ProviderIdentity,
 ): Identity {
@@ -98,22 +99,41 @@ function toIdentity(
   };
 }
 
-/** The current user, provisioned on first login, or null if unauthenticated. */
-export async function getCurrentUser(): Promise<Identity | null> {
+/** A signed-in person together with the account (and so the database) that is theirs. */
+export interface Session {
+  readonly identity: Identity;
+  readonly account: Account;
+}
+
+/** The current person and their account, or null when signed out or when they have no account. */
+export async function getSession(): Promise<Session | null> {
   const resolved = await resolveProvider();
   if (!resolved) return null;
+  const account = await findAccount(resolved.clerkId);
+  if (!account) return null;
 
-  const { db } = getDb();
+  const { db } = account.handle;
   const user = await repo.ensureUser(db, resolved.clerkId);
   const prefs = await repo.getPreferences(db, user.id);
-  return toIdentity(user, prefs, resolved.provider);
+  const role: UserRole = account.owner ? "owner" : "member";
+  return { identity: toIdentity({ ...user, role }, prefs, resolved.provider), account };
+}
+
+/** Like {@link getSession}, but sends a signed-out person to the sign-in page. */
+export async function requireSession(): Promise<Session> {
+  const session = await getSession();
+  if (!session) redirect(signInUrl());
+  return session;
+}
+
+/** The current user, or null if unauthenticated. */
+export async function getCurrentUser(): Promise<Identity | null> {
+  return (await getSession())?.identity ?? null;
 }
 
 /** Like {@link getCurrentUser} but redirects to sign-in when unauthenticated. */
 export async function requireUser(): Promise<Identity> {
-  const identity = await getCurrentUser();
-  if (!identity) redirect(signInUrl());
-  return identity;
+  return (await requireSession()).identity;
 }
 
 export async function getPreferences(): Promise<UserPreferences> {
@@ -122,8 +142,8 @@ export async function getPreferences(): Promise<UserPreferences> {
 }
 
 export async function updateProfile(update: ProfileUpdate): Promise<Identity> {
-  const identity = await requireUser();
-  const { db } = getDb();
+  const { identity, account } = await requireSession();
+  const { db } = account.handle;
   await repo.updatePreferences(db, identity.id, update);
   const refreshed = await getCurrentUser();
   if (!refreshed) throw new Error("Identity vanished during update");
@@ -131,15 +151,15 @@ export async function updateProfile(update: ProfileUpdate): Promise<Identity> {
 }
 
 export async function updatePreferences(update: PreferencesUpdate): Promise<UserPreferences> {
-  const identity = await requireUser();
-  const { db } = getDb();
+  const { identity, account } = await requireSession();
+  const { db } = account.handle;
   const row = await repo.updatePreferences(db, identity.id, update);
   return toPreferences(row);
 }
 
 export async function completeOnboarding(input: OnboardingInput): Promise<Identity> {
-  const identity = await requireUser();
-  const { db } = getDb();
+  const { identity, account } = await requireSession();
+  const { db } = account.handle;
   await repo.updatePreferences(db, identity.id, {
     displayName: input.displayName,
     timezone: input.timezone,

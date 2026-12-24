@@ -1,21 +1,17 @@
 import type { FetchCreateContextFnOptions } from "@trpc/server/adapters/fetch";
-import { getDb } from "./db";
-import { getCurrentUser } from "./identity";
-import type { Identity } from "./identity";
+import { getSession, type Session } from "./identity";
 
 /**
- * Per-request tRPC context (04 §5). Exposes the database handle plus a memoized
- * identity resolver. Identity is resolved lazily (via the IdentityService, which
- * wraps Clerk) so public procedures pay nothing and protected ones share one
- * lookup per request.
+ * Per-request tRPC context (04 §5). Only a memoized session resolver: there is deliberately no `db`
+ * here, because which database to use depends on who is asking. `protectedProcedure` adds the one that
+ * belongs to the signed-in person.
  */
 export function createContext(_opts?: FetchCreateContextFnOptions) {
-  const { db, sql } = getDb();
-  let identity: Promise<Identity | null> | undefined;
+  let session: Promise<Session | null> | undefined;
+  const resolve = () => (session ??= getSession());
   return {
-    db,
-    sql,
-    getIdentity: () => (identity ??= getCurrentUser()),
+    getSession: resolve,
+    getIdentity: async () => (await resolve())?.identity ?? null,
   };
 }
 
