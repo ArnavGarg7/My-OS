@@ -16,6 +16,7 @@ All notable changes to My OS are documented here. The format follows
 - Delete my account, in the app and at `/delete-account`. Public privacy policy and terms.
 - An access code for Google's review team (`MYOS_REVIEW_CODE`).
 - Android: offline screen with Try again, back button, room for the Android 15 system bars, notification icon.
+- `scripts/ops/set-encryption-key.sh` gives a server its own encryption key and re-locks saved entries with it.
 - `scripts/ops/open-signup.sh` opens sign-up in one step.
 - Play Store guide, listing text and pictures in `docs/play-store`.
 - One simple Today page: add box ("call mom tomorrow 6pm", "drank 500ml water", "spent 250 on lunch"),

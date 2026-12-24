@@ -4,9 +4,10 @@
 #   git pull && bash scripts/ops/open-signup.sh
 #
 # 1. Stops, changing nothing, if this server isn't ready for other people's data.
-# 2. Adds the sign-up switch to .env (a copy is kept as .env.before-signup).
-# 3. Runs the normal update (backup, build, migrate, restart, health check).
-# 4. Checks that new accounts can really be made.
+# 2. Gives the server its own encryption key, if it has none (scripts/ops/set-encryption-key.sh).
+# 3. Adds the sign-up switch to .env (a copy is kept as .env.before-signup).
+# 4. Runs the normal update (backup, build, migrate, restart, health check).
+# 5. Checks that new accounts can really be made.
 # Safe to run again.
 #
 # With --review-code it also makes a sign-in code for Google's Play Store reviewers and prints it.
@@ -38,12 +39,14 @@ put() {
 }
 
 [ -f "$ENV_FILE" ] || stop "there is no $ENV_FILE here. Run this in the My OS folder on the server."
-[ -n "$(value MYOS_DATA_ENCRYPTION_KEY)" ] \
-  || stop "MYOS_DATA_ENCRYPTION_KEY is empty. Don't add one by hand: existing journals would become unreadable."
 [ "$(value MYOS_GOOGLE_AUTH)" = "true" ] || stop "Google sign-in is off (MYOS_GOOGLE_AUTH)."
 [ -n "$(value AUTH_SECRET)" ] || stop "AUTH_SECRET is empty."
 [ -n "$(value MYOS_OWNER_EMAILS)" ] \
   || stop "MYOS_OWNER_EMAILS is empty, so the app couldn't tell which account is yours."
+if [ -z "$(value MYOS_DATA_ENCRYPTION_KEY)" ]; then
+  echo "[sign-up] this server has no encryption key of its own yet, so that comes first"
+  bash scripts/ops/set-encryption-key.sh
+fi
 echo "[sign-up] this server is ready"
 
 cp -p "$ENV_FILE" "$ENV_FILE.before-signup"
