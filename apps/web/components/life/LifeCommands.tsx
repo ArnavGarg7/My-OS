@@ -17,13 +17,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useRegisterGroups, type CommandGroup } from "@/lib/command-center";
-import { useNav } from "@/lib/shell/use-nav";
 
 /** Life command group (Sprint 4.2). Registration only. Mount once. */
 export function LifeCommands() {
   const router = useRouter();
-  // The tab behind these is the owner's only.
-  const { isOwner } = useNav();
 
   const groups = useMemo<CommandGroup[]>(() => {
     const go = () => router.push("/life");
@@ -58,10 +55,10 @@ export function LifeCommands() {
           cmd("open-recovery", "Open Recovery", HeartPulse, ["recovery", "readiness"]),
           cmd("personal-review", "Open Personal Review", Sparkles, ["review"]),
           cmd("growth", "Open Growth Dashboard", Target, ["growth", "vision"]),
-        ].filter((c) => isOwner || !/medication/.test(c.id)),
+        ],
       },
     ];
-  }, [router, isOwner]);
+  }, [router]);
 
   useRegisterGroups(groups);
   return null;

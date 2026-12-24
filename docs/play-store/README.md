@@ -1,5 +1,9 @@
 # Putting My OS on the Play Store
 
+Not needed to share the app: anyone can already use it at <https://myosarnav.duckdns.org> after steps 1 and 2.
+Before sending it to Google, make the **Medicines & doctor** tab (`/life`) and **Investments** tab
+(`/resources`) owner-only, because Google limits medical and financial apps to companies.
+
 Work from top to bottom. Texts to paste are in [`listing.md`](listing.md), pictures in [`assets/`](assets).
 
 ## 1. Open the server to other people
@@ -7,10 +11,10 @@ Work from top to bottom. Texts to paste are in [`listing.md`](listing.md), pictu
 On the server, in the My OS folder:
 
 ```bash
-git pull && bash scripts/ops/open-signup.sh
+git pull && bash scripts/ops/open-signup.sh --review-code
 ```
 
-It checks the server is ready, makes your review code, updates the app and tests the code. If something is
+It checks the server is ready, makes your review code, updates the app and checks that accounts can be made. If something is
 missing it stops and changes nothing. Keep the review code it prints: Google's form needs it.
 
 Test it: open <https://myosarnav.duckdns.org/sign-in> in a private window, choose "I have an access code",

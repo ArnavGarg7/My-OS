@@ -66,7 +66,7 @@ function open(databaseName: string): DbHandle {
     const url = getEnv().DATABASE_URL;
     if (!isAccountDatabase(url, databaseName)) throw new Error("Not an account database");
     // Few connections, closed soon after use: many accounts share one small Postgres.
-    handle = createDb(urlForDatabase(url, databaseName), { max: 3, idleTimeout: 20 });
+    handle = createDb(urlForDatabase(url, databaseName), { max: 3, idleTimeout: 5 });
     pools.set(databaseName, handle);
   }
   return handle;

@@ -75,7 +75,7 @@ export const serverEnvSchema = z.object({
    */
   MYOS_OPEN_SIGNUP: z.string().optional(),
   /** The most accounts (besides the owner) this server will hold. */
-  MYOS_MAX_ACCOUNTS: z.coerce.number().int().min(0).default(50),
+  MYOS_MAX_ACCOUNTS: z.coerce.number().int().min(0).default(200),
   /**
    * Access code for the Google Play review team, who can't use a Google sign-in of ours. Opens one
    * ordinary, separate account. At least 16 characters; leave empty to switch it off.
