@@ -1,117 +1,232 @@
 "use client";
 
-import { Badge, Card, Text } from "@myos/ui";
+import { useState } from "react";
+import { Badge, Button, Card, Field, Input, Text } from "@myos/ui";
 import { PageContainer, PageContent, PageHeader, PageLoading } from "@/components/framework";
-import { trpc } from "@/lib/trpc/client";
+import { useIdentity } from "@/lib/identity";
+import { trpc, type RouterInputs } from "@/lib/trpc/client";
+
+type KeyName = RouterInputs["assistant"]["addKey"]["name"];
+
+interface Service {
+  name: KeyName;
+  label: string;
+  company: string;
+  blurb: string;
+  getKey: string;
+}
+
+const AI_SERVICES: Service[] = [
+  {
+    name: "gemini",
+    label: "Gemini",
+    company: "Google",
+    blurb: "Chat, reading a timetable photo, and estimating food. A good first choice.",
+    getKey: "https://aistudio.google.com/apikey",
+  },
+  {
+    name: "groq",
+    label: "Groq",
+    company: "Groq",
+    blurb: "Chat, with very quick answers.",
+    getKey: "https://console.groq.com/keys",
+  },
+  {
+    name: "openai",
+    label: "OpenAI",
+    company: "OpenAI",
+    blurb: "Chat.",
+    getKey: "https://platform.openai.com/api-keys",
+  },
+  {
+    name: "anthropic",
+    label: "Claude",
+    company: "Anthropic",
+    blurb: "Chat.",
+    getKey: "https://console.anthropic.com/settings/keys",
+  },
+];
 
 /**
- * AI Settings + Provider Dashboard (Sprint 5.3). The owner-facing view of the AI layer: which
- * providers are configured and healthy, and how credentials are set up. API keys are read server-side from env and NEVER returned here — this page only shows
- * configured/health status. The Local provider is always the offline fallback, so everything works
- * with no keys at all.
+ * AI Settings: people add their own keys here. A key is checked with its service, stored encrypted, and
+ * never comes back to this page; only its last four characters do.
  */
 export function AiSettings() {
+  const { identity } = useIdentity();
+  const keys = trpc.assistant.keys.useQuery();
   const providers = trpc.assistant.providers.useQuery();
+  const isOwner = identity?.role === "owner";
 
-  if (providers.isLoading) return <PageLoading />;
+  if (keys.isLoading) return <PageLoading />;
+  const hint = (name: KeyName) => keys.data?.find((k) => k.name === name)?.hint ?? null;
+  const status = (name: KeyName) => providers.data?.find((p) => p.provider === name);
 
   return (
     <PageContainer>
-      <PageHeader title="AI Settings" description="Which AI answers you, and how to add one." />
+      <PageHeader
+        title="AI Settings"
+        description="Add a key from an AI company to switch on Ask AI. Everything else works without one."
+      />
       <PageContent>
-        <div className="flex flex-col gap-5">
-          <ProviderDashboard providers={providers.data ?? []} />
-          <Spending />
-          <CredentialSetup />
+        <div className="flex max-w-2xl flex-col gap-5">
+          <Card className="flex flex-col gap-2 p-5">
+            <Text variant="heading-s">Your AI keys</Text>
+            <Text variant="body-s" className="text-fg-muted">
+              One is enough. The company you pick bills you directly for what you use, so check
+              their prices and set a limit with them.
+            </Text>
+            <div className="divide-border flex flex-col divide-y">
+              {AI_SERVICES.map((service) => (
+                <KeyRow
+                  key={service.name}
+                  service={service}
+                  hint={hint(service.name)}
+                  fromServer={isOwner && (status(service.name)?.configured ?? false)}
+                  trouble={
+                    status(service.name)?.configured === true &&
+                    status(service.name)?.state !== "healthy"
+                  }
+                />
+              ))}
+            </div>
+          </Card>
+
+          <Card className="flex flex-col gap-2 p-5">
+            <Text variant="heading-s">What the AI gets</Text>
+            <Text variant="body-s" className="text-fg-muted">
+              When you use Ask AI, your message, the recent chat, and your open tasks, coming
+              events, habits and goals go to the company whose key you added. So does a command in
+              the Add box that the app can&rsquo;t work out itself. With a Gemini key, so do a
+              timetable photo you upload and a food the app can&rsquo;t find. Your journal, health,
+              money, notes and vault are never sent.
+            </Text>
+            <Text variant="body-s" className="text-fg-muted">
+              Your key is stored encrypted and used only for you. Remove it at any time.
+            </Text>
+          </Card>
         </div>
       </PageContent>
     </PageContainer>
   );
 }
 
-const STATE_VARIANT: Record<string, "success" | "warning" | "neutral"> = {
-  healthy: "success",
-  degraded: "warning",
-  unavailable: "neutral",
-};
+function KeyRow({
+  service,
+  hint,
+  fromServer,
+  trouble,
+}: {
+  service: Service;
+  hint: string | null;
+  /** On through the server's own key (the owner only). */
+  fromServer: boolean;
+  trouble: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState("");
+  const { refresh } = useIdentity();
+  const utils = trpc.useUtils();
+  const changed = () => {
+    void utils.assistant.invalidate();
+    refresh();
+  };
+  const add = trpc.assistant.addKey.useMutation({
+    onSuccess: (res) => {
+      if (!res.ok) return;
+      setValue("");
+      setOpen(false);
+      changed();
+    },
+  });
+  const remove = trpc.assistant.removeKey.useMutation({ onSuccess: changed });
+  const error =
+    add.data && !add.data.ok
+      ? add.data.error
+      : add.error
+        ? "That doesn't look like a key. Check you copied all of it."
+        : null;
 
-const STATE_LABEL: Record<string, string> = {
-  healthy: "On",
-  degraded: "Having trouble",
-  unavailable: "Not answering",
-};
-
-const PROVIDER_NAME: Record<string, string> = {
-  local: "Built in (no key needed)",
-  anthropic: "Claude",
-  openai: "OpenAI",
-  gemini: "Gemini",
-  groq: "Groq",
-};
-
-type ProviderRow = {
-  provider: string;
-  configured: boolean;
-  state: string;
-  detail: string;
-};
-
-function ProviderDashboard({ providers }: { providers: ProviderRow[] }) {
   return (
-    <Card className="flex flex-col gap-3 p-5">
-      <Text variant="heading-s">Which AI is on</Text>
-      <Text variant="body-s" className="text-fg-muted">
-        Any of these works. One switches on by itself once its key is on the server. With none, the
-        app still works, with simpler built-in answers.
-      </Text>
-      <div className="divide-border flex flex-col divide-y">
-        {providers.map((p) => (
-          <div key={p.provider} className="flex items-center justify-between py-3">
-            <div className="flex flex-col">
-              <Text variant="body-m">{PROVIDER_NAME[p.provider] ?? p.provider}</Text>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge variant={p.configured ? (STATE_VARIANT[p.state] ?? "neutral") : "neutral"}>
-                {p.configured ? (STATE_LABEL[p.state] ?? p.state) : "No key"}
-              </Badge>
-            </div>
-          </div>
-        ))}
+    <div className="flex flex-col gap-3 py-3">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col">
+          <Text variant="body-m">{service.label}</Text>
+          <Text variant="body-s" className="text-fg-muted">
+            {hint ? `Your key ending ${hint}` : service.blurb}
+          </Text>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {hint || fromServer ? (
+            <Badge variant={trouble ? "warning" : "success"}>
+              {trouble ? "Having trouble" : hint ? "On" : "On (server key)"}
+            </Badge>
+          ) : null}
+          {hint ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              loading={remove.isPending}
+              onClick={() => remove.mutate({ name: service.name })}
+              aria-label={`Remove ${service.label} key`}
+            >
+              Remove
+            </Button>
+          ) : (
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-expanded={open}
+              aria-label={`${open ? "Close" : "Add"} ${service.label} key`}
+              onClick={() => {
+                add.reset();
+                setValue("");
+                setOpen((o) => !o);
+              }}
+            >
+              {open ? "Close" : "Add key"}
+            </Button>
+          )}
+        </div>
       </div>
-    </Card>
-  );
-}
-
-function Spending() {
-  return (
-    <Card className="flex flex-col gap-3 p-5">
-      <Text variant="heading-s">What it costs</Text>
-      <Text variant="body-s" className="text-fg-muted">
-        The AI company bills you directly for what you use. This app doesn&rsquo;t cap it, so set a
-        monthly limit in your account with them. The AI asks before it changes anything here.
-      </Text>
-    </Card>
-  );
-}
-
-function CredentialSetup() {
-  return (
-    <Card className="flex flex-col gap-3 p-5">
-      <Text variant="heading-s">Adding a key</Text>
-      <Text variant="body-s" className="text-fg-muted">
-        Put it in the <code className="bg-elevated rounded px-1">.env</code> file on the server and
-        restart the app. Keys never reach the browser.
-      </Text>
-      <pre className="bg-elevated border-border overflow-x-auto rounded border p-3 text-xs">
-        {`# .env  (never commit this file)
-ANTHROPIC_API_KEY=...
-GEMINI_API_KEY=...
-GROQ_API_KEY=...
-OPENAI_API_KEY=...
-
-# used to encrypt any credentials stored server-side
-MYOS_AI_CREDENTIALS_SECRET=...`}
-      </pre>
-    </Card>
+      {open && !hint ? (
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (value.trim()) add.mutate({ name: service.name, key: value });
+          }}
+        >
+          <Text variant="body-s" className="text-fg-muted">
+            <a
+              href={service.getKey}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-fg underline"
+            >
+              Get a key from {service.company}
+            </a>
+            , copy it, and paste it here.
+          </Text>
+          <Field label={`${service.label} key`} {...(error ? { error } : {})}>
+            <Input
+              type="password"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </Field>
+          <Button
+            type="submit"
+            size="sm"
+            className="self-start"
+            loading={add.isPending}
+            disabled={!value.trim()}
+          >
+            Check and save
+          </Button>
+        </form>
+      ) : null}
+    </div>
   );
 }

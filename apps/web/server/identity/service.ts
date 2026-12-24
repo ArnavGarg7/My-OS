@@ -1,7 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import type { UserPreferencesRow } from "@myos/db/schema";
-import { findAccount, type Account } from "../account";
+import { findAccount, loadKeys, type Account } from "../account";
 import { externalAuthEnabled, isProduction, signInUrl, singleOwnerMode } from "./config";
 import { getProviderIdentity, getProviderUserId } from "./provider";
 import * as repo from "./repository";
@@ -85,6 +85,7 @@ function toIdentity(
   params: { id: string; role: UserRole; createdAt: Date },
   row: UserPreferencesRow,
   provider: ProviderIdentity,
+  hasAi: boolean,
 ): Identity {
   return {
     id: params.id,
@@ -95,6 +96,7 @@ function toIdentity(
     lastLoginAt: provider.lastLoginAt,
     createdAt: params.createdAt.toISOString(),
     isOnboarded: row.onboardedAt !== null,
+    hasAi,
     preferences: toPreferences(row),
   };
 }
@@ -116,7 +118,8 @@ export async function getSession(): Promise<Session | null> {
   const user = await repo.ensureUser(db, resolved.clerkId);
   const prefs = await repo.getPreferences(db, user.id);
   const role: UserRole = account.owner ? "owner" : "member";
-  return { identity: toIdentity({ ...user, role }, prefs, resolved.provider), account };
+  const hasAi = account.owner || Object.keys(await loadKeys(account)).length > 0;
+  return { identity: toIdentity({ ...user, role }, prefs, resolved.provider, hasAi), account };
 }
 
 /** Like {@link getSession}, but sends a signed-out person to the sign-in page. */

@@ -26,7 +26,7 @@ export function Sidebar({ hydrated }: { hydrated: boolean }) {
   const setWidth = useShellStore((state) => state.setWidth);
 
   const width = collapsed ? SIDEBAR_RAIL_WIDTH : hydrated ? storedWidth : SIDEBAR_DEFAULT_WIDTH;
-  const { isOwner } = useNav();
+  const { hasAi } = useNav();
   const [resizing, setResizing] = useState(false);
 
   const onResizeStart = useCallback(
@@ -86,7 +86,7 @@ export function Sidebar({ hydrated }: { hydrated: boolean }) {
       </div>
 
       {/* Ask AI (search lives in the top bar) */}
-      {isOwner ? (
+      {hasAi ? (
         <div className="px-2 pb-2">
           <AskAiButton collapsed={collapsed} />
         </div>

@@ -19,32 +19,26 @@ export const START_PAGES = [
 ];
 
 /** Always there, under "More". */
-const SYSTEM_PAGES = ["/settings", "/notifications", "/privacy"];
+const SYSTEM_PAGES = ["/settings", "/ai/settings", "/notifications", "/privacy"];
 
-const OWNER_PAGES = new Set([
-  "/ai",
-  "/ai/settings",
-  "/adaptation",
-  "/autopilot",
-  "/chief",
-  "/collaboration",
-  "/command-center",
-  "/connectors",
-  "/life", // Medicines: Google Play treats these as a medical feature.
-  "/orchestration",
-  "/prediction",
-  "/resources", // Investments: likewise for financial ones.
-  "/signals",
-  "/vault",
-]);
+/** Linking outside accounts needs the owner's approved apps; the console is about running the server. */
+const OWNER_PAGES = new Set(["/ai", "/connectors"]);
 
 type Viewer = Pick<Identity, "role" | "preferences"> | null;
+
+/** Where a page holds less for members than for the owner, so it needs its own description. */
+const MEMBER_DESCRIPTIONS: Record<string, string> = {
+  "/life": "Routines, workouts, body measurements and a vision board.",
+};
 
 /** Pages that can be switched on and off in Settings. */
 export const OPTIONAL_PAGES: NavItem[] = NAV_ITEMS.filter(
   ({ href }) =>
     !START_PAGES.includes(href) && !SYSTEM_PAGES.includes(href) && !OWNER_PAGES.has(href),
-);
+).map((item) => ({ ...item, description: MEMBER_DESCRIPTIONS[item.href] ?? item.description }));
+
+/** More switched-on pages than this get the owner's grouped menu instead of one long list. */
+const SHORT_MENU_MAX = 8;
 
 export const seesEverything = (viewer: Viewer) =>
   viewer?.role === "owner" && viewer.preferences.extraPages === null;
@@ -68,6 +62,15 @@ export function navFor(viewer: Viewer): VisibleNav {
   const chosen = OPTIONAL_PAGES.filter((item) => extra.includes(item.href));
   const everyday = pick(START_PAGES);
   const system = pick(SYSTEM_PAGES);
+  const items = [...everyday, ...chosen, ...system];
+  if (chosen.length > SHORT_MENU_MAX) {
+    const rest = new Map([...chosen, ...system].map((item) => [item.href, item]));
+    const more = NAV_SECTIONS.map((section) => ({
+      ...section,
+      items: section.items.flatMap((item) => rest.get(item.href) ?? []),
+    })).filter((section) => section.items.length > 0);
+    return { everyday, more, items, short: false };
+  }
   return {
     everyday,
     more: [
@@ -76,7 +79,7 @@ export function navFor(viewer: Viewer): VisibleNav {
         : []),
       { label: "System", blurb: "Settings and reminders.", items: system },
     ],
-    items: [...everyday, ...chosen, ...system],
+    items,
     short: viewer !== null,
   };
 }
@@ -84,7 +87,6 @@ export function navFor(viewer: Viewer): VisibleNav {
 /** Is this address one of the owner-only pages for this person? Pages merely switched off still open. */
 export function isOffLimits(viewer: Viewer, pathname: string): boolean {
   if (!viewer || viewer.role === "owner") return false;
-  if (pathname.startsWith("/today/briefing")) return true;
   const active = resolveActive(pathname);
   return active !== null && OWNER_PAGES.has(active.item.href);
 }

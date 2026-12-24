@@ -37,6 +37,7 @@ vi.mock("./provider", () => ({
 }));
 vi.mock("../account", () => ({
   findAccount: (id: string) => h.findAccount(id),
+  loadKeys: async () => ({}),
 }));
 vi.mock("./repository", () => ({
   ensureUser: (...a: unknown[]) => h.ensureUser(...a),

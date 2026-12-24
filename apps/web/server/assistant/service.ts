@@ -9,11 +9,13 @@ import {
 import { parseIntent, type Intent } from "@myos/core/interaction";
 import type { AssistantProposal, AssistantTurn } from "@myos/ai/assistant";
 import { whenLabel } from "../interaction/service";
+import { KeysUnavailableError, saveKey, savedKeys, type Account, type KeyName } from "../account";
+import { supportEmail } from "../account/support";
 import { askAi } from "./ask";
 import { getAiEngine } from "../ai/engine";
 import { assistantPolicyInputs, getAssistantRegistry } from "./engine";
 import { ASSISTANT_GRANTS, buildToolRegistry } from "./tool-handlers";
-import { configuredProviders } from "./providers";
+import { checkAiKey, configuredProviders } from "./providers";
 import {
   conversationHistory,
   listConversations,
@@ -167,7 +169,35 @@ export async function providers() {
 
 /** assistant.settings — the AI settings + which providers are configured (keys never returned). */
 export function settings() {
-  return { settings: defaultAiSettings(), configured: configuredProviders() };
+  return {
+    settings: defaultAiSettings(),
+    configured: configuredProviders(),
+    supportEmail: supportEmail(),
+  };
+}
+
+/** assistant.keys — the keys this person added: which service, and the last four characters. */
+export function keys(account: Account) {
+  return savedKeys(account);
+}
+
+/** assistant.addKey — try the key with its own service first, then store it encrypted. */
+export async function addKey(account: Account, name: KeyName, key: string) {
+  const works = await checkAiKey(name, key).catch(() => null);
+  if (works === null)
+    return {
+      ok: false as const,
+      error: "Couldn't check the key right now. Try again in a minute.",
+    };
+  if (!works)
+    return { ok: false as const, error: "That key didn't work. Check you copied all of it." };
+  try {
+    await saveKey(account, name, key);
+  } catch (error) {
+    if (error instanceof KeysUnavailableError) return { ok: false as const, error: error.message };
+    throw error;
+  }
+  return { ok: true as const };
 }
 
 /** assistant.feedback — record feedback on an assistant message. */

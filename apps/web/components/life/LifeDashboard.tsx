@@ -2,6 +2,7 @@
 
 import { Badge, PageHeader, Text } from "@myos/ui";
 import { PageContainer, PageLoading, PageTabs, QuickStats } from "@/components/framework";
+import { useNav } from "@/lib/shell/use-nav";
 import { useLife } from "./use-life";
 import { RoutinesPanel } from "./RoutinesPanel";
 import { MedicationTracker } from "./MedicationTracker";
@@ -15,9 +16,15 @@ import { DoctorAppointments } from "./DoctorAppointments";
 import { PersonalGrowth } from "./PersonalGrowth";
 import { RECOMMENDATION_BADGE, RECOMMENDATION_LABEL, ReadinessIcon } from "./life-icons";
 
-/** Routines & care (/life). Habits are not here: they have their own page. */
+/**
+ * Routines & care (/life). The medicines tab is the owner's only: Google Play counts a medicine tracker as
+ * a medical app, which a personal developer account may not publish.
+ *
+ * Habits are not here: they have their own page.
+ */
 export function LifeDashboard() {
   const life = useLife();
+  const { isOwner } = useNav();
 
   if (life.isLoading && life.habits.length === 0 && !life.summary) {
     return <PageLoading label="Opening your routines…" />;
@@ -29,7 +36,11 @@ export function LifeDashboard() {
     <PageContainer aurora>
       <PageHeader
         title="Routines & care"
-        description="Routines, medicines, workouts, appointments and your vision board."
+        description={
+          isOwner
+            ? "Routines, medicines, workouts, appointments and your vision board."
+            : "Routines, workouts, body measurements and your vision board."
+        }
       />
 
       {r ? (
@@ -60,7 +71,7 @@ export function LifeDashboard() {
         <QuickStats
           items={[
             { label: "Routines", value: life.portfolio.activeRoutines },
-            { label: "Medicines", value: life.portfolio.activeMedications },
+            ...(isOwner ? [{ label: "Medicines", value: life.portfolio.activeMedications }] : []),
             { label: "Workouts this week", value: life.portfolio.workoutsThisWeek },
             { label: "Vision board", value: life.portfolio.visionItems },
           ]}
@@ -85,26 +96,33 @@ export function LifeDashboard() {
               </>
             ),
           },
-          {
-            value: "health",
-            label: "Medicines & doctor",
-            content: (
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <MedicationTracker
-                  medications={life.medications}
-                  onAdd={life.createMedication}
-                  onLog={life.logMedication}
-                />
-                <SupplementTracker supplements={life.supplements} onAdd={life.createSupplement} />
-                <InjuryLog injuries={life.injuries} onAdd={life.createInjury} />
-                <DoctorAppointments
-                  appointments={life.appointments}
-                  onAdd={life.createAppointment}
-                  onComplete={life.completeAppointment}
-                />
-              </div>
-            ),
-          },
+          ...(isOwner
+            ? [
+                {
+                  value: "health",
+                  label: "Medicines & doctor",
+                  content: (
+                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                      <MedicationTracker
+                        medications={life.medications}
+                        onAdd={life.createMedication}
+                        onLog={life.logMedication}
+                      />
+                      <SupplementTracker
+                        supplements={life.supplements}
+                        onAdd={life.createSupplement}
+                      />
+                      <InjuryLog injuries={life.injuries} onAdd={life.createInjury} />
+                      <DoctorAppointments
+                        appointments={life.appointments}
+                        onAdd={life.createAppointment}
+                        onComplete={life.completeAppointment}
+                      />
+                    </div>
+                  ),
+                },
+              ]
+            : []),
           {
             value: "body",
             label: "Body",

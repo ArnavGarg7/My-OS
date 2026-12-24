@@ -87,7 +87,7 @@ export function TodayHome() {
           <Skeleton className="h-64 w-full" />
         )}
 
-        {identity?.role === "owner" ? (
+        {identity?.role === "owner" || identity?.preferences.extraPages?.includes("/dashboard") ? (
           <Link
             href="/today/briefing"
             className="text-fg-muted hover:text-fg text-body-s focus-visible:ring-ring inline-flex min-h-11 items-center gap-1.5 rounded-md outline-none focus-visible:ring-2"

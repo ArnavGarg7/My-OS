@@ -14,6 +14,7 @@ import { isGoogleAuthConfigured, isOpenSignup, ownerEmailAllowlist } from "@myos
 import { getDb } from "../db";
 import { getEnv } from "../env";
 import { ensureUser, updatePreferences } from "../identity/repository";
+import { forgetKeys } from "./keys";
 import type { AccountScope } from "./scope";
 
 /**
@@ -175,6 +176,7 @@ export async function deleteAccount(account: Account): Promise<void> {
     await db.delete(mobileAuthTokens).where(eq(mobileAuthTokens.email, email));
     await db.delete(memberAccounts).where(eq(memberAccounts.id, row.id));
     state().known.delete(email);
+    forgetKeys(row.id);
   });
 }
 

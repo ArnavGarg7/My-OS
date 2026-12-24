@@ -1,6 +1,6 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import type { Context } from "./context";
-import { checkLimits, runInScope } from "./account";
+import { checkLimits, loadKeys, runInScope } from "./account";
 import { logOperation, newRequestId, toLogError } from "@/lib/observability/logger";
 
 const t = initTRPC.context<Context>().create();
@@ -48,7 +48,8 @@ export const protectedProcedure = observed.use(async ({ ctx, next, path, type })
   }
   const { identity, account } = session;
   await checkLimits(account, path, type);
-  return runInScope(account, () =>
+  const keys = await loadKeys(account);
+  return runInScope({ key: account.key, owner: account.owner, keys }, () =>
     next({ ctx: { identity, account, db: account.handle.db, sql: account.handle.sql } }),
   );
 });

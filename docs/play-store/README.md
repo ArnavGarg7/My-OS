@@ -4,18 +4,14 @@ Work from top to bottom. Texts to paste are in [`listing.md`](listing.md), pictu
 
 ## 1. Open the server to other people
 
-On the server, add these lines to `.env` (make your own code with `openssl rand -hex 12`):
+On the server, in the My OS folder:
 
 ```bash
-MYOS_OPEN_SIGNUP=true
-MYOS_REVIEW_CODE=<the code you generated>
+git pull && bash scripts/ops/open-signup.sh
 ```
 
-Check that `MYOS_DATA_ENCRYPTION_KEY` in the same file isn't empty. If it is empty, don't just add one (your
-existing journal would become unreadable); it needs a small conversion first. Until then don't open sign-up: journals and notes would be locked with a key that is public in this repository.
-
-Then run `scripts/ops/update.sh`. It backs up first, then creates the empty database new accounts are copied
-from.
+It checks the server is ready, makes your review code, updates the app and tests the code. If something is
+missing it stops and changes nothing. Keep the review code it prints: Google's form needs it.
 
 Test it: open <https://myosarnav.duckdns.org/sign-in> in a private window, choose "I have an access code",
 and enter your code. You should land in an empty app, not in your own.
@@ -62,31 +58,35 @@ developer name and a contact email will be public.
 
 **Create app**: name `My OS: Daily Planner`, App, Free. Then **App content**, with these answers:
 
-| Form | Answer |
-| --- | --- |
-| Privacy policy | `https://myosarnav.duckdns.org/privacy-policy` |
-| Ads | No |
-| App access | Some parts are restricted. Instructions are in `listing.md`; paste your review code there. |
-| Content rating | Productivity/utility; answer No to violence, gambling, chat with strangers and so on |
-| Target audience | 13–15, 16–17, 18 and over. Nothing under 13. |
-| Health apps | Activity and fitness; Nutrition and weight management; Sleep management. Nothing medical. |
-| Financial features | None of the listed services: it's a notebook for spending, with no banking, loans or payments |
-| Government app, News app | No |
-| Advertising ID | No |
+| Form                     | Answer                                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------- |
+| Privacy policy           | `https://myosarnav.duckdns.org/privacy-policy`                                                  |
+| Ads                      | No                                                                                              |
+| App access               | Some parts are restricted. Instructions are in `listing.md`; paste your review code there.      |
+| Content rating           | Productivity/utility; answer No to violence, gambling, chat with strangers and so on            |
+| Target audience          | 13–15, 16–17, 18 and over. Nothing under 13.                                                    |
+| Health apps              | Activity and fitness; Nutrition and weight management; Sleep management. Nothing medical.       |
+| Financial features       | None of the listed services: it's a notebook for spending, with no banking, loans or payments   |
+| AI-generated content     | Yes, an optional chat that works only with the person's own AI key. Answers have a Report link. |
+| Government app, News app | No                                                                                              |
+| Advertising ID           | No                                                                                              |
 
 **Data safety**: collects data, yes. Encrypted while sent, yes. People can ask for deletion, yes:
-`https://myosarnav.duckdns.org/delete-account`. Nothing is shared.
+`https://myosarnav.duckdns.org/delete-account`. Nothing is
+shared: the only data that leaves is what a person sends to an AI company with their own key, after the app
+has told them what goes.
 
-| Collected | Why | Required? |
-| --- | --- | --- |
-| Email address, user ID | Account, app functionality | Required |
-| Name | App functionality | Required (any name) |
-| Health info, fitness info | App functionality | Optional |
-| Other financial info | App functionality | Optional |
-| Calendar events | App functionality | Optional |
-| Other user-generated content | App functionality | Optional |
-| App interactions, diagnostics (the short server logs) | App functionality | Required |
-| Device or other IDs (notification token) | App functionality | Optional |
+| Collected                                             | Why                        | Required?           |
+| ----------------------------------------------------- | -------------------------- | ------------------- |
+| Email address, user ID                                | Account, app functionality | Required            |
+| Name                                                  | App functionality          | Required (any name) |
+| Health info, fitness info                             | App functionality          | Optional            |
+| Other financial info                                  | App functionality          | Optional            |
+| Calendar events                                       | App functionality          | Optional            |
+| Other user-generated content                          | App functionality          | Optional            |
+| App interactions, diagnostics (the short server logs) | App functionality          | Required            |
+| Other in-app messages (Ask AI chat)                   | App functionality          | Optional            |
+| Device or other IDs (notification token)              | App functionality          | Optional            |
 
 Then **Store listing** with the texts and pictures.
 

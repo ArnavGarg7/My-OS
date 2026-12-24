@@ -12,7 +12,7 @@ import * as lifeSummary from "../life/summary";
 import * as taskService from "../task/service";
 import { intentSchema } from "../interaction/router";
 import { whenLabel } from "../interaction/service";
-import { createEnvProviders } from "./providers";
+import { createProviders } from "./providers";
 
 /**
  * The real conversation. Sends the question plus a small, bounded snapshot of the day to the first AI
@@ -142,7 +142,7 @@ export async function askAi(
   history: ConversationMessage[],
   message: string,
   now = new Date(),
-  clients: Partial<Record<string, CloudClient>> = createEnvProviders() as Partial<
+  clients: Partial<Record<string, CloudClient>> = createProviders() as Partial<
     Record<string, CloudClient>
   >,
 ): Promise<AskResult | null> {

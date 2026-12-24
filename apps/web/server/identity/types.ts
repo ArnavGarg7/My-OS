@@ -53,6 +53,8 @@ export interface Identity {
   lastLoginAt: string | null;
   createdAt: string;
   isOnboarded: boolean;
+  /** Can Ask AI answer them? The owner always has it; others once they add a key of their own. */
+  hasAi: boolean;
   preferences: UserPreferences;
 }
 

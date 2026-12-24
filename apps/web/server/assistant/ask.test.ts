@@ -27,7 +27,7 @@ vi.mock("../calendar/service", () => ({ list: vi.fn(async () => []) }));
 vi.mock("../goal/service", () => ({ list: vi.fn(async () => []) }));
 vi.mock("../life/summary", () => ({ checklist: vi.fn(async () => null) }));
 vi.mock("../interaction/service", () => ({ whenLabel: (iso: string) => iso }));
-vi.mock("./providers", () => ({ createEnvProviders: () => ({}) }));
+vi.mock("./providers", () => ({ createProviders: () => ({}) }));
 
 import { askAi, readAnswer } from "./ask";
 

@@ -14,7 +14,7 @@ export function MobileNav() {
   const open = useShellStore((state) => state.mobileNavOpen);
   const setOpen = useShellStore((state) => state.setMobileNavOpen);
   const pathname = usePathname();
-  const { isOwner } = useNav();
+  const { hasAi } = useNav();
 
   useEffect(() => {
     setOpen(false);
@@ -27,7 +27,7 @@ export function MobileNav() {
           <DrawerTitle className="sr-only">My OS navigation</DrawerTitle>
           <SidebarBrand />
         </div>
-        {isOwner ? (
+        {hasAi ? (
           <div className="px-2 pb-2">
             <AskAiButton onNavigate={() => setOpen(false)} />
           </div>
