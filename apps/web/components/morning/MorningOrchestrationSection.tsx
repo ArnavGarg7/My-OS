@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Workflow } from "lucide-react";
 import { Badge, Text } from "@myos/ui";
 import { trpc } from "@/lib/trpc/client";
@@ -40,9 +39,6 @@ export function MorningOrchestrationSection() {
           ) : null}
         </div>
       ) : null}
-      <Link href="/orchestration" className="text-accent text-sm hover:underline">
-        Open orchestration →
-      </Link>
     </div>
   );
 }

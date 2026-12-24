@@ -1,5 +1,12 @@
 import type { Identity } from "@/server/identity/types";
-import { NAV_ITEMS, NAV_SECTIONS, resolveActive, type NavItem, type NavSection } from "./nav";
+import {
+  menuHref,
+  NAV_ITEMS,
+  NAV_SECTIONS,
+  resolveActive,
+  type NavItem,
+  type NavSection,
+} from "./nav";
 
 /**
  * Which pages each person sees. The owner sees everything, as always. Everybody else starts with the
@@ -21,8 +28,8 @@ export const START_PAGES = [
 /** Always there, under "More". */
 const SYSTEM_PAGES = ["/settings", "/ai/settings", "/notifications", "/privacy"];
 
-/** Linking outside accounts needs the owner's approved apps; the console is about running the server. */
-const OWNER_PAGES = new Set(["/ai", "/connectors"]);
+/** Linking outside accounts needs the owner's approved apps. */
+const OWNER_PAGES = new Set(["/connectors"]);
 
 type Viewer = Pick<Identity, "role" | "preferences"> | null;
 
@@ -53,7 +60,8 @@ export function navFor(viewer: Viewer): VisibleNav {
     const [everyday, ...more] = NAV_SECTIONS;
     return { everyday: everyday?.items ?? [], more, items: NAV_ITEMS, short: false };
   }
-  const extra = viewer?.preferences.extraPages ?? [];
+  // Someone may have switched on a page that has since moved in with another.
+  const extra = (viewer?.preferences.extraPages ?? []).map(menuHref);
   const chosen = OPTIONAL_PAGES.filter((item) => extra.includes(item.href));
   const everyday = pick(START_PAGES);
   const system = pick(SYSTEM_PAGES);

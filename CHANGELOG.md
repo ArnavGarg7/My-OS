@@ -17,6 +17,10 @@ All notable changes to My OS are documented here. The format follows
   linked from the bottom of Settings.
 - An access code for Google's review team (`MYOS_REVIEW_CODE`).
 - Android: offline screen with Try again, back button, room for the Android 15 system bars, notification icon.
+- Fewer pages: the menu goes from 38 to 26. Orchestration, AI diagnostics, Signals, Predictions, What it
+  learned, Autopilot, Overview and Collaboration are out (old links redirect; code and data stay).
+  Tomorrow, Nutrition, Timeline and Internship are now tabs beside Planner, Health, Analytics and College.
+- "slept 7 hours" in the Add box logs sleep instead of making a task.
 - `scripts/ops/set-encryption-key.sh` gives a server its own encryption key and re-locks saved entries with it.
 - `scripts/ops/open-signup.sh` opens sign-up in one step.
 - Play Store guide, listing text and pictures in `docs/play-store`.

@@ -21,10 +21,10 @@ describe("who sees which pages", () => {
   });
 
   it("switching a page on adds it, and an owner-only page can't be switched on", () => {
-    const seen = hrefs(viewer("member", ["/planner", "/connectors", "/ai"]));
+    const seen = hrefs(viewer("member", ["/tomorrow", "/connectors", "/signals"]));
     expect(seen).toContain("/planner");
     expect(seen).not.toContain("/connectors");
-    expect(seen).not.toContain("/ai");
+    expect(seen).not.toContain("/signals");
   });
 
   it("a member with no choice saved is treated as new, never as the owner", () => {
@@ -34,7 +34,6 @@ describe("who sees which pages", () => {
 
   it("owner-only addresses are off limits to members only", () => {
     expect(isOffLimits(viewer("member", []), "/connectors")).toBe(true);
-    expect(isOffLimits(viewer("member", []), "/ai")).toBe(true);
     expect(isOffLimits(viewer("member", []), "/ai/settings")).toBe(false);
     expect(isOffLimits(viewer("member", []), "/chief/chat")).toBe(false);
     expect(isOffLimits(viewer("member", []), "/planner")).toBe(false);
@@ -52,7 +51,7 @@ describe("who sees which pages", () => {
       ),
     );
     expect(nav.short).toBe(false);
-    expect(nav.items).toHaveLength(NAV_ITEMS.length - 2);
+    expect(nav.items).toHaveLength(NAV_ITEMS.length - 1);
     const listed = [...nav.everyday, ...nav.more.flatMap((s) => s.items)].map((i) => i.href);
     expect(new Set(listed).size).toBe(listed.length);
     expect(new Set(listed)).toEqual(new Set(nav.items.map((i) => i.href)));

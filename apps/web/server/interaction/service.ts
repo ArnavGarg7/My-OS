@@ -171,6 +171,12 @@ async function preview(
         summary: `${intent.amountMl} ml`,
         executable: true,
       });
+    case "log_sleep":
+      return base(intent, source, {
+        title: "Log sleep",
+        summary: hoursAndMinutes(intent.durationMinutes),
+        executable: true,
+      });
     case "log_expense":
       return base(intent, source, {
         title: "Log expense",
@@ -242,7 +248,7 @@ async function preview(
         title: "My OS recommends",
         summary: answer,
         answer,
-        navigateHref: "/command-center",
+        navigateHref: "/today",
       });
     }
     case "workload": {
@@ -488,6 +494,22 @@ export async function execute(
         navigateHref: null,
       };
     }
+    case "log_sleep": {
+      const wake = new Date();
+      const bed = new Date(wake.getTime() - intent.durationMinutes * 60_000);
+      await healthService.logSleep(db, tz, {
+        bedTime: bed.toISOString(),
+        wakeTime: wake.toISOString(),
+        quality: 70, // Same middle value the Health page uses when nobody rates it.
+      });
+      await logActivity(db, { eventType: "health.logged", source: "health", title: "Sleep" });
+      return {
+        ok: true,
+        kind: intent.kind,
+        message: `Logged ${hoursAndMinutes(intent.durationMinutes)} of sleep`,
+        navigateHref: null,
+      };
+    }
     case "log_expense": {
       const accounts = await financeService.accounts(db);
       const account =
@@ -555,10 +577,17 @@ export async function execute(
             : intent.kind === "workload"
               ? "/planner"
               : intent.kind === "recommend"
-                ? "/command-center"
+                ? "/today"
                 : null,
       };
   }
+}
+
+/** 450 → "7h 30m". */
+function hoursAndMinutes(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return [h ? `${h}h` : "", m ? `${m}m` : ""].filter(Boolean).join(" ");
 }
 
 /** Intents that only answer a question. Everything else changes something. */

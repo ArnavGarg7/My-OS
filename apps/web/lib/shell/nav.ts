@@ -3,19 +3,13 @@ import {
   BookOpen,
   Boxes,
   LayoutDashboard,
-  Briefcase,
   CalendarClock,
   FolderKanban,
-  Users2,
   GraduationCap,
   CalendarDays,
   HeartPulse,
   Inbox,
-  LayoutGrid,
   ListChecks,
-  Milestone,
-  MoonStar,
-  Salad,
   KeyRound,
   Settings,
   ShieldCheck,
@@ -24,19 +18,13 @@ import {
   Target,
   Timer,
   Wallet,
-  Workflow,
   Brain,
   Activity,
   Zap,
-  Cpu,
   Compass,
   Bot,
-  Radar,
-  TrendingUp,
   Repeat,
-  Rocket,
   Plug,
-  Fingerprint,
   type LucideIcon,
 } from "lucide-react";
 
@@ -120,13 +108,7 @@ export const NAV_SECTIONS: NavSection[] = [
         label: "Planner",
         href: "/planner",
         icon: CalendarClock,
-        description: "Lay your day out hour by hour.",
-      },
-      {
-        label: "Tomorrow",
-        href: "/tomorrow",
-        icon: MoonStar,
-        description: "Wrap up today and set up tomorrow.",
+        description: "Lay out today, and get tomorrow ready.",
       },
       {
         label: "Inbox",
@@ -144,19 +126,13 @@ export const NAV_SECTIONS: NavSection[] = [
         label: "College",
         href: "/college",
         icon: GraduationCap,
-        description: "Courses, assignments, and exams.",
+        description: "Courses, assignments, exams and internships.",
       },
       {
-        label: "Internship",
-        href: "/internship",
-        icon: Briefcase,
-        description: "Work log, meetings, and learnings.",
-      },
-      {
-        label: "Collaboration",
-        href: "/collaboration",
-        icon: Users2,
-        description: "People, shared work, and discussions.",
+        label: "Automation",
+        href: "/automation",
+        icon: Zap,
+        description: "Rules that run on their own.",
       },
     ],
   },
@@ -168,13 +144,7 @@ export const NAV_SECTIONS: NavSection[] = [
         label: "Health",
         href: "/health",
         icon: HeartPulse,
-        description: "Sleep, readiness, water and workouts.",
-      },
-      {
-        label: "Nutrition",
-        href: "/nutrition",
-        icon: Salad,
-        description: "Meals, water and weight.",
+        description: "Sleep, water, food and workouts.",
       },
       {
         label: "Finance",
@@ -213,28 +183,10 @@ export const NAV_SECTIONS: NavSection[] = [
         description: "What to do next, and why.",
       },
       {
-        label: "Predictions",
-        href: "/prediction",
-        icon: TrendingUp,
-        description: "What's likely to happen, from your own history.",
-      },
-      {
-        label: "What it learned",
-        href: "/adaptation",
-        icon: Fingerprint,
-        description: "What the app has learned about you.",
-      },
-      {
         label: "Analytics",
         href: "/analytics",
         icon: BarChart3,
-        description: "Charts of what you've got done.",
-      },
-      {
-        label: "Timeline",
-        href: "/timeline",
-        icon: Milestone,
-        description: "Everything you've done, in order.",
+        description: "Charts and a timeline of what you've got done.",
       },
       {
         label: "Life balance",
@@ -286,49 +238,49 @@ export const NAV_SECTIONS: NavSection[] = [
       },
     ],
   },
-  {
-    label: "Advanced",
-    blurb: "How the app works underneath. You rarely need these.",
-    items: [
-      {
-        label: "Overview",
-        href: "/command-center",
-        icon: LayoutGrid,
-        description: "Everything at a glance.",
-      },
-      {
-        label: "Signals",
-        href: "/signals",
-        icon: Radar,
-        description: "Risks and openings worth knowing about.",
-      },
-      {
-        label: "Automation",
-        href: "/automation",
-        icon: Zap,
-        description: "Rules that run on their own.",
-      },
-      {
-        label: "Autopilot",
-        href: "/autopilot",
-        icon: Rocket,
-        description: "Changes the app suggests for your approval.",
-      },
-      {
-        label: "Orchestration",
-        href: "/orchestration",
-        icon: Workflow,
-        description: "How the app's engines are running.",
-      },
-      {
-        label: "AI diagnostics",
-        href: "/ai",
-        icon: Cpu,
-        description: "Provider, cost and diagnostic details.",
-      },
-    ],
-  },
 ];
+
+/**
+ * Pages that share one place in the menu. Each keeps its own address; the menu lists the first, and a
+ * row of tabs at the top moves between them.
+ */
+export const PAGE_GROUPS: { href: string; label: string }[][] = [
+  [
+    { href: "/planner", label: "Today" },
+    { href: "/tomorrow", label: "Tomorrow" },
+  ],
+  [
+    { href: "/health", label: "Health" },
+    { href: "/nutrition", label: "Food" },
+  ],
+  [
+    { href: "/analytics", label: "Charts" },
+    { href: "/timeline", label: "Timeline" },
+  ],
+  [
+    { href: "/college", label: "Courses" },
+    { href: "/internship", label: "Internship" },
+  ],
+];
+
+const within = (pathname: string, href: string) =>
+  pathname === href || pathname.startsWith(`${href}/`);
+
+/** The tabs a page belongs to, or null when it stands alone. */
+export function pageGroup(pathname: string) {
+  return PAGE_GROUPS.find((group) => group.some((page) => within(pathname, page.href))) ?? null;
+}
+
+/** The address the menu lists for this page: its own, or the one it shares a place with. */
+export function menuHref(pathname: string): string {
+  const group = pageGroup(pathname);
+  return group && !within(pathname, group[0]!.href) ? group[0]!.href : pathname;
+}
+
+/** Is this menu item (or a page that shares its place) the one on screen? */
+export function isActiveItem(href: string, pathname: string): boolean {
+  return within(menuHref(pathname), href);
+}
 
 /** The always-visible six. The rest live behind "More". */
 export const EVERYDAY_SECTION: NavSection = NAV_SECTIONS[0]!;
@@ -350,11 +302,12 @@ export function getNavItem(href: string): NavItem {
 /** Find the nav item + section that owns a given pathname. */
 export function resolveActive(pathname: string): { section: NavSection; item: NavItem } | null {
   let best: { section: NavSection; item: NavItem } | null = null;
+  const path = menuHref(pathname);
   for (const section of NAV_SECTIONS) {
     for (const item of section.items) {
-      if (pathname === item.href || pathname.startsWith(`${item.href}/`)) {
-        // Prefer the most specific (longest) matching href, so /ai/settings wins
-        // over /ai.
+      if (within(path, item.href)) {
+        // Prefer the most specific (longest) matching href, so a nested page wins
+        // over its parent.
         if (!best || item.href.length > best.item.href.length) best = { section, item };
       }
     }

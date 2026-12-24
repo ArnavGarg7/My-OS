@@ -110,6 +110,7 @@ ACTION is one of (times are ISO 8601 UTC, e.g. "2026-12-24T12:30:00.000Z"; conve
 {"kind":"create_habit","name":string}
 {"kind":"complete_habit","query":exact habit name}
 {"kind":"log_water","amountMl":number}
+{"kind":"log_sleep","durationMinutes":number}
 {"kind":"log_expense","amount":number,"category":string,"note":string}
 {"kind":"start_focus","taskQuery":string|null,"durationMinutes":number|null}`;
 

@@ -16,7 +16,29 @@ if (existsSync(rootEnv) && typeof process.loadEnvFile === "function") {
 const standalone =
   process.env.MYOS_BUILD_STANDALONE === "1" ? { output: "standalone" as const } : {};
 
+/**
+ * Pages taken out of the menu to keep the app small. Their code and data are still here: to bring one
+ * back, remove its line and add it to `lib/shell/nav.ts`.
+ */
+const RETIRED: Record<string, string> = {
+  "/adaptation": "/today",
+  "/ai": "/ai/settings",
+  "/autopilot": "/automation",
+  "/collaboration": "/today",
+  "/command-center": "/today",
+  "/orchestration": "/today",
+  "/prediction": "/analytics",
+  "/signals": "/today",
+};
+
 const config: NextConfig = {
+  // Temporary redirects, so browsers don't remember them if a page comes back.
+  redirects: async () =>
+    Object.entries(RETIRED).map(([source, destination]) => ({
+      source,
+      destination,
+      permanent: false,
+    })),
   reactStrictMode: true,
   // Workspace packages export TypeScript source and are transpiled by Next.
   transpilePackages: ["@myos/ui", "@myos/shared", "@myos/core", "@myos/db", "@myos/ai"],

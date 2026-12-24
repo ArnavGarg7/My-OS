@@ -38,6 +38,9 @@ describe("parser", () => {
 
   it("parses a sleep log", () => {
     expect(parseLog("slept 7h30")).toEqual({ kind: "sleep", durationMinutes: 450 });
+    expect(parseLog("slept 7.5 hours")).toEqual({ kind: "sleep", durationMinutes: 450 });
+    expect(parseLog("slept 7 hours 30 min")).toEqual({ kind: "sleep", durationMinutes: 450 });
+    expect(parseLog("slept 8 hrs")).toEqual({ kind: "sleep", durationMinutes: 480 });
   });
 
   it("parses a meal with calories", () => {

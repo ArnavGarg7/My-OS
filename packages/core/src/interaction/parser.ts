@@ -1,4 +1,5 @@
 import { parseClock, parseDue, parseTask } from "../task/parser";
+import { parseDuration } from "../health/parser";
 import { parseTransaction } from "../finance/parser";
 import type { Intent } from "./types";
 
@@ -42,6 +43,12 @@ function parseAction(text: string, lower: string, now: Date, timeZone?: string):
     const ml = parseVolumeMl(lower);
     if (ml && ml > 0 && ml <= 5000 && !/\b(plants?|bill)\b/.test(lower))
       return { kind: "log_water", amountMl: ml };
+  }
+
+  // Sleep: "slept 7 hours", "I slept for 6.5h". Past tense only, so "sleep 8 hours daily" stays a task.
+  if (/^(?:i )?slept\b/.test(lower)) {
+    const minutes = parseDuration(lower);
+    if (minutes >= 10 && minutes <= 24 * 60) return { kind: "log_sleep", durationMinutes: minutes };
   }
 
   // Money: "spent 250 on lunch", "paid ₹1,200 for electricity"

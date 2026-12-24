@@ -48,6 +48,8 @@ function describe(intent: Intent, tz: string): string {
       return `Tick “${intent.query}” for today`;
     case "log_water":
       return `Log ${intent.amountMl} ml of water`;
+    case "log_sleep":
+      return `Log ${Math.round(intent.durationMinutes / 6) / 10} hours of sleep`;
     case "log_expense":
       return `Log an expense of ${intent.amount}${intent.note ? ` for ${intent.note}` : ""}`;
     case "start_focus":

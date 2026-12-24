@@ -23,6 +23,7 @@ export type IntentKind =
   | "create_habit"
   | "complete_habit"
   | "log_water"
+  | "log_sleep"
   | "log_expense"
   | "unknown";
 
@@ -42,6 +43,8 @@ export type Intent =
   | { kind: "create_habit"; name: string }
   | { kind: "complete_habit"; query: string }
   | { kind: "log_water"; amountMl: number }
+  /** Sleep that ended just now. */
+  | { kind: "log_sleep"; durationMinutes: number }
   | { kind: "log_expense"; amount: number; category: string; note: string }
   | { kind: "start_focus"; taskQuery: string | null; durationMinutes: number | null }
   | { kind: "query_calendar"; range: "today" | "tomorrow" }
