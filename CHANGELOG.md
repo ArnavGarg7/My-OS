@@ -8,6 +8,13 @@ All notable changes to My OS are documented here. The format follows
 
 ### Added
 
+- Other people can have an account (`MYOS_OPEN_SIGNUP=true`), each in a separate database, up to
+  `MYOS_MAX_ACCOUNTS`. They start with nine everyday pages and switch on more in Settings. AI, weather,
+  connectors, the vault and a few advanced pages stay with the owner. Nothing about the owner's data moves.
+- Delete my account, in the app and at `/delete-account`. Public privacy policy and terms.
+- An access code for Google's review team (`MYOS_REVIEW_CODE`).
+- Android: offline screen with Try again, back button, room for the Android 15 system bars, notification icon.
+- Play Store guide, listing text and pictures in `docs/play-store`.
 - One simple Today page: add box ("call mom tomorrow 6pm", "drank 500ml water", "spent 250 on lunch"),
   the day's tasks and events, one-tap habits, water glasses and energy. The old page is `/today/briefing`.
 - Habits page (`/habits`) and an Ask AI button at the top of the menu.

@@ -14,6 +14,6 @@ export {
   completeOnboarding,
 } from "./service";
 export type { Session } from "./service";
-export { clerkEnabled, signInUrl } from "./config";
+export { clerkEnabled, googleAuthEnabled, signInUrl } from "./config";
 export type { ProfileUpdate, PreferencesUpdate, OnboardingInput } from "./schemas";
 export type { Identity, UserPreferences, UserRole, ThemePreference, TimeFormat } from "./types";

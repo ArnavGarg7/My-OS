@@ -21,11 +21,14 @@ export function CalendarToolbar({
   onNew,
   onImport,
   onExport,
+  canSync = true,
 }: {
   cal: ReturnType<typeof useCalendar>;
   onNew: () => void;
   onImport: () => void;
   onExport: () => void;
+  /** Only people who can link an outside calendar have anything to sync. */
+  canSync?: boolean;
 }) {
   const label = new Date(`${cal.dateKey}T00:00:00`).toLocaleDateString([], {
     month: "long",
@@ -92,15 +95,17 @@ export function CalendarToolbar({
         >
           Export
         </Button>
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={() => cal.sync("google")}
-          loading={cal.pending}
-          leftIcon={<RefreshCw size={14} aria-hidden />}
-        >
-          Sync
-        </Button>
+        {canSync ? (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => cal.sync("google")}
+            loading={cal.pending}
+            leftIcon={<RefreshCw size={14} aria-hidden />}
+          >
+            Sync
+          </Button>
+        ) : null}
         <Button
           size="sm"
           className="ml-auto sm:ml-0"

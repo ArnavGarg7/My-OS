@@ -107,7 +107,7 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
               label="Timezone"
               value={form.timezone}
               onChange={(v) => set("timezone", v)}
-              options={TIMEZONES}
+              options={[...new Set([preferences.timezone, ...TIMEZONES])]}
             />
           </Card>
 
@@ -171,7 +171,7 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
               <CardHeader className="p-0">
                 <CardTitle>More pages</CardTitle>
                 <CardDescription>
-                  Switch on what you&rsquo;d use, then Save. They show up under More.
+                  Switch on what you&rsquo;d use, then Save. They show up in the menu.
                 </CardDescription>
               </CardHeader>
               {OPTIONAL_PAGES.map((page) => {

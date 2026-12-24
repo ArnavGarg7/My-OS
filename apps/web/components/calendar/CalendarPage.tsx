@@ -6,6 +6,7 @@ import { PageContainer, PageContent, PageLoading } from "@/components/framework"
 import { useModal } from "@/lib/framework";
 import { useShellStore } from "@/lib/shell/store";
 import type { CreateEventInput } from "@myos/core/calendar";
+import { useNav } from "@/lib/shell/use-nav";
 import { useCalendar } from "./use-calendar";
 import { CalendarToolbar } from "./CalendarToolbar";
 import { CalendarAgenda } from "./CalendarAgenda";
@@ -136,6 +137,7 @@ function CreateEventInline({
  * calendars/free-busy sidebar. Selecting an event opens it in the context panel.
  */
 export function CalendarPage() {
+  const { isOwner } = useNav();
   const cal = useCalendar();
   const { open } = useModal();
   const openContextPanel = useShellStore((s) => s.setContextPanelOpen);
@@ -168,7 +170,13 @@ export function CalendarPage() {
   return (
     <PageContainer width="full" className="p-0" aurora>
       <PageContent stagger className="gap-0 p-0">
-        <CalendarToolbar cal={cal} onNew={onNew} onImport={onImport} onExport={onExport} />
+        <CalendarToolbar
+          cal={cal}
+          onNew={onNew}
+          onImport={onImport}
+          onExport={onExport}
+          canSync={isOwner}
+        />
         <div className="flex min-h-0 flex-1">
           <div className="min-w-0 flex-1 overflow-y-auto">
             {cal.view === "agenda" ? (

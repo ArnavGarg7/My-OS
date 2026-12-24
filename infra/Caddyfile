@@ -38,5 +38,10 @@
 	# Cloudflare-Tunnel paths (where the gate lives elsewhere) leave conf.d empty and are unaffected.
 	import /etc/caddy/conf.d/*.caddy
 
+	# Nothing the app sends is bigger than a photo of a timetable.
+	request_body {
+		max_size 12MB
+	}
+
 	reverse_proxy web:3000
 }
