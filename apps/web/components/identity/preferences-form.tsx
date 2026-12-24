@@ -205,6 +205,18 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
           ) : null}
 
           {isMember ? <DeleteAccountCard /> : <PlatformDiagnostics />}
+
+          <div className="text-body-s text-fg-muted flex flex-wrap gap-x-5 gap-y-1">
+            <Link
+              href="/privacy-policy"
+              className="hover:text-fg inline-flex min-h-11 items-center"
+            >
+              Privacy policy
+            </Link>
+            <Link href="/terms" className="hover:text-fg inline-flex min-h-11 items-center">
+              Terms
+            </Link>
+          </div>
         </div>
       </PageContent>
     </PageContainer>
