@@ -206,6 +206,12 @@ export const DOMAIN_CLASSIFICATION: DomainClassification[] = [
       "Config + immutable snapshots of already-derived, non-identifying scores. Safe to compose for AI context.",
   },
   {
+    file: "member-account.ts",
+    level: "private",
+    rawAiSafe: false,
+    rationale: "Sign-in email of each person besides the owner, and which database is theirs.",
+  },
+  {
     file: "platform.ts",
     level: "private",
     rawAiSafe: false,

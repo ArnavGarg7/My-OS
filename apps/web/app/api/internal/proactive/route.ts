@@ -1,4 +1,4 @@
-import { getDb } from "@/server/db";
+import { forEachAccount } from "@/server/account";
 import { internalAuth } from "@/server/internal-auth";
 import { evaluateForOwner } from "@/server/proactive/service";
 
@@ -16,8 +16,11 @@ export async function POST(req: Request): Promise<Response> {
   const denied = internalAuth(req);
   if (denied) return denied;
   try {
-    const result = await evaluateForOwner(getDb().db);
-    return Response.json({ status: "ok", ...result, ts: new Date().toISOString() });
+    const { owner, members, failed } = await forEachAccount(({ handle }) =>
+      evaluateForOwner(handle.db),
+    );
+    if ("error" in owner) throw new Error(owner.error);
+    return Response.json({ status: "ok", ...owner, members, failed, ts: new Date().toISOString() });
   } catch (error) {
     return Response.json(
       { status: "error", message: error instanceof Error ? error.message : "unknown" },

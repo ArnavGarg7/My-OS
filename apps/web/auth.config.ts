@@ -23,6 +23,11 @@ function ownerAllowlist(): string[] {
     .filter(Boolean);
 }
 
+/** Is this install open to people other than the owner? Mirrors `isOpenSignup` in @myos/shared/env. */
+function openSignup(): boolean {
+  return process.env.MYOS_OPEN_SIGNUP === "true";
+}
+
 /** Public routes reachable without a session (mirrors the Clerk middleware's matcher). */
 function isPublicPath(pathname: string): boolean {
   return (
@@ -30,6 +35,10 @@ function isPublicPath(pathname: string): boolean {
     pathname.startsWith("/sign-in") ||
     pathname.startsWith("/sign-up") ||
     pathname.startsWith("/showcase") ||
+    // Google Play requires these to open without an account.
+    pathname === "/privacy-policy" ||
+    pathname === "/terms" ||
+    pathname === "/delete-account" ||
     pathname.startsWith("/api/health") ||
     pathname.startsWith("/api/auth") ||
     // Worker → web calls carry no session; each route checks MYOS_INTERNAL_SECRET itself.
@@ -53,23 +62,27 @@ export const authConfig = {
     }),
   ],
   callbacks: {
-    /** Allowlist gate — only the owner's Google account(s) may sign in. */
+    /**
+     * Who may sign in: the owner's Google account(s), plus anyone with a verified Google email once
+     * sign-up is open. `auth.ts` adds the step that creates their account.
+     */
     signIn({ profile }) {
       const email = profile?.email?.toLowerCase();
-      const list = ownerAllowlist();
-      return Boolean(email && list.includes(email));
+      if (!email) return false;
+      return ownerAllowlist().includes(email) || (openSignup() && profile?.email_verified === true);
     },
     /** Route protection when `auth` is used as middleware. */
     async authorized({ auth, request }) {
       if (isPublicPath(request.nextUrl.pathname)) return true;
       if (auth?.user) return true;
-      // Native app (Stage D): honour a valid mobile-session cookie for an allowed owner. Verified with
-      // Web Crypto so it works in the edge middleware runtime (no node:crypto).
+      // Native app (Stage D): honour a valid mobile-session cookie. Verified with Web Crypto so it works
+      // in the edge middleware runtime (no node:crypto). This only checks who they are; whether they
+      // have an account, and which data is theirs, is decided by the identity service on every request.
       const email = await verifyMobileSession(
         request.cookies.get(MOBILE_SESSION_COOKIE)?.value,
         process.env.AUTH_SECRET ?? "",
       );
-      return Boolean(email && ownerAllowlist().includes(email));
+      return Boolean(email);
     },
   },
 } satisfies NextAuthConfig;

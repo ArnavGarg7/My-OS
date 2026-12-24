@@ -1,4 +1,7 @@
+import { eq } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
+import { pushDevices } from "@myos/db/schema";
+import { getSession } from "@/server/identity";
 import { MOBILE_SESSION_COOKIE } from "@/lib/auth/mobile-session";
 
 /**
@@ -9,6 +12,16 @@ import { MOBILE_SESSION_COOKIE } from "@/lib/auth/mobile-session";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest): Promise<Response> {
+  // Stop sending this account's reminders to a phone that has signed out of it.
+  const { pushToken } = (await req.json().catch(() => ({}))) as { pushToken?: unknown };
+  if (typeof pushToken === "string" && pushToken) {
+    const session = await getSession().catch(() => null);
+    await session?.account.handle.db
+      .delete(pushDevices)
+      .where(eq(pushDevices.token, pushToken))
+      .catch(() => undefined);
+  }
+
   const secure =
     req.headers.get("x-forwarded-proto") === "https" || new URL(req.url).protocol === "https:";
   const res = NextResponse.json({ ok: true });

@@ -1,5 +1,6 @@
 import "server-only";
 import { EventEmitter } from "node:events";
+import { currentScope } from "../account/scope";
 
 /**
  * Collaboration realtime seam (Stage 7). A tiny in-process pub/sub the SSE endpoint
@@ -36,12 +37,15 @@ function emitter(): EventEmitter {
   return g.__collabEmitter;
 }
 
+/** Each account has its own channel: nobody hears about anybody else's changes. */
+const channel = (accountKey: string | undefined) => `collab:${accountKey ?? "none"}`;
+
 export function emitCollab(event: CollabEvent): void {
-  emitter().emit("collab", event);
+  emitter().emit(channel(currentScope()?.key), event);
 }
 
-/** Subscribe; returns an unsubscribe function. */
-export function onCollab(listener: (event: CollabEvent) => void): () => void {
-  emitter().on("collab", listener);
-  return () => emitter().off("collab", listener);
+/** Subscribe to one account's events; returns an unsubscribe function. */
+export function onCollab(accountKey: string, listener: (event: CollabEvent) => void): () => void {
+  emitter().on(channel(accountKey), listener);
+  return () => emitter().off(channel(accountKey), listener);
 }

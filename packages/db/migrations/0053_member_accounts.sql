@@ -1,0 +1,11 @@
+CREATE TABLE "member_accounts" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"email" text NOT NULL,
+	"database_name" text NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"last_seen_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "member_accounts_email_unique" UNIQUE("email"),
+	CONSTRAINT "member_accounts_database_name_unique" UNIQUE("database_name")
+);
+--> statement-breakpoint
+ALTER TABLE "user_preferences" ADD COLUMN "extra_pages" text[];

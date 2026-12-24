@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Plug } from "lucide-react";
 import { Button, Text } from "@myos/ui";
+import { useNav } from "@/lib/shell/use-nav";
 import { trpc } from "@/lib/trpc/client";
 
 function ago(iso: string): string {
@@ -18,7 +19,11 @@ function ago(iso: string): string {
  * so they are not listed again here.
  */
 export function CalendarExternal() {
-  const { data } = trpc.connectors.calendarActivity.useQuery(undefined, { staleTime: 60_000 });
+  const { isOwner } = useNav();
+  const { data } = trpc.connectors.calendarActivity.useQuery(undefined, {
+    staleTime: 60_000,
+    enabled: isOwner,
+  });
   if (!data) return null;
 
   return (

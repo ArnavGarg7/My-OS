@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { requireUser } from "@/server/identity";
+import { requireSession } from "@/server/identity";
 import {
   buildAuthorizeUrl,
   oauthConfigured,
@@ -13,12 +13,13 @@ import {
  * origin so it matches the callback the provider will hit (and what you registered in the app).
  */
 export async function GET(req: NextRequest, ctx: { params: Promise<{ provider: string }> }) {
-  await requireUser(); // only the owner can initiate a connection
+  const { account } = await requireSession();
   const { provider } = await ctx.params;
   const base = publicBaseUrl(req);
   const backToConnectors = (err: string) =>
     NextResponse.redirect(`${base}/connectors?error=${err}`);
 
+  if (!account.owner) return backToConnectors("not_available");
   if (!oauthConfigured(provider)) return backToConnectors("not_configured");
 
   const redirectUri = `${base}/api/connectors/oauth/callback/${provider}`;

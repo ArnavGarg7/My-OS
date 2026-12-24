@@ -1,4 +1,4 @@
-import { getCurrentUser } from "@/server/identity";
+import { getSession } from "@/server/identity";
 import { onCollab, type CollabEvent } from "@/server/collaboration/realtime";
 
 /**
@@ -12,8 +12,8 @@ import { onCollab, type CollabEvent } from "@/server/collaboration/realtime";
 export const dynamic = "force-dynamic";
 
 export async function GET(): Promise<Response> {
-  const user = await getCurrentUser().catch(() => null);
-  if (!user) return new Response("Unauthorized", { status: 401 });
+  const session = await getSession().catch(() => null);
+  if (!session) return new Response("Unauthorized", { status: 401 });
 
   const encoder = new TextEncoder();
   let unsubscribe: (() => void) | null = null;
@@ -29,7 +29,7 @@ export async function GET(): Promise<Response> {
         }
       };
       controller.enqueue(encoder.encode(`event: ready\ndata: {}\n\n`));
-      unsubscribe = onCollab(send);
+      unsubscribe = onCollab(session.account.key, send);
       // Keep the connection alive through proxies.
       heartbeat = setInterval(() => {
         try {

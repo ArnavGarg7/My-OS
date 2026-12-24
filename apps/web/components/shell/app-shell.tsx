@@ -4,7 +4,9 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useKeyboardShortcuts } from "@/lib/shell/use-keyboard-shortcuts";
 import { useLastPath } from "@/lib/shell/use-last-path";
 import { useShellStore } from "@/lib/shell/store";
+import { useNav } from "@/lib/shell/use-nav";
 import { Sidebar } from "./sidebar";
+import { OwnerPageGuard } from "./owner-page-guard";
 import { TopBar } from "./top-bar";
 import { StatusBar } from "./status-bar";
 import { ContextPanel } from "./context-panel";
@@ -53,6 +55,7 @@ import { ConnectorCommands } from "@/components/connectors/ConnectorCommands";
 export function AppShell({ children }: { children: ReactNode }) {
   useKeyboardShortcuts();
   useLastPath();
+  const { isOwner } = useNav();
 
   // The store rehydrates at client module-load (see store.ts); this flag simply
   // gates the first paint so server and client render the same default layout.
@@ -73,7 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="animate-slide-up-fade min-w-0 flex-1 overflow-y-auto pb-[calc(4.5rem+env(safe-area-inset-bottom))] [animation-fill-mode:both] md:pb-0"
               style={{ animationDelay: "120ms" }}
             >
-              {children}
+              <OwnerPageGuard>{children}</OwnerPageGuard>
             </main>
             <ContextPanel />
           </div>
@@ -89,7 +92,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <PlatformCommands />
       {/* Connector commands mount always (no queries at mount — mutation-only), so
           the Omni Launcher can always reach Sync/connect capabilities. */}
-      <ConnectorCommands />
+      {isOwner ? <ConnectorCommands /> : null}
       <NotificationBanner />
       <PaletteModuleCommands />
       <CommandPalette />
@@ -112,6 +115,7 @@ export function AppShell({ children }: { children: ReactNode }) {
  */
 function PaletteModuleCommands() {
   const open = useShellStore((state) => state.commandOpen);
+  const { isOwner } = useNav();
   if (!open) return null;
   return (
     <>
@@ -133,13 +137,17 @@ function PaletteModuleCommands() {
       <FocusCommands />
       <NotificationCommands />
       <AutomationCommands />
-      <OrchestrationCommands />
       <KnowledgeCommands />
       <LifeCommands />
       <ResourceCommands />
       <IntelligenceCommands />
-      <AdaptationCommands />
-      <CollaborationCommands />
+      {isOwner ? (
+        <>
+          <OrchestrationCommands />
+          <AdaptationCommands />
+          <CollaborationCommands />
+        </>
+      ) : null}
     </>
   );
 }

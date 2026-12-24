@@ -1,6 +1,7 @@
 import "server-only";
 import { validateStructured } from "@myos/ai/structured";
 import { parsedTimetableSchema, type ParsedTimetable } from "@myos/core/education";
+import { mayUseOwnerKeys } from "../account/scope";
 import { getEnv } from "../env";
 
 /**
@@ -43,6 +44,13 @@ export async function extractTimetableFromImage(
   imageBase64: string,
   mimeType: string,
 ): Promise<TimetableExtractResult> {
+  if (!mayUseOwnerKeys()) {
+    return {
+      ok: false,
+      timetable: null,
+      error: "Reading a photo isn't available on your account. Type your classes in instead.",
+    };
+  }
   const apiKey = getEnv().GEMINI_API_KEY;
   if (!apiKey) {
     return { ok: false, timetable: null, error: "Image reading needs GEMINI_API_KEY to be set." };

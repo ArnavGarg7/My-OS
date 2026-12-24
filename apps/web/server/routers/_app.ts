@@ -1,4 +1,5 @@
 import { router, publicProcedure } from "../trpc";
+import { getDb } from "../db";
 import { meRouter } from "./me";
 import { pushRouter } from "./push";
 import { todayRouter } from "../today/router";
@@ -82,10 +83,10 @@ export const appRouter = router({
   education: educationRouter,
   nutrition: nutritionRouter,
   system: router({
-    health: publicProcedure.query(async ({ ctx }) => {
+    health: publicProcedure.query(async () => {
       let db = false;
       try {
-        await ctx.sql`SELECT 1`;
+        await getDb().sql`SELECT 1`;
         db = true;
       } catch {
         db = false;

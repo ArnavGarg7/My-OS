@@ -1,3 +1,4 @@
+import { runInScope } from "@/server/account";
 import { getDb } from "@/server/db";
 import { internalAuth } from "@/server/internal-auth";
 import { syncAllConnected } from "@/server/connectors/service";
@@ -17,8 +18,10 @@ export async function POST(req: Request): Promise<Response> {
   if (denied) return denied;
   try {
     const { db } = getDb();
-    const tz = await ownerTimezone(db);
-    const result = await syncAllConnected(db, tz);
+    // Connectors belong to the owner only, so the main database is the only one to sync.
+    const result = await runInScope({ key: "owner", owner: true }, async () =>
+      syncAllConnected(db, await ownerTimezone(db)),
+    );
     return Response.json({ status: "ok", ...result, ts: new Date().toISOString() });
   } catch (error) {
     return Response.json(

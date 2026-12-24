@@ -50,6 +50,7 @@ export const preferencesUpdateSchema = z
     desktopNotificationsEnabled: z.boolean(),
     mobileNotificationsEnabled: z.boolean(),
     autoLaunchMorningBriefing: z.boolean(),
+    extraPages: z.array(z.string().max(64)).max(60),
   })
   .partial();
 

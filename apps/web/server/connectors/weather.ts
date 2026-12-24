@@ -1,5 +1,6 @@
 import "server-only";
 import type { RawPayload } from "@myos/core/connectors";
+import { mayUseOwnerKeys } from "../account/scope";
 import { getEnv } from "../env";
 import type { LiveFetch } from "./feed";
 
@@ -188,6 +189,10 @@ export function makeWeatherLiveFetch(): LiveFetch {
 
 /** Fetch current conditions. AccuWeather first, then OpenWeather. Cached; honest state on any failure. */
 export async function currentWeather(location: string | null): Promise<WeatherReading> {
+  // The weather keys allow only a few calls a day and are the owner's.
+  if (!mayUseOwnerKeys()) {
+    return unavailable("unavailable", "Weather isn't available on your account.");
+  }
   const env = getEnv();
   const q = (location?.trim() || env.WEATHER_LOCATION?.trim()) ?? "";
   if (!env.ACCUWEATHER_API_KEY && !env.OPENWEATHER_API_KEY)

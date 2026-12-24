@@ -1,6 +1,7 @@
 import "server-only";
 import { ProviderRegistry } from "@myos/ai/providers";
 import type { PolicyInputs } from "@myos/ai/chief";
+import { mayUseOwnerKeys } from "../account/scope";
 import { createEnvProviders } from "./providers";
 
 /**
@@ -11,6 +12,8 @@ import { createEnvProviders } from "./providers";
 const globalForAsst = globalThis as unknown as { __myosAssistantRegistry?: ProviderRegistry };
 
 export function getAssistantRegistry(): ProviderRegistry {
+  // Everyone but the owner gets a registry with no cloud clients in it.
+  if (!mayUseOwnerKeys()) return new ProviderRegistry({ now: () => new Date() });
   return (globalForAsst.__myosAssistantRegistry ??= new ProviderRegistry({
     ...createEnvProviders(),
     now: () => new Date(),

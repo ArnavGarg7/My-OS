@@ -20,6 +20,8 @@ import { useIdentity } from "@/lib/identity";
 import { LANDING_PAGES, THEMES, TIMEZONES } from "@/lib/identity/options";
 import type { UserPreferences } from "@/server/identity/types";
 import { PlatformDiagnostics } from "@/components/platform/platform-diagnostics";
+import { DeleteAccountCard } from "@/components/account/DeleteAccount";
+import { OPTIONAL_PAGES } from "@/lib/shell/pages";
 import { LabeledSelect, ToggleRow } from "./form-controls";
 
 /**
@@ -29,7 +31,8 @@ import { LabeledSelect, ToggleRow } from "./form-controls";
  * immediately — without bypassing any framework abstraction.
  */
 export function PreferencesForm({ preferences }: { preferences: UserPreferences }) {
-  const { refresh } = useIdentity();
+  const { identity, refresh } = useIdentity();
+  const isMember = identity?.role === "member";
   const { setTheme: applyTheme } = useTheme();
   const { setPreference } = usePreferences();
   const toaster = useToaster();
@@ -41,8 +44,12 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
   function onSave() {
     // `displayName` is nullable in the DTO but the update schema expects a string;
     // omit it when unset rather than sending an explicit null/undefined.
-    const { displayName, ...rest } = form;
-    save.mutate({ ...rest, ...(displayName ? { displayName } : {}) });
+    const { displayName, extraPages, ...rest } = form;
+    save.mutate({
+      ...rest,
+      ...(displayName ? { displayName } : {}),
+      ...(extraPages ? { extraPages } : {}),
+    });
   }
 
   const save = trpc.me.updatePreferences.useMutation({
@@ -113,7 +120,7 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
               label="Open the app on"
               value={form.defaultLandingPage}
               onChange={(v) => set("defaultLandingPage", v)}
-              options={LANDING_PAGES}
+              options={LANDING_PAGES.filter((p) => !isMember || p.value !== "/chief")}
             />
             <ToggleRow
               label="Start with sidebar collapsed"
@@ -159,7 +166,33 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
             </Button>
           </Card>
 
-          <PlatformDiagnostics />
+          {isMember ? (
+            <Card padding="lg" className="flex flex-col gap-2">
+              <CardHeader className="p-0">
+                <CardTitle>More pages</CardTitle>
+                <CardDescription>
+                  Switch on what you&rsquo;d use, then Save. They show up under More.
+                </CardDescription>
+              </CardHeader>
+              {OPTIONAL_PAGES.map((page) => {
+                const on = form.extraPages?.includes(page.href) ?? false;
+                return (
+                  <ToggleRow
+                    key={page.href}
+                    label={page.label}
+                    description={page.description}
+                    checked={on}
+                    onChange={(next) => {
+                      const others = (form.extraPages ?? []).filter((href) => href !== page.href);
+                      set("extraPages", next ? [...others, page.href] : others);
+                    }}
+                  />
+                );
+              })}
+            </Card>
+          ) : null}
+
+          {isMember ? <DeleteAccountCard /> : <PlatformDiagnostics />}
         </div>
       </PageContent>
     </PageContainer>

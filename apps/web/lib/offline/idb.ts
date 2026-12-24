@@ -106,8 +106,22 @@ export async function kvSet(key: string, value: unknown): Promise<void> {
   }
 }
 
+/** Pages saved for offline use can show what was on screen, so they go too. App files stay. */
+async function clearSavedPages(): Promise<void> {
+  if (typeof caches === "undefined") return;
+  const isAppFile = (path: string) =>
+    path.startsWith("/_next/static/") || path.startsWith("/icons/") || path === "/offline.html";
+  for (const name of await caches.keys()) {
+    const cache = await caches.open(name);
+    for (const request of await cache.keys()) {
+      if (!isAppFile(new URL(request.url).pathname)) await cache.delete(request);
+    }
+  }
+}
+
 /** Remove everything this app stored on the device. Called on sign-out; never throws or hangs. */
 export async function clearDeviceData(): Promise<void> {
+  await clearSavedPages().catch(() => undefined);
   try {
     const db = await open();
     await new Promise<void>((resolve) => {

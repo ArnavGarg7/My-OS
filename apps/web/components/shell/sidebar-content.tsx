@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ChevronDown, ChevronRight, Pin, PinOff } from "lucide-react";
 import { MonoLabel } from "@myos/ui";
-import { EVERYDAY_SECTION, MORE_SECTIONS, getNavItem } from "@/lib/shell/nav";
+import { getNavItem } from "@/lib/shell/nav";
+import { useNav } from "@/lib/shell/use-nav";
 import { usePins } from "@/lib/shell/use-pins";
 import { SidebarNavItem } from "./sidebar-nav-item";
 
@@ -51,12 +52,13 @@ function PinToggle({
 }
 
 /**
- * The nav body, shared by the desktop sidebar and the phone drawer. The six everyday places are always
+ * The nav body, shared by the desktop sidebar and the phone drawer. The everyday places are always
  * there; everything else sits behind "More", in sections that remember whether you left them open.
  * Anything used often can be pinned to the top.
  */
 export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
   const pathname = usePathname();
+  const { everyday, more, items } = useNav();
   const { pinned, toggle: togglePin, isPinned } = usePins();
 
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -73,9 +75,9 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
 
   // Always reveal the section that contains the current page.
   useEffect(() => {
-    const active = MORE_SECTIONS.find((s) => sectionHasActive(s.items, pathname));
+    const active = more.find((s) => sectionHasActive(s.items, pathname));
     if (active) setOpen((prev) => ({ ...prev, [MORE]: true, [active.label]: true }));
-  }, [pathname]);
+  }, [pathname, more]);
 
   const toggle = (label: string) =>
     setOpen((prev) => {
@@ -88,11 +90,11 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
       return next;
     });
 
-  // Icon-rail mode: just the everyday six. Expanding the sidebar reveals the rest.
+  // Icon-rail mode: just the everyday pages. Expanding the sidebar reveals the rest.
   if (collapsed) {
     return (
       <nav aria-label="Primary" className="flex-1 space-y-0.5 overflow-y-auto px-2 py-2">
-        {EVERYDAY_SECTION.items.map((item) => (
+        {everyday.map((item) => (
           <SidebarNavItem key={item.href} item={item} collapsed onNavigate={onNavigate} />
         ))}
       </nav>
@@ -108,7 +110,8 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
         return null;
       }
     })
-    .filter((item): item is ReturnType<typeof getNavItem> => item !== null);
+    .filter((item): item is ReturnType<typeof getNavItem> => item !== null)
+    .filter((item) => items.some((visible) => visible.href === item.href));
 
   return (
     <nav aria-label="Primary" className="flex-1 space-y-3 overflow-y-auto px-2 py-2">
@@ -131,7 +134,7 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
         </div>
       ) : null}
       <div className="space-y-0.5">
-        {EVERYDAY_SECTION.items.map((item) => (
+        {everyday.map((item) => (
           <SidebarNavItem key={item.href} item={item} collapsed={false} onNavigate={onNavigate} />
         ))}
       </div>
@@ -148,7 +151,7 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
         />
         More
       </button>
-      {(open[MORE] ? MORE_SECTIONS : []).map((section) => {
+      {(open[MORE] ? more : []).map((section) => {
         const isOpen = open[section.label] ?? false;
         return (
           <div key={section.label} className="space-y-1">

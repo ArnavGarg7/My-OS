@@ -6,6 +6,7 @@ import type {
   RegistryClients,
 } from "@myos/ai/providers";
 import { getModel } from "@myos/ai/config";
+import { mayUseOwnerKeys } from "../account/scope";
 import { getEnv } from "../env";
 
 /**
@@ -172,9 +173,11 @@ function geminiClient(apiKey: string): CloudClient {
 /**
  * Build the registry clients from env keys. A provider is wired only when its key is present; a
  * missing key leaves that provider `available: false` (falls through to Local). Reads env at call
- * time so keys are never captured at module load.
+ * time so keys are never captured at module load. Only the owner's own requests get any: other people's
+ * accounts run on the built-in answers, so they can never use up the owner's AI allowance.
  */
 export function createEnvProviders(): RegistryClients {
+  if (!mayUseOwnerKeys()) return {};
   const env = getEnv();
   return {
     ...(env.ANTHROPIC_API_KEY ? { anthropic: anthropicClient(env.ANTHROPIC_API_KEY) } : {}),
@@ -191,11 +194,12 @@ export function createEnvProviders(): RegistryClients {
 /** Which providers have a key configured (env), without ever exposing the key. */
 export function configuredProviders(): Record<string, boolean> {
   const env = getEnv();
+  const allowed = mayUseOwnerKeys();
   return {
-    anthropic: Boolean(env.ANTHROPIC_API_KEY),
-    openai: Boolean(env.OPENAI_API_KEY),
-    gemini: Boolean(env.GEMINI_API_KEY),
-    groq: Boolean(env.GROQ_API_KEY),
+    anthropic: allowed && Boolean(env.ANTHROPIC_API_KEY),
+    openai: allowed && Boolean(env.OPENAI_API_KEY),
+    gemini: allowed && Boolean(env.GEMINI_API_KEY),
+    groq: allowed && Boolean(env.GROQ_API_KEY),
     local: true,
   };
 }

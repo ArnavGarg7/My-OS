@@ -16,6 +16,7 @@ const h = vi.hoisted(() => ({
   ensureUser: vi.fn(),
   getPreferences: vi.fn(),
   updatePreferences: vi.fn(),
+  findAccount: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -34,7 +35,9 @@ vi.mock("./provider", () => ({
   getProviderUserId: () => h.getProviderUserId(),
   getProviderIdentity: () => h.getProviderIdentity(),
 }));
-vi.mock("../db", () => ({ getDb: () => ({ db: {}, sql: {} }) }));
+vi.mock("../account", () => ({
+  findAccount: (id: string) => h.findAccount(id),
+}));
 vi.mock("./repository", () => ({
   ensureUser: (...a: unknown[]) => h.ensureUser(...a),
   getPreferences: (...a: unknown[]) => h.getPreferences(...a),
@@ -53,6 +56,7 @@ const {
   ensureUser,
   getPreferences,
   updatePreferences,
+  findAccount,
 } = h;
 
 function makeRow(overrides: Partial<UserPreferencesRow> = {}): UserPreferencesRow {
@@ -72,6 +76,7 @@ function makeRow(overrides: Partial<UserPreferencesRow> = {}): UserPreferencesRo
     sidebarWidth: 236,
     defaultLandingPage: "/today",
     defaultFocusDuration: 25,
+    extraPages: null,
     preferredStartOfDay: "06:00",
     preferredEndOfDay: "22:00",
     notificationSoundEnabled: true,
@@ -96,6 +101,7 @@ const authUser = {
 beforeEach(() => {
   vi.clearAllMocks();
   singleOwnerMode.mockReturnValue(false);
+  findAccount.mockResolvedValue({ key: "owner", owner: true, email: null, handle: { db: {} } });
   ensureUser.mockResolvedValue(authUser);
   getPreferences.mockResolvedValue(makeRow());
   updatePreferences.mockResolvedValue(makeRow());
@@ -194,5 +200,28 @@ describe("completeOnboarding", () => {
     expect(patch.onboardedAt).toBeInstanceOf(Date);
     expect(patch.displayName).toBe("Arnav");
     expect(patch.theme).toBe("light");
+  });
+});
+
+describe("people other than the owner", () => {
+  beforeEach(() => {
+    clerkEnabled.mockReturnValue(true);
+    getProviderUserId.mockResolvedValue("friend@example.com");
+    getProviderIdentity.mockResolvedValue(null);
+  });
+
+  it("reads a member's own database and calls them a member", async () => {
+    const theirs = { db: { name: "theirs" } };
+    findAccount.mockResolvedValue({ key: "a1", owner: false, email: "f", handle: theirs });
+    const identity = await service.getCurrentUser();
+    expect(identity!.role).toBe("member");
+    expect(ensureUser).toHaveBeenCalledWith(theirs.db, "friend@example.com");
+  });
+
+  it("treats a signed-in person without an account as signed out, and creates nothing", async () => {
+    findAccount.mockResolvedValue(null);
+    expect(await service.getCurrentUser()).toBeNull();
+    expect(ensureUser).not.toHaveBeenCalled();
+    await expect(service.requireUser()).rejects.toThrow("REDIRECT:/sign-in");
   });
 });
