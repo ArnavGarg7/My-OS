@@ -44,12 +44,26 @@ absolute path in the action). Pair it with `verify-backup.ps1` weekly.
 > The worker also owns a pg-boss cron seam for in-app backups (04 §11). The scripts above are the
 > simple, external, always-available path and are what this guide recommends for a personal box.
 
-## Where backups go / offsite (optional)
+## A daily copy on your PC (for a server in the cloud)
 
-Everything is local by default (constraint: no cloud storage). If you *want* redundancy later, point
-`BACKUP_DIR` at a synced folder (OneDrive/Drive/an external disk) — the scripts don't change. For a
-single-user personal box, a local 7-day rotation plus the occasional copy to an external drive is
-plenty.
+A backup on the same server is lost with the server. This keeps the newest 7 on a Windows PC too:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/ops/windows/pc-backup.ps1 -Install
+```
+
+It logs in to the server, has it make a fresh backup of every account (`scripts/ops/export-backup.sh`),
+downloads it, checks it arrived whole, and sets up a daily task. Copies are in `MyOS-Backups` in your user
+folder, each locked with the server's `MYOS_DATA_ENCRYPTION_KEY`. If the PC was off at 13:00, it runs when the
+PC is next on. After 3 days without a copy a message pops up. `-Status` shows the last copy.
+
+**If the server is gone:** set up My OS on a new one with the same `MYOS_DATA_ENCRYPTION_KEY` in `.env`
+(`pc-backup.ps1 -ShowKey` shows it), copy the newest `.tar.enc` file there, then run:
+
+```bash
+bash scripts/ops/restore-offsite.sh myos-YYYYMMDD-HHMMSS.tar.enc
+bash scripts/ops/update.sh
+```
 
 ## Restoring
 

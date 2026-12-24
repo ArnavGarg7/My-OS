@@ -51,9 +51,9 @@ export default async function DeleteAccountPage() {
 
       <PublicSection title="What stays for a while">
         <p>
-          Backup copies of your data are removed the next time backups run. Your email drops out as
-          older backups are replaced (the latest seven are kept), and short technical logs, which
-          don&rsquo;t contain what you wrote, are overwritten over time.
+          Copies in backups, including your email, disappear as newer backups replace the older ones
+          (the latest seven are kept), and short technical logs, which don&rsquo;t contain what you
+          wrote, are overwritten over time.
         </p>
       </PublicSection>
     </PublicPage>
