@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Button,
@@ -43,6 +43,17 @@ export function OnboardingForm({
   const [startOfDay, setStartOfDay] = useState("06:00");
   const [endOfDay, setEndOfDay] = useState("22:00");
 
+  // Start from the phone's own timezone, even if it isn't one of the listed ones.
+  const [zones, setZones] = useState<string[]>([...TIMEZONES]);
+  useEffect(() => {
+    const local = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    // Browsers still report some places by an old name.
+    const zone = local === "Asia/Calcutta" ? "Asia/Kolkata" : local;
+    if (!zone) return;
+    setZones((all) => (all.includes(zone) ? all : [zone, ...all]));
+    setTimezone(zone);
+  }, []);
+
   const complete = trpc.me.completeOnboarding.useMutation({
     onSuccess: () => {
       refresh();
@@ -78,7 +89,7 @@ export function OnboardingForm({
         Welcome to My OS
       </Text>
       <Text variant="body-s" className="text-fg-subtle mb-5 block">
-        A few basics to set things up. You can change all of this later in Preferences.
+        A few basics to set things up. You can change all of this later in Settings.
       </Text>
 
       <div className="flex flex-col gap-4">
@@ -99,7 +110,7 @@ export function OnboardingForm({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {TIMEZONES.map((tz) => (
+              {zones.map((tz) => (
                 <SelectItem key={tz} value={tz}>
                   {tz}
                 </SelectItem>

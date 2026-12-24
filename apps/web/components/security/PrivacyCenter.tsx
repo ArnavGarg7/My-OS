@@ -1,7 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { Lock, ShieldCheck, Bot, Plug } from "lucide-react";
 import { Badge, Card, MonoLabel, Text } from "@myos/ui";
+import { DeleteAccountCard } from "@/components/account/DeleteAccount";
+import { useIdentity } from "@/lib/identity";
 import { PageContainer, PageHeader } from "@/components/framework";
 import { DOMAIN_CLASSIFICATION, type DataClass } from "@/lib/security/classification";
 
@@ -52,7 +55,47 @@ function encryptionFor(file: string): { label: string; encrypted: boolean } {
   return { label: "Not encrypted", encrypted: false };
 }
 
+/** Everyone but the owner: no AI, connectors or vault here, so only what applies to them. */
+function MemberPrivacy() {
+  return (
+    <PageContainer>
+      <PageHeader title="Privacy" description="What the app keeps, and how to delete it." />
+      <div className="flex max-w-2xl flex-col gap-4">
+        <TierCard
+          tone="success"
+          title="Only yours"
+          body="Your data is in a database of its own. Other people using My OS can't reach it."
+        />
+        <TierCard
+          tone="success"
+          title="Private writing"
+          body="Your journal, notes and inbox are also encrypted in storage."
+        />
+        <TierCard
+          tone="success"
+          title="No ads, no trackers, no AI"
+          body="Nothing you write is sold, used for ads or sent to an AI company."
+        />
+        <Text variant="body-s" tone="muted">
+          The full details are in the{" "}
+          <Link href="/privacy-policy" className="underline">
+            privacy policy
+          </Link>
+          .
+        </Text>
+        <DeleteAccountCard />
+      </div>
+    </PageContainer>
+  );
+}
+
 export function PrivacyCenter() {
+  const { identity } = useIdentity();
+  if (!identity) return null;
+  return identity.role === "owner" ? <OwnerPrivacy /> : <MemberPrivacy />;
+}
+
+function OwnerPrivacy() {
   const rows = [...DOMAIN_CLASSIFICATION].sort((a, b) => a.file.localeCompare(b.file));
 
   return (
@@ -169,9 +212,9 @@ export function PrivacyCenter() {
         </section>
 
         <Text variant="caption" tone="subtle">
-          This app is single-user and self-hosted: you own the server and the data. Set{" "}
-          <code>MYOS_DATA_ENCRYPTION_KEY</code> in production and back it up separately from the
-          database, or encrypted content can&rsquo;t be recovered.
+          You run this server. Anyone else who signs up gets a separate database and can&rsquo;t use
+          your AI or connected accounts. Set <code>MYOS_DATA_ENCRYPTION_KEY</code> in production and
+          back it up separately from the database, or encrypted content can&rsquo;t be recovered.
         </Text>
       </div>
     </PageContainer>

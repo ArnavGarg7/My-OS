@@ -45,17 +45,26 @@
         font-size: 14px;
         max-width: 28ch;
       }
+      .retry {
+        margin-top: 8px;
+        padding: 12px 24px;
+        border-radius: 8px;
+        background: #ff7a1a;
+        color: #14100c;
+        font-weight: 600;
+        font-size: 15px;
+        text-decoration: none;
+      }
     </style>
   </head>
   <body>
-    <!--
-      Cold-start fallback only. The app loads the deployed web app from `server.url` (see
-      capacitor.config.ts). This screen shows only if the server is unreachable at launch.
-    -->
+    <!-- Shown when the app can't reach the server (server.errorPath in capacitor.config.ts). -->
     <div class="wrap">
       <span class="dot" aria-hidden="true"></span>
-      <h1>My OS</h1>
-      <p>Connecting to your operating system… check your connection and reopen the app.</p>
+      <h1>You're offline</h1>
+      <p>My OS couldn't connect. Check your internet and try again.</p>
+      <!-- Keep in step with SERVER_URL in capacitor.config.ts. -->
+      <a class="retry" href="https://myosarnav.duckdns.org/today">Try again</a>
     </div>
   </body>
 </html>

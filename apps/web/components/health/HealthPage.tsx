@@ -61,6 +61,11 @@ export function HealthPage() {
             workouts={controller.workouts}
           />
         </section>
+
+        <Text variant="caption" tone="subtle" className="block">
+          For keeping your own notes. This isn&rsquo;t medical advice; ask a doctor about anything
+          that worries you.
+        </Text>
       </PageContent>
     </PageContainer>
   );

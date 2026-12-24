@@ -68,6 +68,12 @@ export function NativeProvider({ children }: { children: ReactNode }) {
         await App.addListener("appUrlOpen", (event: { url: string }) => {
           void handleAuthReturn(event.url);
         });
+        // The phone's back button: one page back, and out of the app from the first page.
+        await App.addListener("backButton", ({ canGoBack }: { canGoBack: boolean }) => {
+          const home = ["/", "/today", "/sign-in"].includes(window.location.pathname);
+          if (canGoBack && !home) window.history.back();
+          else void App.minimizeApp();
+        });
       } catch {
         // app plugin unavailable — ignore
       }

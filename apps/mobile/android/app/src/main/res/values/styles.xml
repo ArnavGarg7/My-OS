@@ -13,10 +13,14 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Seen behind the status and navigation bars. Same as the app's own background. -->
+        <item name="android:windowBackground">@color/appBackground</item>
     </style>
 
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
+        <!-- Android 12+ draws its own splash: our dark background instead of its white one. -->
+        <item name="windowSplashScreenBackground">@color/appBackground</item>
     </style>
 </resources>

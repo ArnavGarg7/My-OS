@@ -30,8 +30,10 @@ const OWNER_PAGES = new Set([
   "/collaboration",
   "/command-center",
   "/connectors",
+  "/life", // Medicines: Google Play treats these as a medical feature.
   "/orchestration",
   "/prediction",
+  "/resources", // Investments: likewise for financial ones.
   "/signals",
   "/vault",
 ]);
@@ -51,6 +53,8 @@ export interface VisibleNav {
   everyday: NavItem[];
   more: NavSection[];
   items: NavItem[];
+  /** Few enough pages to list them all, with nothing tucked behind "More". */
+  short: boolean;
 }
 
 const pick = (hrefs: readonly string[]) => NAV_ITEMS.filter((item) => hrefs.includes(item.href));
@@ -58,7 +62,7 @@ const pick = (hrefs: readonly string[]) => NAV_ITEMS.filter((item) => hrefs.incl
 export function navFor(viewer: Viewer): VisibleNav {
   if (seesEverything(viewer)) {
     const [everyday, ...more] = NAV_SECTIONS;
-    return { everyday: everyday?.items ?? [], more, items: NAV_ITEMS };
+    return { everyday: everyday?.items ?? [], more, items: NAV_ITEMS, short: false };
   }
   const extra = viewer?.preferences.extraPages ?? [];
   const chosen = OPTIONAL_PAGES.filter((item) => extra.includes(item.href));
@@ -73,6 +77,7 @@ export function navFor(viewer: Viewer): VisibleNav {
       { label: "System", blurb: "Settings and reminders.", items: system },
     ],
     items: [...everyday, ...chosen, ...system],
+    short: viewer !== null,
   };
 }
 

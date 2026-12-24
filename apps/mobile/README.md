@@ -19,7 +19,7 @@ app's actual UI is the deployed web app in `apps/web` — it carries the guarded
 
 - Node + pnpm (repo already uses them), **Android Studio** + Android SDK + a JDK 17.
 - A **Firebase project** (for FCM push).
-- The owner's Google account added as a **Test user** on the Google OAuth consent screen.
+- The Google OAuth consent screen **published** (sign-in asks only for name and email).
 
 ## First-time setup
 
@@ -76,6 +76,12 @@ keytool -list -v -keystore myos-release.jks -alias myos
 
 Keep the keystore + passwords **out of git** (see `.gitignore`). Wire them via
 `android/keystore.properties` (also gitignored).
+
+## Play Store build
+
+`android/gradlew.bat bundleRelease` makes `android/app/build/outputs/bundle/release/app-release.aab`.
+Raise `versionCode` in `android/app/build.gradle` for every upload. The full walkthrough is in
+[`docs/play-store/README.md`](../../docs/play-store/README.md).
 
 ## Build & run
 

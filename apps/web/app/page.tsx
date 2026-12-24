@@ -5,13 +5,13 @@ import {
   CalendarDays,
   HeartPulse,
   ListChecks,
-  Sparkles,
+  Repeat,
   Timer,
   Wallet,
 } from "lucide-react";
 import { Button } from "@myos/ui";
 import { APP_NAME, APP_TAGLINE } from "@myos/shared/constants";
-import { clerkEnabled, getCurrentUser } from "@/server/identity";
+import { clerkEnabled, getCurrentUser, googleAuthEnabled } from "@/server/identity";
 import { landingPath } from "@/lib/identity/options";
 
 export const dynamic = "force-dynamic";
@@ -25,12 +25,12 @@ export const dynamic = "force-dynamic";
 
 /** The pillars the OS unifies — a real capability strip, not decoration. */
 const PILLARS = [
-  { icon: ListChecks, label: "Tasks & projects", blurb: "One prioritized queue, always current." },
-  { icon: CalendarDays, label: "Calendar", blurb: "Your real schedule, merged and aware." },
-  { icon: Timer, label: "Focus mode", blurb: "Deep work, credited back to the plan." },
-  { icon: HeartPulse, label: "Health", blurb: "Sleep, recovery and readiness at a glance." },
-  { icon: Wallet, label: "Finance", blurb: "Net worth, budgets and renewals in view." },
-  { icon: Sparkles, label: "Chief of Staff", blurb: "A grounded AI that knows your day." },
+  { icon: ListChecks, label: "Tasks", blurb: "Type it once and it lands on the right day." },
+  { icon: Repeat, label: "Habits", blurb: "Tick them off and keep your streak going." },
+  { icon: CalendarDays, label: "Calendar", blurb: "Your events next to what needs doing." },
+  { icon: Timer, label: "Focus", blurb: "A simple timer for getting one thing done." },
+  { icon: HeartPulse, label: "Health", blurb: "Water, sleep and energy in a couple of taps." },
+  { icon: Wallet, label: "Money", blurb: "What you spend, budgets and savings." },
 ] as const;
 
 export default async function LandingPage() {
@@ -69,9 +69,8 @@ export default async function LandingPage() {
           </h1>
 
           <p className="text-body-l text-fg-muted max-w-xl text-pretty">
-            Tasks, calendar, focus, health and finance stop living in ten different apps. My OS
-            pulls them into one deterministic operating surface — and a Chief of Staff that always
-            knows what matters next.
+            Tasks, habits, calendar, focus, health and money in one daily planner. Add something in
+            a few words, tick it off with one tap.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -90,7 +89,7 @@ export default async function LandingPage() {
             ) : (
               <Button asChild size="lg">
                 <Link href="/today">
-                  Enter {APP_NAME}
+                  {googleAuthEnabled() ? "Get started" : `Enter ${APP_NAME}`}
                   <ArrowRight size={16} aria-hidden />
                 </Link>
               </Button>
@@ -113,6 +112,18 @@ export default async function LandingPage() {
             </div>
           ))}
         </section>
+
+        <footer className="text-body-s text-fg-subtle flex justify-center gap-5 pb-2">
+          <Link href="/privacy-policy" className="hover:text-fg">
+            Privacy
+          </Link>
+          <Link href="/terms" className="hover:text-fg">
+            Terms
+          </Link>
+          <Link href="/delete-account" className="hover:text-fg">
+            Delete account
+          </Link>
+        </footer>
       </div>
     </main>
   );

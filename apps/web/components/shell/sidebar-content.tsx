@@ -58,7 +58,7 @@ function PinToggle({
  */
 export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
   const pathname = usePathname();
-  const { everyday, more, items } = useNav();
+  const { everyday, more, items, short } = useNav();
   const { pinned, toggle: togglePin, isPinned } = usePins();
 
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -138,11 +138,25 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
           <SidebarNavItem key={item.href} item={item} collapsed={false} onNavigate={onNavigate} />
         ))}
       </div>
+      {short
+        ? more.map((section) => (
+            <div key={section.label} className="border-border space-y-0.5 border-t pt-3">
+              {section.items.map((item) => (
+                <SidebarNavItem
+                  key={item.href}
+                  item={item}
+                  collapsed={false}
+                  onNavigate={onNavigate}
+                />
+              ))}
+            </div>
+          ))
+        : null}
       <button
         type="button"
         onClick={() => toggle(MORE)}
         aria-expanded={open[MORE] ?? false}
-        className="text-fg-muted hover:bg-elevated hover:text-fg focus-visible:ring-ring text-body-m flex min-h-9 w-full items-center gap-3 rounded-md px-2.5 outline-none focus-visible:ring-2"
+        className={`text-fg-muted hover:bg-elevated hover:text-fg focus-visible:ring-ring text-body-m min-h-9 w-full items-center gap-3 rounded-md px-2.5 outline-none focus-visible:ring-2 ${short ? "hidden" : "flex"}`}
       >
         <ChevronDown
           size={16}
@@ -151,7 +165,7 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
         />
         More
       </button>
-      {(open[MORE] ? more : []).map((section) => {
+      {(open[MORE] && !short ? more : []).map((section) => {
         const isOpen = open[section.label] ?? false;
         return (
           <div key={section.label} className="space-y-1">
