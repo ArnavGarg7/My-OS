@@ -17,13 +17,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useRegisterGroups, type CommandGroup } from "@/lib/command-center";
-import { useNav } from "@/lib/shell/use-nav";
 
 /** Resource command group (Sprint 4.3). Registration only. Mount once. */
 export function ResourceCommands() {
   const router = useRouter();
-  // The tab behind these is the owner's only.
-  const { isOwner } = useNav();
 
   const groups = useMemo<CommandGroup[]>(() => {
     const go = () => router.push("/resources");
@@ -60,10 +57,10 @@ export function ResourceCommands() {
           cmd("vehicles", "Open Vehicles", Car, ["vehicle", "car"]),
           cmd("travel-documents", "Travel Documents", Plane, ["travel", "visa", "passport"]),
           cmd("insurance", "Insurance Center", ShieldCheck, ["insurance", "policy", "cover"]),
-        ].filter((c) => isOwner || !/investment/.test(c.id)),
+        ],
       },
     ];
-  }, [router, isOwner]);
+  }, [router]);
 
   useRegisterGroups(groups);
   return null;

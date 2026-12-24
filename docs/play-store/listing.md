@@ -74,8 +74,10 @@ The first release: tasks, habits, calendar, goals, journal, focus, health notes 
 >
 > The part I learned the most from was making it safe for other people. It started as an app only for me, so everything assumed one user. Now each person gets a completely separate database, and deleting your account deletes all of it.
 >
-> Built with Next.js, TypeScript, PostgreSQL and Capacitor, running on a server I manage on Oracle Cloud.
+> Built with Next.js, TypeScript and PostgreSQL, running on a server I manage on Oracle Cloud.
 >
-> It's going to the Play Store next, and Google needs 12 people to test it for 14 days first. If you have an Android phone and a few minutes a day, comment "in" and I'll send you the link.
+> It's free and works in any browser, on phone or laptop. On a phone you can add it to your home screen like an app: https://myosarnav.duckdns.org
+>
+> Try it and tell me what's confusing or broken. That's what I need most right now.
 >
 > #buildinpublic #webdevelopment #android

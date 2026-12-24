@@ -26,16 +26,11 @@ const OWNER_PAGES = new Set(["/ai", "/connectors"]);
 
 type Viewer = Pick<Identity, "role" | "preferences"> | null;
 
-/** Where a page holds less for members than for the owner, so it needs its own description. */
-const MEMBER_DESCRIPTIONS: Record<string, string> = {
-  "/life": "Routines, workouts, body measurements and a vision board.",
-};
-
 /** Pages that can be switched on and off in Settings. */
 export const OPTIONAL_PAGES: NavItem[] = NAV_ITEMS.filter(
   ({ href }) =>
     !START_PAGES.includes(href) && !SYSTEM_PAGES.includes(href) && !OWNER_PAGES.has(href),
-).map((item) => ({ ...item, description: MEMBER_DESCRIPTIONS[item.href] ?? item.description }));
+);
 
 /** More switched-on pages than this get the owner's grouped menu instead of one long list. */
 const SHORT_MENU_MAX = 8;

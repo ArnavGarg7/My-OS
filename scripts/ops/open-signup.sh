@@ -1,20 +1,19 @@
 #!/usr/bin/env bash
-# My OS — let other people sign up (needed for the Play Store), in one step.
+# My OS — let anyone with the link sign up, in one step.
 #
 #   git pull && bash scripts/ops/open-signup.sh
 #
 # 1. Stops, changing nothing, if this server isn't ready for other people's data.
-# 2. Adds the sign-up switch and a review code to .env (a copy is kept as .env.before-signup).
+# 2. Adds the sign-up switch to .env (a copy is kept as .env.before-signup).
 # 3. Runs the normal update (backup, build, migrate, restart, health check).
-# 4. Checks that the review code really signs in.
-# Safe to run again: it keeps the review code you already have.
+# 4. Checks that new accounts can really be made.
+# Safe to run again.
+#
+# With --review-code it also makes a sign-in code for Google's Play Store reviewers and prints it.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
 ENV_FILE="${ENV_FILE:-.env}"
-BASE_URL="${HEALTH_URL:-http://localhost:8080/api/health}"
-BASE_URL="${BASE_URL%/api/health}"
-
 stop() {
   echo
   echo "[sign-up] STOPPED, nothing was changed: $1" >&2
@@ -50,7 +49,7 @@ echo "[sign-up] this server is ready"
 cp -p "$ENV_FILE" "$ENV_FILE.before-signup"
 chmod 600 "$ENV_FILE.before-signup"
 code="$(value MYOS_REVIEW_CODE)"
-if [ "${#code}" -lt 16 ]; then
+if [ "${1:-}" = "--review-code" ] && [ "${#code}" -lt 16 ]; then
   code="$(openssl rand -hex 12)"
   put MYOS_REVIEW_CODE "$code"
 fi
@@ -59,19 +58,20 @@ echo "[sign-up] settings saved"
 
 bash scripts/ops/update.sh
 
-# Through the address the health check uses, or the public one when only that answers.
-signs_in() {
-  curl -fsS -o /dev/null -X POST -H "content-type: application/json" \
-    --data "{\"code\":\"$code\"}" "$1/api/mobile/auth/code" 2>/dev/null
-}
-site="$(value MYOS_SITE_ADDRESS)"
+# New accounts are copied from a template database that the update should have made just now.
+db="$(value POSTGRES_DB)"
+db="${db:-myos}"
+user="$(value POSTGRES_USER)"
+user="${user:-myos}"
+found="$(docker exec "${PG_CONTAINER:-myos-postgres-1}" psql -U "$user" -d "$db" -Atc \
+  "SELECT 1 FROM pg_database WHERE datname = '${db}_template'" || true)"
 echo
-if signs_in "$BASE_URL" || { [ -n "$site" ] && signs_in "https://${site#https://}"; }; then
-  echo "[sign-up] SUCCESS: other people can sign up, and the review code works."
-else
-  echo "[sign-up] The app is running, but the review code didn't sign in. See the logs:" >&2
-  echo "          docker compose -f infra/docker-compose.yml logs --tail=100 web" >&2
+if [ "$found" != "1" ]; then
+  echo "[sign-up] The app is running, but it isn't ready for new accounts. See the logs:" >&2
+  echo "          docker compose -f infra/docker-compose.yml logs --tail=50 migrate" >&2
   exit 1
 fi
-echo
-echo "Your review code (for Google's form, keep it private): $code"
+echo "[sign-up] SUCCESS: anyone who can sign in with Google can now make an account."
+if [ "${1:-}" = "--review-code" ]; then
+  echo "Review code for Google's form (keep it private): $code"
+fi

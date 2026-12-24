@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
@@ -32,6 +34,30 @@ const PILLARS = [
   { icon: HeartPulse, label: "Health", blurb: "Water, sleep and energy in a couple of taps." },
   { icon: Wallet, label: "Money", blurb: "What you spend, budgets and savings." },
 ] as const;
+
+/** What people see when the link is shared, e.g. on LinkedIn or WhatsApp. */
+export async function generateMetadata(): Promise<Metadata> {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? "http";
+  const title = `${APP_NAME}: Daily Planner`;
+  const description =
+    "Tasks, habits, calendar, focus, health and money in one simple daily planner.";
+  return {
+    metadataBase: new URL(`${proto}://${host}`),
+    title: { absolute: title },
+    description,
+    openGraph: {
+      type: "website",
+      siteName: APP_NAME,
+      title,
+      description,
+      url: "/",
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: "My OS showing today's tasks" }],
+    },
+    twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
+  };
+}
 
 export default async function LandingPage() {
   const identity = await getCurrentUser();

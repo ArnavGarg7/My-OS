@@ -8,7 +8,6 @@ import {
   PageTabs,
   QuickStats,
 } from "@/components/framework";
-import { useNav } from "@/lib/shell/use-nav";
 import { useResource } from "./use-resource";
 import { InvestmentsPage } from "./InvestmentsPage";
 import { AssetsPage } from "./AssetsPage";
@@ -27,12 +26,10 @@ const money = (label: string, value: number) => ({ label, value, text: formatMon
 /**
  * ResourceDashboard (Sprint 4.3). The Resource & Relationship Platform's single surface.
  * The header portfolio is derived on every read — there is no stored net worth anywhere in
- * this platform, because a stored total is wrong by tomorrow. The investments tab is the owner's only, to stay
- * clear of Google Play's rules for financial apps.
+ * this platform, because a stored total is wrong by tomorrow.
  */
 export function ResourceDashboard() {
   const r = useResource();
-  const { isOwner } = useNav();
 
   if (r.isLoading) return <PageLoading label="Gathering your resources…" />;
 
@@ -68,7 +65,7 @@ export function ResourceDashboard() {
             ) : null}
             <QuickStats
               items={[
-                ...(isOwner ? [money("Investments", portfolio.investmentValue)] : []),
+                money("Investments", portfolio.investmentValue),
                 money("Belongings", portfolio.assetValue),
                 money("Owed", portfolio.liabilities),
                 money("Insurance cover", portfolio.insuranceCoverage),
@@ -146,24 +143,20 @@ export function ResourceDashboard() {
                 />
               ),
             },
-            ...(isOwner
-              ? [
-                  {
-                    value: "investments",
-                    label: "Investments",
-                    content: (
-                      <InvestmentsPage
-                        accounts={r.accounts}
-                        positions={r.investments}
-                        portfolio={r.investmentPortfolio}
-                        onCreateAccount={r.createInvestmentAccount}
-                        onCreate={r.createInvestment}
-                        onUpdatePrice={r.updatePrice}
-                      />
-                    ),
-                  },
-                ]
-              : []),
+            {
+              value: "investments",
+              label: "Investments",
+              content: (
+                <InvestmentsPage
+                  accounts={r.accounts}
+                  positions={r.investments}
+                  portfolio={r.investmentPortfolio}
+                  onCreateAccount={r.createInvestmentAccount}
+                  onCreate={r.createInvestment}
+                  onUpdatePrice={r.updatePrice}
+                />
+              ),
+            },
           ]}
           more={[
             {

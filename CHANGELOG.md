@@ -10,7 +10,7 @@ All notable changes to My OS are documented here. The format follows
 
 - Other people can have an account (`MYOS_OPEN_SIGNUP=true`), each in a separate database, up to
   `MYOS_MAX_ACCOUNTS`. They start with nine everyday pages and can switch on the rest in Settings.
-  Linked accounts, the server console, and the medicine and investment tabs stay with the owner. Nothing about the owner's data moves.
+  Linked accounts and the server console stay with the owner. Nothing about the owner's data moves.
 - Anyone can add their own AI key in AI Settings. It is checked, stored encrypted, and used only for them.
   The server's own keys are only ever used for the owner.
 - Delete my account, in the app and at `/delete-account`. Public privacy policy and terms.
