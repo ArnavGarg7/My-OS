@@ -6,13 +6,12 @@ import type {
   RegistryClients,
 } from "@myos/ai/providers";
 import { getModel } from "@myos/ai/config";
-import { mayUseOwnerKeys } from "../account/scope";
-import { getEnv } from "../env";
+import { currentKeys } from "../account/keys";
 
 /**
- * Real, env-driven provider adapters (Sprint 5.3). This is the ONLY place cloud AI providers are
- * wired, and the ONLY place API keys are read — from server-side env, never logged, never sent to
- * the browser, never placed in source. Each adapter is a fetch-based `CloudClient` (no vendor SDK,
+ * Real provider adapters (Sprint 5.3). This is the ONLY place cloud AI providers are wired. Keys come
+ * from `currentKeys` (the person's own, plus the server's for the owner) and are never logged, never
+ * sent to the browser, never placed in source. Each adapter is a fetch-based `CloudClient` (no vendor SDK,
  * so the pure @myos/ai package stays dependency-free). A provider activates only when its key is
  * present; the Local provider always remains the offline fallback. `healthCheck`/`ping` verify
  * connectivity at runtime in the deployed environment.
@@ -170,36 +169,44 @@ function geminiClient(apiKey: string): CloudClient {
   };
 }
 
+/** The AI services a person can use, and how to talk to each with a given key. */
+const CLIENTS = {
+  anthropic: anthropicClient,
+  openai: (key: string) => openAiCompatibleClient(key, "https://api.openai.com/v1"),
+  gemini: geminiClient,
+  groq: (key: string) => openAiCompatibleClient(key, "https://api.groq.com/openai/v1"),
+} as const;
+
+export type AiProvider = keyof typeof CLIENTS;
+export const AI_PROVIDERS = Object.keys(CLIENTS) as AiProvider[];
+
 /**
- * Build the registry clients from env keys. A provider is wired only when its key is present; a
- * missing key leaves that provider `available: false` (falls through to Local). Reads env at call
- * time so keys are never captured at module load. Only the owner's own requests get any: other people's
- * accounts run on the built-in answers, so they can never use up the owner's AI allowance.
+ * Clients for the keys this request may use: the person's own, and for the owner also the server's.
+ * A provider with no key is simply absent, and the built-in answers take over.
  */
-export function createEnvProviders(): RegistryClients {
-  if (!mayUseOwnerKeys()) return {};
-  const env = getEnv();
-  return {
-    ...(env.ANTHROPIC_API_KEY ? { anthropic: anthropicClient(env.ANTHROPIC_API_KEY) } : {}),
-    ...(env.OPENAI_API_KEY
-      ? { openai: openAiCompatibleClient(env.OPENAI_API_KEY, "https://api.openai.com/v1") }
-      : {}),
-    ...(env.GEMINI_API_KEY ? { gemini: geminiClient(env.GEMINI_API_KEY) } : {}),
-    ...(env.GROQ_API_KEY
-      ? { groq: openAiCompatibleClient(env.GROQ_API_KEY, "https://api.groq.com/openai/v1") }
-      : {}),
-  };
+export function createProviders(): RegistryClients {
+  const keys = currentKeys();
+  const clients: Partial<Record<AiProvider, CloudClient>> = {};
+  for (const name of AI_PROVIDERS) {
+    const key = keys[name];
+    if (key) clients[name] = CLIENTS[name](key);
+  }
+  return clients;
 }
 
-/** Which providers have a key configured (env), without ever exposing the key. */
+/** Does this key work? False when the service refuses it; throws when the service can't be reached. */
+export function checkAiKey(name: AiProvider, key: string): Promise<boolean> {
+  return CLIENTS[name](key).ping!();
+}
+
+/** Which providers have a key this request may use, without ever exposing the key. */
 export function configuredProviders(): Record<string, boolean> {
-  const env = getEnv();
-  const allowed = mayUseOwnerKeys();
+  const keys = currentKeys();
   return {
-    anthropic: allowed && Boolean(env.ANTHROPIC_API_KEY),
-    openai: allowed && Boolean(env.OPENAI_API_KEY),
-    gemini: allowed && Boolean(env.GEMINI_API_KEY),
-    groq: allowed && Boolean(env.GROQ_API_KEY),
+    anthropic: Boolean(keys.anthropic),
+    openai: Boolean(keys.openai),
+    gemini: Boolean(keys.gemini),
+    groq: Boolean(keys.groq),
     local: true,
   };
 }

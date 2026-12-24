@@ -2,8 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { validateStructured } from "@myos/ai/structured";
 import type { FoodCandidate } from "./food-db";
-import { mayUseOwnerKeys } from "../account/scope";
-import { getEnv } from "../env";
+import { currentKeys } from "../account/keys";
 
 /**
  * Last-tier food resolver: an AI ESTIMATE for foods in neither USDA nor Open Food Facts (many home-made
@@ -30,7 +29,7 @@ function round1(n: number): number {
 }
 
 export async function estimateFood(query: string): Promise<FoodCandidate | null> {
-  const apiKey = mayUseOwnerKeys() ? getEnv().GEMINI_API_KEY : undefined;
+  const apiKey = currentKeys().gemini;
   if (!apiKey) return null;
 
   const prompt =

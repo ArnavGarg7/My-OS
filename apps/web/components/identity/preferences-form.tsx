@@ -41,6 +41,8 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
   const set = <K extends keyof UserPreferences>(key: K, value: UserPreferences[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
+  const allOn = OPTIONAL_PAGES.every((page) => form.extraPages?.includes(page.href));
+
   function onSave() {
     // `displayName` is nullable in the DTO but the update schema expects a string;
     // omit it when unset rather than sending an explicit null/undefined.
@@ -120,7 +122,7 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
               label="Open the app on"
               value={form.defaultLandingPage}
               onChange={(v) => set("defaultLandingPage", v)}
-              options={LANDING_PAGES.filter((p) => !isMember || p.value !== "/chief")}
+              options={LANDING_PAGES}
             />
             <ToggleRow
               label="Start with sidebar collapsed"
@@ -174,6 +176,16 @@ export function PreferencesForm({ preferences }: { preferences: UserPreferences 
                   Switch on what you&rsquo;d use, then Save. They show up in the menu.
                 </CardDescription>
               </CardHeader>
+              <Button
+                size="sm"
+                variant="secondary"
+                className="self-start"
+                onClick={() =>
+                  set("extraPages", allOn ? [] : OPTIONAL_PAGES.map((page) => page.href))
+                }
+              >
+                {allOn ? "Switch all off" : "Switch all on"}
+              </Button>
               {OPTIONAL_PAGES.map((page) => {
                 const on = form.extraPages?.includes(page.href) ?? false;
                 return (

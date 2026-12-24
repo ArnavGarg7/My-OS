@@ -116,7 +116,9 @@ async function accuWeather(key: string, q: string): Promise<WeatherReading> {
 
 // ── OpenWeather (fallback) ───────────────────────────────────────────────────────
 async function openWeather(key: string, q: string): Promise<WeatherReading> {
-  const res = await withTimeout(`${OWM_URL}?q=${encodeURIComponent(q)}&units=metric&appid=${key}`);
+  const res = await withTimeout(
+    `${OWM_URL}?q=${encodeURIComponent(q)}&units=metric&appid=${encodeURIComponent(key)}`,
+  );
   if (res.status === 404) return unavailable("location_unavailable", `Couldn't find "${q}".`);
   if (!res.ok) return unavailable("error", `Weather provider error (${res.status}).`);
   const data = (await res.json()) as {

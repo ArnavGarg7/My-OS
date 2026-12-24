@@ -1,8 +1,7 @@
 import "server-only";
 import { validateStructured } from "@myos/ai/structured";
 import { parsedTimetableSchema, type ParsedTimetable } from "@myos/core/education";
-import { mayUseOwnerKeys } from "../account/scope";
-import { getEnv } from "../env";
+import { currentKeys } from "../account/keys";
 
 /**
  * Timetable vision extraction (Education, Part D). A FEATURE-LOCAL multimodal call — it does NOT go
@@ -11,7 +10,7 @@ import { getEnv } from "../env";
  * pure `validateStructured` helper before anything reaches the DB. Nothing is persisted here — the
  * router returns the parsed timetable for the user to review, then `importTimetable` commits it.
  *
- * Model is overridable via MYOS_VISION_MODEL (default a Gemini flash model). Requires GEMINI_API_KEY.
+ * Model is overridable via MYOS_VISION_MODEL (default a Gemini flash model). Requires a Gemini key.
  */
 const VISION_MODEL = process.env.MYOS_VISION_MODEL?.trim() || "gemini-2.5-flash";
 
@@ -44,16 +43,13 @@ export async function extractTimetableFromImage(
   imageBase64: string,
   mimeType: string,
 ): Promise<TimetableExtractResult> {
-  if (!mayUseOwnerKeys()) {
+  const apiKey = currentKeys().gemini;
+  if (!apiKey) {
     return {
       ok: false,
       timetable: null,
-      error: "Reading a photo isn't available on your account. Type your classes in instead.",
+      error: "Reading a photo needs a Gemini key. Add one in AI Settings, or type your classes in.",
     };
-  }
-  const apiKey = getEnv().GEMINI_API_KEY;
-  if (!apiKey) {
-    return { ok: false, timetable: null, error: "Image reading needs GEMINI_API_KEY to be set." };
   }
 
   let res: Response;

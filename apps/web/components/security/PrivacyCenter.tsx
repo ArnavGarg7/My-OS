@@ -55,7 +55,7 @@ function encryptionFor(file: string): { label: string; encrypted: boolean } {
   return { label: "Not encrypted", encrypted: false };
 }
 
-/** Everyone but the owner: no AI, connectors or vault here, so only what applies to them. */
+/** Everyone but the owner: no server or linked accounts here, so only what applies to them. */
 function MemberPrivacy() {
   return (
     <PageContainer>
@@ -73,8 +73,13 @@ function MemberPrivacy() {
         />
         <TierCard
           tone="success"
-          title="No ads, no trackers, no AI"
-          body="Nothing you write is sold, used for ads or sent to an AI company."
+          title="No ads, no trackers"
+          body="Nothing you write is sold or used for ads."
+        />
+        <TierCard
+          tone="success"
+          title="AI only if you add it"
+          body="Nothing goes to an AI company unless you add your own key in AI Settings. That page lists what is sent."
         />
         <Text variant="body-s" tone="muted">
           The full details are in the{" "}

@@ -8,6 +8,7 @@ import { ToolRegistry } from "@myos/ai/tools";
  * policy, and persists turns.
  */
 
+vi.mock("../account/support", () => ({ supportEmail: () => null }));
 vi.mock("./tool-handlers", () => {
   const reg = new ToolRegistry();
   reg.register({

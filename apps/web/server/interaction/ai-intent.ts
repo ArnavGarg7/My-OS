@@ -1,6 +1,6 @@
 import "server-only";
 import type { Intent } from "@myos/core/interaction";
-import { createEnvProviders } from "../assistant/providers";
+import { createProviders } from "../assistant/providers";
 
 /**
  * AI intent fallback (Stage 9). Used ONLY when the deterministic parser misses — cost
@@ -71,7 +71,7 @@ function extractJson(text: string): unknown {
 
 /** Classify a command via AI. Groq first (fast), Gemini fallback. Null on any failure. */
 export async function classifyIntent(text: string): Promise<Intent | null> {
-  const providers = createEnvProviders();
+  const providers = createProviders();
   // Groq first (low latency), Gemini as fallback — both behind the existing provider abstraction.
   // Model ids are resolved per the account's available catalogs (verified live).
   const order = [

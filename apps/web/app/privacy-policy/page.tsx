@@ -48,17 +48,41 @@ export default function PrivacyPolicyPage() {
           </li>
         </ul>
         <p>
-          The app doesn&rsquo;t collect your location, contacts, photos, files, call history or
-          advertising ID.
+          The app doesn&rsquo;t read your phone&rsquo;s location, contacts, photos, files, call
+          history or advertising ID. A timetable photo you choose to upload is read once and not
+          kept.
         </p>
       </PublicSection>
 
       <PublicSection title="What it's used for">
         <p>
           Only to run the app for you: show your data, send the reminders you set, and keep the
-          service working. It isn&rsquo;t used for advertising, sold, or used to train AI. The AI
-          features My OS has are not switched on for public accounts, so nothing you write is sent
-          to an AI company.
+          service working. It isn&rsquo;t used for advertising or sold, and My OS doesn&rsquo;t use
+          it to train AI.
+        </p>
+      </PublicSection>
+
+      <PublicSection title="AI, only if you switch it on">
+        <p>
+          AI is off until you add your own key from an AI company (Google Gemini, Groq, OpenAI or
+          Anthropic) in AI Settings. If you do, My OS sends that company, under your own account
+          with them:
+        </p>
+        <ul>
+          <li>
+            when you use Ask AI: your message, the recent chat, and your open tasks, coming events,
+            habits and goals;
+          </li>
+          <li>a command in the Add box that the app can&rsquo;t work out by itself;</li>
+          <li>
+            with a Gemini key: a timetable photo you upload, and the name of a food that isn&rsquo;t
+            in the food lists.
+          </li>
+        </ul>
+        <p>
+          Your journal, health records, money, notes and vault are never sent. That company&rsquo;s
+          own privacy terms apply to what it receives. Your key is stored encrypted, used only for
+          you, and deleted when you remove it or delete your account.
         </p>
       </PublicSection>
 
@@ -87,9 +111,9 @@ export default function PrivacyPolicyPage() {
       <PublicSection title="How it's protected">
         <p>
           Everything travels over an encrypted connection (HTTPS). Each person&rsquo;s data is in a
-          separate database. Journal entries, notes and inbox items are also encrypted in storage.
-          No system is perfectly secure, and the developer can access the server to run and repair
-          it, so please don&rsquo;t store passwords or card numbers in the app.
+          separate database. Journal entries, notes, inbox items and any AI key are also encrypted
+          in storage. No system is perfectly secure, and the developer can access the server to run
+          and repair it, so please don&rsquo;t store passwords or card numbers in the app.
         </p>
       </PublicSection>
 

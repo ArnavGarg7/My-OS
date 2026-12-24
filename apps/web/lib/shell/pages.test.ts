@@ -16,15 +16,15 @@ describe("who sees which pages", () => {
 
   it("a new person sees the everyday pages plus settings", () => {
     expect(new Set(hrefs(viewer("member", [])))).toEqual(
-      new Set([...START_PAGES, "/settings", "/notifications", "/privacy"]),
+      new Set([...START_PAGES, "/settings", "/ai/settings", "/notifications", "/privacy"]),
     );
   });
 
   it("switching a page on adds it, and an owner-only page can't be switched on", () => {
-    const seen = hrefs(viewer("member", ["/planner", "/connectors", "/vault"]));
+    const seen = hrefs(viewer("member", ["/planner", "/connectors", "/ai"]));
     expect(seen).toContain("/planner");
     expect(seen).not.toContain("/connectors");
-    expect(seen).not.toContain("/vault");
+    expect(seen).not.toContain("/ai");
   });
 
   it("a member with no choice saved is treated as new, never as the owner", () => {
@@ -33,12 +33,28 @@ describe("who sees which pages", () => {
   });
 
   it("owner-only addresses are off limits to members only", () => {
-    expect(isOffLimits(viewer("member", []), "/chief/chat")).toBe(true);
-    expect(isOffLimits(viewer("member", []), "/ai/settings")).toBe(true);
+    expect(isOffLimits(viewer("member", []), "/connectors")).toBe(true);
+    expect(isOffLimits(viewer("member", []), "/ai")).toBe(true);
+    expect(isOffLimits(viewer("member", []), "/ai/settings")).toBe(false);
+    expect(isOffLimits(viewer("member", []), "/chief/chat")).toBe(false);
     expect(isOffLimits(viewer("member", []), "/planner")).toBe(false);
-    expect(isOffLimits(viewer("owner", null), "/chief/chat")).toBe(false);
+    expect(isOffLimits(viewer("owner", null), "/connectors")).toBe(false);
     for (const page of OPTIONAL_PAGES) {
       expect(isOffLimits(viewer("member", []), page.href)).toBe(false);
     }
+  });
+
+  it("switching everything on gives the full app, in groups, without repeating a page", () => {
+    const nav = navFor(
+      viewer(
+        "member",
+        OPTIONAL_PAGES.map((p) => p.href),
+      ),
+    );
+    expect(nav.short).toBe(false);
+    expect(nav.items).toHaveLength(NAV_ITEMS.length - 2);
+    const listed = [...nav.everyday, ...nav.more.flatMap((s) => s.items)].map((i) => i.href);
+    expect(new Set(listed).size).toBe(listed.length);
+    expect(new Set(listed)).toEqual(new Set(nav.items.map((i) => i.href)));
   });
 });

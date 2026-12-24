@@ -33,6 +33,9 @@ Note what you spend, set budgets, and save towards something.
 ALSO INSIDE
 Goals with steps, a private journal, and health notes for sleep, water and workouts. Students can switch on pages for college, projects and notes.
 
+OPTIONAL AI
+Add your own key from Google Gemini, Groq, OpenAI or Anthropic to chat about your day. Without a key, nothing goes to an AI company and everything else still works.
+
 YOUR DATA IS YOURS
 No ads. No trackers. Each person's data is kept separately, and you can delete your account and everything in it from inside the app.
 
@@ -51,7 +54,7 @@ Username: leave empty, or "not needed"
 Password: YOUR REVIEW CODE
 Any other instructions:
 
-> Open the app and tap "Get started". On the sign-in page tap "I have an access code", enter the code above and tap Continue. No Google account is needed. Choose any name on the welcome page. To see account deletion: More, Settings, Delete my account.
+> Open the app and tap "Get started". On the sign-in page tap "I have an access code", enter the code above and tap Continue. No Google account is needed. Choose any name on the welcome page. To see account deletion: More, Settings, Delete my account. Ask AI is optional and needs the user's own key from an AI company, so it is off in this account.
 
 If a reviewer deletes that account, the same code makes a fresh one.
 

@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Mic } from "lucide-react";
 import { Badge, Button, Card, IconButton, Text, Textarea } from "@myos/ui";
 import { useVoice } from "@/lib/interaction/use-voice";
 import { PageContainer, PageContent, PageHeader } from "@/components/framework";
+import { useNav } from "@/lib/shell/use-nav";
 import { trpc, type RouterInputs, type RouterOutputs } from "@/lib/trpc/client";
 
 type ChatResult = RouterOutputs["assistant"]["chat"];
@@ -28,6 +30,7 @@ export function ChiefChat() {
   const [draft, setDraft] = useState("");
   const [conversationId, setConversationId] = useState<string | undefined>(undefined);
   const chat = trpc.assistant.chat.useMutation();
+  const { hasAi } = useNav();
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -67,6 +70,7 @@ export function ChiefChat() {
       />
       <PageContent>
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+          {hasAi ? null : <NeedsKey />}
           {messages.length === 0 ? <EmptyState onPick={send} /> : null}
 
           <div className="flex flex-col gap-4">
@@ -96,6 +100,21 @@ export function ChiefChat() {
         </div>
       </PageContent>
     </PageContainer>
+  );
+}
+
+/** Without a key the built-in rules still answer simple things, but say plainly what's missing. */
+function NeedsKey() {
+  return (
+    <Card className="border-accent-border flex flex-col gap-3 border p-5">
+      <Text variant="body-m">
+        Add your own AI key for real conversations. Until then you&rsquo;ll get basic built-in
+        answers.
+      </Text>
+      <Button asChild size="sm" className="self-start">
+        <Link href="/ai/settings">Add a key</Link>
+      </Button>
+    </Card>
   );
 }
 
@@ -200,6 +219,7 @@ function AssistantBubble({ message }: { message: UiMessage }) {
           <div className="flex items-center gap-2">
             {turn ? <ProviderBadge provider={turn.provider} /> : null}
           </div>
+          {turn && turn.provider !== "local" ? <ReportAnswer text={message.content} /> : null}
           {turn?.unknown ? <Badge variant="warning">not found in your data</Badge> : null}
         </div>
 
@@ -227,6 +247,21 @@ const PROVIDER_NAME: Record<string, string> = {
   openai: "OpenAI",
   anthropic: "Claude",
 };
+
+/** Lets someone send a harmful or wrong answer to the developer. It opens their mail app first. */
+function ReportAnswer({ text }: { text: string }) {
+  const { data } = trpc.assistant.settings.useQuery(undefined, { staleTime: Infinity });
+  if (!data?.supportEmail) return null;
+  const body = `What was wrong with this answer?\n\n\n---\n${text.slice(0, 1500)}`;
+  return (
+    <a
+      href={`mailto:${data.supportEmail}?subject=${encodeURIComponent("Report an AI answer")}&body=${encodeURIComponent(body)}`}
+      className="text-fg-muted hover:text-fg text-body-s underline underline-offset-2"
+    >
+      Report
+    </a>
+  );
+}
 
 /** Names what actually answered. */
 function ProviderBadge({ provider }: { provider: string }) {

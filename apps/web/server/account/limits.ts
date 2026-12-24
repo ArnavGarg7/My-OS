@@ -10,8 +10,8 @@ const CHANGES_PER_MINUTE = 240;
 const MAX_BYTES = 150 * 1024 * 1024;
 const SIZE_CHECK_MS = 5 * 60 * 1000;
 
-/** Features that need the owner's own keys or are too sensitive to host for others. */
-const OWNER_ONLY = new Set(["connectors", "vault"]);
+/** Linking outside accounts goes through the owner's own Google/GitHub apps, approved for nobody else. */
+const OWNER_ONLY = new Set(["connectors"]);
 const FREES_SPACE = /delete|remove|clear|archive|dismiss|unregister/i;
 
 interface Usage {

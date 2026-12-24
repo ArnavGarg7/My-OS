@@ -17,11 +17,11 @@ const account = (over: Partial<Account> = {}, bytes = 1000) =>
   }) as unknown as Account;
 
 describe("limits for members", () => {
-  it("keeps connectors and the vault for the owner", async () => {
+  it("keeps connectors for the owner", async () => {
     await expect(checkLimits(account(), "connectors.connect", "mutation")).rejects.toThrow(
       "isn't available",
     );
-    await expect(checkLimits(account(), "vault.create", "mutation")).rejects.toThrow();
+    await expect(checkLimits(account(), "vault.createNote", "mutation")).resolves.toBeUndefined();
     await expect(
       checkLimits(account({ owner: true }), "connectors.connect", "mutation"),
     ).resolves.toBeUndefined();
