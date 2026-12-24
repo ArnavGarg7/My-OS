@@ -25,3 +25,31 @@ export const HABIT_SUGGESTIONS: HabitSuggestion[] = [
   { name: "Meal prep", frequency: "weekly" },
   { name: "Budget review", frequency: "monthly" },
 ];
+
+/** A few habits that go together, added with one tap. */
+export const HABIT_SETS: { name: string; habits: HabitSuggestion[] }[] = [
+  {
+    name: "Healthy day",
+    habits: [
+      { name: "Drink 2L water", frequency: "daily" },
+      { name: "Walk 10k steps", frequency: "daily" },
+      { name: "Sleep by 11 PM", frequency: "daily" },
+    ],
+  },
+  {
+    name: "Student",
+    habits: [
+      { name: "Study 1 hour", frequency: "daily" },
+      { name: "Revise yesterday's notes", frequency: "daily" },
+      { name: "Plan the week", frequency: "weekly" },
+    ],
+  },
+  {
+    name: "Calm mind",
+    habits: [
+      { name: "Meditate", frequency: "daily" },
+      { name: "Journal", frequency: "daily" },
+      { name: "Read 20 minutes", frequency: "daily" },
+    ],
+  },
+];

@@ -1,7 +1,7 @@
 import "server-only";
 import type { Database } from "@myos/db";
-import type { CalendarEvent } from "@myos/core/calendar";
-import { sampleEvent, type ProviderAdapter } from "./ics";
+import { offsetMinutes, type CalendarEvent } from "@myos/core/calendar";
+import type { ProviderAdapter } from "./ics";
 import * as connectorRepo from "../../connectors/repository";
 import { decryptSecret } from "../../connectors/vault";
 import { refreshTokens, type TokenBundle } from "../../connectors/oauth";
@@ -30,7 +30,7 @@ async function getLiveToken(db: Database): Promise<string | null> {
   return bundle.accessToken || null;
 }
 
-interface GoogleApiEvent {
+export interface GoogleApiEvent {
   id?: string;
   status?: string;
   summary?: string;
@@ -42,66 +42,85 @@ interface GoogleApiEvent {
   end?: { dateTime?: string; date?: string; timeZone?: string };
 }
 
-/**
- * Google Calendar adapter (Sprint 2.7). If a live Google connector is configured and authorized,
- * fetches real events from the primary calendar. Otherwise falls back to deterministic sample events.
- */
+/** Midnight of a calendar date in a time zone, as an instant. */
+function midnight(date: string, timeZone: string): Date {
+  const utc = `${date}T00:00:00.000Z`;
+  return new Date(Date.parse(utc) - offsetMinutes(utc, timeZone) * 60_000);
+}
+
+/** Google writes "+05:30" offsets and date-only all-day events; the app keeps plain UTC instants. */
+export function toCalendarEvent(e: GoogleApiEvent, calendarZone: string): CalendarEvent | null {
+  const start = e.start?.dateTime
+    ? new Date(e.start.dateTime)
+    : e.start?.date
+      ? midnight(e.start.date, calendarZone)
+      : null;
+  if (!start || e.status === "cancelled") return null;
+  const end = e.end?.dateTime
+    ? new Date(e.end.dateTime)
+    : e.end?.date
+      ? // An all-day end date is the day AFTER the last one.
+        new Date(midnight(e.end.date, calendarZone).getTime() - 1000)
+      : start;
+  const now = new Date().toISOString();
+  return {
+    id: "",
+    title: e.summary || "(untitled event)",
+    description: e.description || "",
+    calendarId: "",
+    location: e.location || "",
+    startAt: start.toISOString(),
+    endAt: end.toISOString(),
+    timezone: e.start?.timeZone || calendarZone,
+    allDay: Boolean(e.start?.date),
+    status: e.status === "tentative" ? "tentative" : "confirmed",
+    source: "google",
+    recurrenceRule: null,
+    recurrenceParent: null,
+    createdAt: e.created || now,
+    updatedAt: e.updated || now,
+  };
+}
+
+const MAX_PAGES = 20;
+
+/** Google Calendar: the last 30 days and the next 180 of the primary calendar. */
 export const googleProvider: ProviderAdapter = {
   name: "google",
-  async fetch(db?: Database): Promise<CalendarEvent[]> {
-    if (db) {
-      const token = await getLiveToken(db).catch(() => null);
-      if (token) {
-        const timeMin = new Date(Date.now() - 30 * 86_400_000).toISOString();
-        const timeMax = new Date(Date.now() + 180 * 86_400_000).toISOString();
-        const params = new URLSearchParams({
-          singleEvents: "true",
-          orderBy: "startTime",
-          timeMin,
-          timeMax,
-          maxResults: "250",
-        });
+  async fetch(db) {
+    const token = await getLiveToken(db);
+    if (!token) throw new Error("Connect Google Calendar on the Connectors page first.");
 
-        const res = await fetch(
-          `https://www.googleapis.com/calendar/v3/calendars/primary/events?${params.toString()}`,
-          { headers: { authorization: `Bearer ${token}` } },
-        ).catch(() => null);
+    const from = new Date(Date.now() - 30 * 86_400_000);
+    const to = new Date(Date.now() + 180 * 86_400_000);
+    const params = new URLSearchParams({
+      singleEvents: "true",
+      orderBy: "startTime",
+      timeMin: from.toISOString(),
+      timeMax: to.toISOString(),
+      maxResults: "250",
+    });
 
-        if (res && res.ok) {
-          const data = (await res.json().catch(() => null)) as { items?: GoogleApiEvent[] } | null;
-          if (data?.items && data.items.length > 0) {
-            const now = new Date().toISOString();
-            return data.items
-              .filter((e) => e.status !== "cancelled" && (e.start?.dateTime || e.start?.date))
-              .map((e) => {
-                const startAt = e.start?.dateTime ?? `${e.start?.date}T00:00:00.000Z`;
-                const endAt = e.end?.dateTime ?? `${e.end?.date}T23:59:59.000Z`;
-                return {
-                  id: "",
-                  title: e.summary || "(untitled event)",
-                  description: e.description || "",
-                  calendarId: "",
-                  location: e.location || "",
-                  startAt,
-                  endAt,
-                  timezone: e.start?.timeZone || "UTC",
-                  allDay: Boolean(e.start?.date),
-                  status: "confirmed" as const,
-                  source: "google" as const,
-                  recurrenceRule: null,
-                  recurrenceParent: null,
-                  createdAt: e.created || now,
-                  updatedAt: e.updated || now,
-                };
-              });
-          }
-        }
+    const events: CalendarEvent[] = [];
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const res = await fetch(
+        `https://www.googleapis.com/calendar/v3/calendars/primary/events?${params.toString()}`,
+        { headers: { authorization: `Bearer ${token}` } },
+      );
+      if (!res.ok)
+        throw new Error(`Google Calendar didn't answer (${res.status}). Try again later.`);
+      const data = (await res.json()) as {
+        items?: GoogleApiEvent[];
+        nextPageToken?: string;
+        timeZone?: string;
+      };
+      for (const item of data.items ?? []) {
+        const event = toCalendarEvent(item, data.timeZone ?? "UTC");
+        if (event) events.push(event);
       }
+      if (!data.nextPageToken) return { events, from, to };
+      params.set("pageToken", data.nextPageToken);
     }
-
-    return [
-      sampleEvent("google", "Team Standup", 9, 9.5),
-      sampleEvent("google", "Product Sync", 14, 15),
-    ];
+    throw new Error("This calendar is too large to sync.");
   },
 };

@@ -36,6 +36,7 @@ export const timelineSource = pgEnum("timeline_source", [
   "resource",
   "dashboard",
   "ai",
+  "focus",
 ]);
 
 export const memoryType = pgEnum("memory_type", [

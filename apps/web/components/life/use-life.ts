@@ -52,8 +52,13 @@ export function useLife() {
   const completeRoutine = trpc.life.completeRoutine.useMutation({
     onSuccess: () => {
       refresh();
+      toaster.success("Routine done");
       timeline.emit({ kind: "routine.completed", source: "life", title: "Routine completed" });
     },
+  });
+  const deleteRoutine = trpc.life.deleteRoutine.useMutation({
+    onSuccess: refresh,
+    onError: (e) => toaster.error("Couldn't delete the routine", e.message),
   });
   const createMedication = trpc.life.createMedication.useMutation({ onSuccess: refresh });
   const logMedication = trpc.life.logMedication.useMutation({
@@ -141,6 +146,7 @@ export function useLife() {
       steps?: { title: string; durationMinutes?: number }[];
     }) => createRoutine.mutate(input),
     completeRoutine: (id: string) => completeRoutine.mutate({ id }),
+    deleteRoutine: (id: string) => deleteRoutine.mutate({ id }),
     createMedication: (input: { name: string; dosage?: string }) => createMedication.mutate(input),
     logMedication: (id: string) => logMedication.mutate({ id }),
     createSupplement: (input: { name: string; dosage?: string }) => createSupplement.mutate(input),

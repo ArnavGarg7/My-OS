@@ -9,6 +9,7 @@ import {
   dueMedications,
   injuryBurden,
   trainingLoad,
+  isApplicableDay,
   isDue,
   type LifeSummary,
   type Readiness,
@@ -138,4 +139,37 @@ export async function checklist(
     })
     .filter((h) => h.due || h.done);
   return { date: day, habits: rows, done: rows.filter((h) => h.done).length, due: rows.length };
+}
+
+export interface HabitWeek {
+  /** Oldest first, ending today. */
+  days: string[];
+  habits: { id: string; name: string; done: boolean[]; due: boolean[] }[];
+}
+
+/** The last seven days of every active habit, for the week strip. */
+export async function habitWeek(db: Database, tz: string): Promise<HabitWeek> {
+  const today = new Date(`${todayInTimeZone(tz)}T12:00:00Z`);
+  const days = Array.from({ length: 7 }, (_, i) =>
+    new Date(today.getTime() - (6 - i) * 86_400_000).toISOString().slice(0, 10),
+  );
+  const [habits, completions] = await Promise.all([repo.listHabits(db), repo.listCompletions(db)]);
+  return {
+    days,
+    habits: habits
+      .filter((h) => !h.archived)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .map((h) => {
+        const mine = new Set(completionsFor(completions, h.id).map((c) => c.date));
+        return {
+          id: h.id,
+          name: h.name,
+          done: days.map((d) => mine.has(d)),
+          // Weekly and monthly habits can be done any day, so no single day counts as missed.
+          due: days.map(
+            (d) => h.frequency === "daily" && isApplicableDay(h, new Date(`${d}T12:00:00Z`)),
+          ),
+        };
+      }),
+  };
 }

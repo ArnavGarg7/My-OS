@@ -60,8 +60,8 @@ export async function gatherRuleContext(
       focusRecommendations(db, tz).catch(() => []),
       listBlocks(db, date).catch(() => []),
       calendarList(db, {
-        from: `${date}T00:00:00.000Z`,
-        to: `${date}T23:59:59.999Z`,
+        from: new Date(`${date}T00:00:00`).toISOString(),
+        to: new Date(`${date}T23:59:59.999`).toISOString(),
       }).catch(() => []),
     ]);
 

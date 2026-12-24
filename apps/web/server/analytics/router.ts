@@ -8,6 +8,7 @@ import {
 } from "@myos/core/analytics";
 import { protectedProcedure, router } from "../trpc";
 import * as service from "./service";
+import { recent } from "./recent";
 import * as reviews from "./reviews";
 import * as reports from "./reports";
 import * as summaryService from "./summary";
@@ -24,6 +25,7 @@ export const analyticsRouter = router({
     .query(({ ctx, input }) =>
       service.summary(ctx.db, ctx.identity.preferences.timezone, input.type),
     ),
+  recent: protectedProcedure.query(({ ctx }) => recent(ctx.db, ctx.identity.preferences.timezone)),
   productivity: protectedProcedure
     .input(periodSchema)
     .query(({ ctx, input }) =>

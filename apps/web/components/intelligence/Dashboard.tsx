@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import {
   PageContainer,
   PageContent,
@@ -11,7 +10,7 @@ import {
 import { useIntelligence } from "./use-intelligence";
 import { ExecutiveSummary } from "./ExecutiveSummary";
 import { AttentionPanel } from "./AttentionPanel";
-import { LifeAreas } from "./LifeAreas";
+import { LifeOverview } from "./LifeOverview";
 import { Scorecards } from "./Scorecards";
 import { Trends } from "./Trends";
 import { PriorityMatrix } from "./PriorityMatrix";
@@ -28,11 +27,6 @@ import { DashboardLayout } from "./DashboardLayout";
  * dashboard computes nothing. The Wheel of Life is the one heavy visualization, so it is
  * lazy-loaded (dynamic import, client-only) to keep the initial payload small.
  */
-const WheelOfLife = dynamic(() => import("./WheelOfLife").then((m) => m.WheelOfLife), {
-  ssr: false,
-  loading: () => <PageLoading label="Drawing the wheel…" />,
-});
-
 export function Dashboard() {
   const i = useIntelligence();
 
@@ -45,11 +39,9 @@ export function Dashboard() {
     <PageContainer>
       <PageHeader
         title="Life balance"
-        description="How each part of your life is going, based on what you log."
+        description="Rate each part of your life now and then, and see which way it moves."
       />
       <PageContent>
-        {i.dashboard?.summary.tracked ? <ExecutiveSummary summary={i.dashboard.summary} /> : null}
-
         <PageTabs
           main={[
             {
@@ -57,14 +49,11 @@ export function Dashboard() {
               label: "Overview",
               content: (
                 <>
-                  <div className="grid gap-4 lg:grid-cols-2">
-                    <DashboardLayout title="Wheel of Life">
-                      <WheelOfLife slices={i.wheel} />
-                    </DashboardLayout>
-                    <DashboardLayout title="Life areas">
-                      <LifeAreas areas={i.lifeAreas} />
-                    </DashboardLayout>
-                  </div>
+                  <LifeOverview
+                    checkIns={i.checkIns}
+                    onSave={i.checkIn}
+                    pending={i.checkInPending}
+                  />
                 </>
               ),
             },
@@ -73,6 +62,11 @@ export function Dashboard() {
               label: "Needs attention",
               content: (
                 <>
+                  {i.dashboard?.summary.tracked ? (
+                    <div className="mb-4">
+                      <ExecutiveSummary summary={i.dashboard.summary} />
+                    </div>
+                  ) : null}
                   <div className="grid gap-4 lg:grid-cols-2">
                     <DashboardLayout title="Needs attention">
                       <AttentionPanel items={i.attention} />

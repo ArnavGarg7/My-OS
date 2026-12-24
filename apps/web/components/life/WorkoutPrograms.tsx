@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { Dumbbell } from "lucide-react";
-import { Badge, Button, Card, EmptyState, Input, Text } from "@myos/ui";
+import { Button, Card, EmptyState, Input, Text } from "@myos/ui";
 import { sessionVolume, trainingLoad, type WorkoutSession } from "@myos/core/life";
+import { QuickStats } from "@/components/framework";
 
 /**
  * WorkoutPrograms (Sprint 4.2). Log a workout (perceived exertion + notes) and see recent
@@ -22,30 +23,35 @@ export function WorkoutPrograms({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge size="sm" variant={load.high ? "danger" : "accent"}>
-          Weekly load: {load.weeklyVolume}
-        </Badge>
-        <Badge size="sm" variant="neutral">
-          {load.sessions} sessions
-        </Badge>
-        <Badge size="sm" variant="neutral">
-          Avg RPE {load.averageIntensity}
-        </Badge>
-      </div>
+      <QuickStats
+        items={[
+          {
+            label: "This week",
+            value: load.sessions,
+            text: `${load.sessions} ${load.sessions === 1 ? "workout" : "workouts"}`,
+          },
+          { label: "Weight moved", value: load.weeklyVolume, text: `${load.weeklyVolume} kg` },
+        ]}
+      />
+      <Text variant="body-s" tone="muted" className="block">
+        Or just note that you trained, and how hard it felt from 1 to 10.
+      </Text>
       <div className="flex items-end gap-2">
         <Input
           value={rpe}
           onChange={(e) => setRpe(e.target.value)}
-          placeholder="RPE"
-          aria-label="Perceived exertion"
+          placeholder="1–10"
+          type="number"
+          min={1}
+          max={10}
+          aria-label="How hard, 1 to 10"
           className="w-20"
         />
         <Input
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="Recovery notes"
-          aria-label="Recovery notes"
+          placeholder="What did you do?"
+          aria-label="What did you do"
         />
         <Button
           size="sm"
@@ -58,22 +64,25 @@ export function WorkoutPrograms({
             setNotes("");
           }}
         >
-          Log workout
+          Save
         </Button>
       </div>
       {workouts.length === 0 ? (
         <EmptyState
           icon={Dumbbell}
           title="No workouts yet"
-          description="Log a session to track training load."
+          description="Start one above and log sets as you go."
         />
       ) : (
         <div className="flex flex-col gap-2">
           {workouts.slice(0, 8).map((w) => (
             <Card key={w.id} className="flex items-center justify-between gap-2 p-3">
-              <Text variant="body-s">{w.date}</Text>
+              <Text variant="body-s">
+                {w.recoveryNotes || new Date(`${w.date}T12:00:00`).toLocaleDateString()}
+              </Text>
               <Text variant="caption" tone="subtle">
-                Volume {sessionVolume(w)} · RPE {w.perceivedExertion}
+                {sessionVolume(w) > 0 ? `${sessionVolume(w)} kg · ` : ""}
+                {`effort ${w.perceivedExertion}/10`}
               </Text>
             </Card>
           ))}

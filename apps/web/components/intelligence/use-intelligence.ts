@@ -4,7 +4,7 @@ import { useToaster } from "@/lib/framework";
 import { trpc } from "@/lib/trpc/client";
 import { useOptionalTimeline } from "@/lib/timeline";
 import { useOptionalAnalytics } from "@/lib/analytics";
-import type { ReviewPeriod } from "@myos/core/intelligence";
+import type { LifeCheckIn, ReviewPeriod } from "@myos/core/intelligence";
 
 /**
  * Intelligence Dashboard controller (Sprint 4.4). Owns every dashboard query + the config +
@@ -29,6 +29,15 @@ export function useIntelligence() {
   const matrix = trpc.intelligence.priorityMatrix.useQuery();
   const milestones = trpc.intelligence.milestones.useQuery();
   const achievements = trpc.intelligence.achievements.useQuery();
+
+  const checkIns = trpc.intelligence.checkIns.useQuery();
+  const checkIn = trpc.intelligence.checkIn.useMutation({
+    onSuccess: () => {
+      toaster.success("Saved", "Come back in a few weeks to see what moved.");
+      return utils.intelligence.checkIns.invalidate();
+    },
+    onError: (e) => toaster.error("Couldn't save your ratings", e.message),
+  });
 
   // Config + history.
   const preferences = trpc.intelligence.preferences.useQuery();
@@ -62,7 +71,7 @@ export function useIntelligence() {
     },
   });
 
-  const isLoading = dashboard.isLoading || summary.isLoading;
+  const isLoading = dashboard.isLoading || summary.isLoading || checkIns.isLoading;
 
   return {
     dashboard: dashboard.data,
@@ -81,6 +90,9 @@ export function useIntelligence() {
     reviews: reviews.data ?? [],
     reports: reports.data ?? [],
     isLoading,
+    checkIns: checkIns.data ?? [],
+    checkIn: (ratings: LifeCheckIn["ratings"]) => checkIn.mutateAsync({ ratings }),
+    checkInPending: checkIn.isPending,
     savePreferences: savePreferences.mutate,
     createCollection: createCollection.mutate,
     deleteCollection: deleteCollection.mutate,

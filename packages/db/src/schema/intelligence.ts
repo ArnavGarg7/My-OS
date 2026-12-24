@@ -57,6 +57,14 @@ export const reviewSnapshots = pgTable(
   (t) => ({ byPeriod: index("review_snapshots_period_idx").on(t.period, t.periodStart) }),
 );
 
+/** How the person rates each part of their life, 1 to 10. One per day; the newest one is current. */
+export const lifeCheckIns = pgTable("life_check_ins", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  date: text("date").notNull().unique(),
+  ratings: jsonb("ratings").$type<Record<string, number>>().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** When an achievement was unlocked. A historical record; the rule engine derives current state. */
 export const achievementHistory = pgTable(
   "achievement_history",

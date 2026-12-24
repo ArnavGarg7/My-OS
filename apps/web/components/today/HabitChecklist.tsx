@@ -41,6 +41,7 @@ export function useHabitDay(date?: string) {
     onSettled: () => {
       void utils.life.today.invalidate();
       void utils.life.habitStreaks.invalidate();
+      void utils.life.habitWeek.invalidate();
       void utils.life.summary.invalidate();
     },
   });

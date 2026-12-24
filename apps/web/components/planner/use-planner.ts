@@ -36,7 +36,7 @@ export function usePlanner() {
   const generateM = trpc.planner.generate.useMutation({
     onSuccess: (plan) => {
       refresh();
-      toaster.success("Plan generated");
+      toaster.success("Your day is planned");
       timeline.emit({
         kind: "planner.accepted",
         source: "planner",
@@ -45,14 +45,14 @@ export function usePlanner() {
       });
       analytics.track({ kind: "planner.accepted" });
     },
-    onError: (e) => toaster.error("Couldn't generate", e.message),
+    onError: (e) => toaster.error("Couldn't plan the day", e.message),
   });
   const optimizeM = trpc.planner.optimize.useMutation({
     onSuccess: () => {
       refresh();
-      toaster.success("Optimized");
+      toaster.success("Tidied up");
     },
-    onError: (e) => toaster.error("Couldn't optimize", e.message),
+    onError: (e) => toaster.error("Couldn't tidy up", e.message),
   });
   const clearM = trpc.planner.clear.useMutation({
     onSuccess: () => {

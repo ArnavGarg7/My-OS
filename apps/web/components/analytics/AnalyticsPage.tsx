@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { ReportType, ScoreArea, ScoreBoard } from "@myos/core/analytics";
-import { Button, EmptyState, PageHeader, Text } from "@myos/ui";
+import { Button, EmptyState, PageHeader, Text, cn } from "@myos/ui";
 import { PageContainer, PageLoading } from "@/components/framework";
 import { useAnalyticsPage, type AnalyticsSection } from "./use-analytics-page";
 import { SECTION_ICON } from "./analytics-icons";
@@ -17,6 +17,7 @@ import { GoalDashboard } from "./GoalDashboard";
 import { HealthDashboard } from "./HealthDashboard";
 import { FinanceDashboard } from "./FinanceDashboard";
 import { JournalDashboard } from "./JournalDashboard";
+import { RecentActivity } from "./RecentActivity";
 import { AnalyticsTimeline } from "./AnalyticsTimeline";
 import { WeeklyReview } from "./WeeklyReview";
 
@@ -85,7 +86,6 @@ const DETAILS: { key: AnalyticsSection; label: string }[] = [
 ];
 
 const TIMED: AnalyticsSection[] = [
-  "overview",
   "productivity",
   "focus",
   "calendar",
@@ -145,10 +145,10 @@ export function AnalyticsPage() {
         ) : null}
       </div>
 
-      <div className="w-full max-w-3xl pb-8">
+      <div className={cn("w-full pb-8", a.section !== "overview" && "max-w-3xl")}>
         {a.section === "overview" ? (
           scores ? (
-            <Overview scores={scores} period={a.period} onOpen={open} />
+            <Overview scores={scores} onOpen={open} />
           ) : null
         ) : area && scores && !scores.tracked.includes(area.key) ? (
           <EmptyState
@@ -171,11 +171,9 @@ export function AnalyticsPage() {
 
 function Overview({
   scores,
-  period,
   onOpen,
 }: {
   scores: ScoreBoard;
-  period: ReportType;
   onOpen: (key: AnalyticsSection) => void;
 }) {
   const tracked = AREAS.filter((x) => scores.tracked.includes(x.key));
@@ -183,9 +181,10 @@ function Overview({
 
   return (
     <div className="flex flex-col gap-8">
+      <RecentActivity />
       {tracked.length > 0 ? (
         <>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
             <ScoreTile label="Overall" score={scores.overall} />
             {tracked.map((x) => (
               <ScoreTile
@@ -196,35 +195,38 @@ function Overview({
               />
             ))}
           </div>
-          <AnalyticsTimeline period={period} />
         </>
       ) : null}
 
       {untracked.length > 0 ? (
         <section className="flex flex-col gap-2">
           <Text asChild variant="heading-s">
-            <h2>{tracked.length > 0 ? "Not tracked yet" : "Nothing to measure yet"}</h2>
+            <h2>{tracked.length > 0 ? "Not scored yet" : "Get your first score"}</h2>
           </Text>
           {tracked.length === 0 ? (
             <Text variant="body-m" tone="muted">
-              Your scores appear here once you start logging. Any one of these is enough.
+              Any one of these is enough to start.
             </Text>
           ) : null}
-          <ul className="divide-border divide-y">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {untracked.map((x) => {
               const Icon = SECTION_ICON[x.key];
               return (
-                <li key={x.key} className="flex min-h-14 items-center gap-3 py-2">
-                  <Icon size={18} aria-hidden className="text-fg-subtle shrink-0" />
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <Text variant="body-m">{x.label}</Text>
-                    <Text variant="body-s" tone="muted">
-                      {x.hint}
-                    </Text>
-                  </span>
-                  <Button asChild size="sm" variant="secondary">
-                    <Link href={x.href}>{x.action}</Link>
-                  </Button>
+                <li key={x.key}>
+                  <Link
+                    href={x.href}
+                    className="border-border hover:border-accent hover:bg-elevated flex h-full items-start gap-3 rounded-lg border p-4 transition-colors"
+                  >
+                    <span className="bg-elevated text-accent flex size-9 shrink-0 items-center justify-center rounded-full">
+                      <Icon size={17} aria-hidden />
+                    </span>
+                    <span className="flex min-w-0 flex-col gap-0.5">
+                      <Text variant="body-m">{x.label}</Text>
+                      <Text variant="body-s" tone="muted">
+                        {x.hint}
+                      </Text>
+                    </span>
+                  </Link>
                 </li>
               );
             })}

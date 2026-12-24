@@ -1,3 +1,5 @@
+import type { FocusSession } from "@myos/core/focus";
+
 /** Focus time formatters (Sprint 3.2). Pure display helpers. */
 export function formatClock(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -14,4 +16,11 @@ export function formatMinutes(minutes: number): string {
   const h = Math.floor(m / 60);
   const rem = m % 60;
   return rem === 0 ? `${h}h` : `${h}h ${rem}m`;
+}
+
+/** Minutes actually spent in a finished session, pauses left out. */
+export function sessionMinutes(s: FocusSession): number {
+  if (!s.startedAt || !s.endedAt) return 0;
+  const span = Date.parse(s.endedAt) - Date.parse(s.startedAt) - s.pausedDurationMs;
+  return Math.max(0, Math.floor(span / 60_000));
 }

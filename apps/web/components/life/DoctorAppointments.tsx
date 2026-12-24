@@ -54,7 +54,7 @@ export function DoctorAppointments({
         <EmptyState
           icon={Stethoscope}
           title="No appointments"
-          description="Schedule doctor appointments."
+          description="Add one with its date to keep it in sight."
         />
       ) : (
         <ul className="flex flex-col gap-1.5">

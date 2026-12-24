@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { makeActionFixture } from "@myos/core/automation";
 
 const h = vi.hoisted(() => ({
-  notifGenerate: vi.fn(),
+  notifIngest: vi.fn(),
   focusActive: vi.fn(),
   focusStart: vi.fn(),
   focusPause: vi.fn(),
@@ -14,7 +14,7 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("../notification/service", () => ({ generate: h.notifGenerate }));
+vi.mock("../notification/service", () => ({ ingest: h.notifIngest }));
 vi.mock("../focus/service", () => ({
   active: h.focusActive,
   start: h.focusStart,
@@ -36,8 +36,8 @@ const ctx = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  h.notifGenerate.mockResolvedValue({ created: 2, delivered: 1, suppressed: 0 });
-  h.focusActive.mockResolvedValue({ id: "f1" });
+  h.notifIngest.mockResolvedValue({ created: 2, delivered: 1, suppressed: 0 });
+  h.focusActive.mockResolvedValue({ id: "f1", status: "running" });
   h.focusStart.mockResolvedValue({ id: "f1" });
   h.focusPause.mockResolvedValue({ id: "f1" });
   h.focusResume.mockResolvedValue({ id: "f1" });
@@ -48,16 +48,17 @@ beforeEach(() => {
 });
 
 describe("dispatchAction", () => {
-  it("generate_notification calls the notification engine", async () => {
-    const r = await dispatchAction(makeActionFixture({ kind: "generate_notification" }), ctx);
+  it("sends the reminder the person wrote", async () => {
+    const r = await dispatchAction(
+      makeActionFixture({ kind: "generate_notification", params: { title: "Call home" } }),
+      ctx,
+    );
     expect(r.ok).toBe(true);
-    expect(h.notifGenerate).toHaveBeenCalledWith(ctx.db, "UTC");
-  });
-
-  it("create_reminder also routes to the notification engine", async () => {
-    const r = await dispatchAction(makeActionFixture({ kind: "create_reminder" }), ctx);
-    expect(r.ok).toBe(true);
-    expect(h.notifGenerate).toHaveBeenCalled();
+    expect(h.notifIngest).toHaveBeenCalledWith(
+      ctx.db,
+      [expect.objectContaining({ title: "Call home", type: "reminder" })],
+      "UTC",
+    );
   });
 
   it("start_focus starts a session", async () => {
@@ -83,7 +84,10 @@ describe("dispatchAction", () => {
     expect(h.focusPause).not.toHaveBeenCalled();
   });
 
-  it("resume_focus resumes the active session", async () => {
+  it("resume_focus resumes a paused session, and leaves a running one alone", async () => {
+    await dispatchAction(makeActionFixture({ kind: "resume_focus" }), ctx);
+    expect(h.focusResume).not.toHaveBeenCalled();
+    h.focusActive.mockResolvedValue({ id: "f1", status: "paused" });
     await dispatchAction(makeActionFixture({ kind: "resume_focus" }), ctx);
     expect(h.focusResume).toHaveBeenCalled();
   });

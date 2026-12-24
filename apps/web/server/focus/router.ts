@@ -9,6 +9,7 @@ import {
   switchTaskSchema,
 } from "@myos/core/focus";
 import { protectedProcedure, router } from "../trpc";
+import { emit } from "../automation/clock";
 import * as service from "./service";
 import * as summaryService from "./summary";
 import { focusSignals } from "./signals";
@@ -55,17 +56,17 @@ export const focusRouter = router({
     .mutation(({ ctx, input }) =>
       service.resume(ctx.db, ctx.identity.preferences.timezone, input.sessionId),
     ),
-  complete: protectedProcedure
-    .input(completeSessionSchema)
-    .mutation(({ ctx, input }) =>
-      service.complete(
-        ctx.db,
-        ctx.identity.preferences.timezone,
-        input.sessionId,
-        input.energyAfter ?? null,
-        input.notes,
-      ),
-    ),
+  complete: protectedProcedure.input(completeSessionSchema).mutation(async ({ ctx, input }) => {
+    const session = await service.complete(
+      ctx.db,
+      ctx.identity.preferences.timezone,
+      input.sessionId,
+      input.energyAfter ?? null,
+      input.notes,
+    );
+    emit(ctx.db, ctx.identity.preferences, "focus", "focus.completed");
+    return session;
+  }),
   cancel: protectedProcedure
     .input(sessionIdSchema)
     .mutation(({ ctx, input }) =>

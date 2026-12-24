@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CalendarEventRow, CalendarRow } from "@myos/db/schema";
 
 // CalendarService is server-only; mock the DB boundary (repository + reused
@@ -18,14 +18,25 @@ const h = vi.hoisted(() => ({
   listSyncHistory: vi.fn(),
   markSynced: vi.fn(),
   plannerListBlocks: vi.fn(),
+  liveToken: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("./repository", () => h);
+vi.mock("../connectors/repository", () => ({
+  listAccounts: async () =>
+    (await h.liveToken()) ? [{ id: "acc", providerId: "google-calendar" }] : [],
+  loadCredential: async () => ({ sealed: {} }),
+}));
+vi.mock("../connectors/vault", () => ({
+  decryptSecret: () => JSON.stringify({ accessToken: "t", refreshToken: null, expiresAt: null }),
+}));
+vi.mock("../connectors/oauth", () => ({ refreshTokens: async () => null }));
 vi.mock("../planner/repository", () => ({ listBlocks: h.plannerListBlocks }));
 
 import * as service from "./service";
 import { runSync } from "./sync";
+import { toCalendarEvent } from "./providers/google";
 import { eventRowToEvent, eventToColumns } from "./mapper";
 
 const db = {} as never;
@@ -203,45 +214,83 @@ describe("import / export", () => {
 });
 
 describe("sync (providers)", () => {
-  it("imports Google events on first sync", async () => {
-    h.listEvents.mockResolvedValue([]);
+  // What Google really sends: local offsets, not UTC.
+  const movie = {
+    id: "g",
+    summary: "Movie",
+    start: { dateTime: "2026-12-18T20:15:00+05:30" },
+    end: { dateTime: "2026-12-18T22:45:00+05:30" },
+  };
+  const stored = (id: string, over: Partial<CalendarEventRow> = {}) =>
+    eventRow({
+      id,
+      title: "Movie",
+      source: "google",
+      startAt: new Date("2026-12-18T14:45:00Z"),
+      endAt: new Date("2026-12-18T17:15:00Z"),
+      ...over,
+    });
+  const answer = (items: unknown[]) =>
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify({ items, timeZone: "Asia/Kolkata" }))),
+    );
+
+  beforeEach(() => {
+    h.liveToken.mockResolvedValue(true);
     h.markSynced.mockResolvedValue(undefined);
     h.logSync.mockResolvedValue(undefined);
-    const result = await runSync(db, "google");
-    expect(result.status).toBe("success");
-    expect(result.imported).toBe(2);
-    expect(h.logSync).toHaveBeenCalled();
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("imports an event the first time and only updates it after that", async () => {
+    answer([movie]);
+    expect(await runSync(db, "google")).toMatchObject({ imported: 1, updated: 0, deleted: 0 });
+    h.insertEvent.mockClear();
+    h.listEvents.mockResolvedValue([stored("a")]);
+    expect(await runSync(db, "google")).toMatchObject({ imported: 0, updated: 1, deleted: 0 });
+    expect(h.insertEvent).not.toHaveBeenCalled();
   });
 
-  it("updates existing events on a second sync", async () => {
-    // Existing event matching the google sample fingerprint (source+title+startAt).
-    const sample = eventRow({ id: "g1", title: "Team Standup", source: "google" });
-    h.listEvents.mockImplementation(async () => {
-      // first call inside runSync returns the existing google event with the same start as the adapter sample
-      return [];
-    });
-    const first = await runSync(db, "google");
-    expect(first.imported).toBe(2);
-    void sample;
+  it("clears copies left by earlier syncs, and events Google no longer has", async () => {
+    answer([movie]);
+    h.listEvents.mockResolvedValue([
+      stored("a"),
+      stored("b"),
+      stored("c", { title: "Cancelled class" }),
+      stored("mine", { title: "My own event", source: "local" }),
+    ]);
+    expect(await runSync(db, "google")).toMatchObject({ imported: 0, updated: 1, deleted: 2 });
+    expect(h.deleteEvent.mock.calls.map((c) => c[1])).toEqual(["b", "c"]);
   });
 
-  it("imports Outlook events", async () => {
-    h.listEvents.mockResolvedValue([]);
-    const result = await runSync(db, "outlook");
-    expect(result.imported).toBe(1);
+  it("touches nothing when Google can't be reached or isn't connected", async () => {
+    h.listEvents.mockResolvedValue([stored("a")]);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("", { status: 503 })),
+    );
+    expect((await runSync(db, "google")).status).toBe("error");
+    h.liveToken.mockResolvedValue(false);
+    expect((await runSync(db, "google")).status).toBe("error");
+    expect(h.deleteEvent).not.toHaveBeenCalled();
+    expect(h.insertEvent).not.toHaveBeenCalled();
   });
 
-  it("imports Apple events", async () => {
-    h.listEvents.mockResolvedValue([]);
-    const result = await runSync(db, "apple");
-    expect(result.imported).toBe(1);
+  it("keeps an all-day event on its own day in the calendar's time zone", () => {
+    const e = toCalendarEvent(
+      { start: { date: "2026-12-25" }, end: { date: "2026-12-26" } },
+      "Asia/Kolkata",
+    )!;
+    expect(e.startAt).toBe("2026-12-24T18:30:00.000Z");
+    expect(e.endAt).toBe("2026-12-25T18:29:59.000Z");
   });
 
-  it("normalizes ICS provider events", async () => {
-    h.listEvents.mockResolvedValue([]);
-    const result = await runSync(db, "ics");
-    expect(result.status).toBe("success");
-    expect(result.imported).toBeGreaterThanOrEqual(1);
+  it("says plainly that Outlook and Apple aren't available", async () => {
+    for (const p of ["outlook", "apple", "ics"] as const) {
+      expect((await runSync(db, p)).status).toBe("error");
+    }
+    expect(h.insertEvent).not.toHaveBeenCalled();
   });
 
   it("no-ops for the local provider", async () => {

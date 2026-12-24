@@ -9,15 +9,22 @@ import { wheelFullness, type WheelSlice } from "@myos/core/intelligence";
  * the dashboard (dynamic import) to keep the initial payload small. It computes nothing — the
  * slice values are the already-derived area scores.
  */
-export function WheelOfLife({ slices }: { slices: WheelSlice[] }) {
-  const size = 260;
+export function WheelOfLife({
+  slices,
+  previous = [],
+}: {
+  slices: WheelSlice[];
+  /** The time before, drawn as a dashed outline when it covers the same areas. */
+  previous?: WheelSlice[];
+}) {
+  const size = 340;
   const center = size / 2;
-  const radius = center - 40;
+  const radius = center - 62;
   const n = slices.length;
   if (n < 3)
     return (
       <Text variant="body-s" tone="subtle" className="py-8 text-center">
-        Log a few things — tasks, sleep, money, a journal entry — and your balance appears here.
+        Rate at least three areas to see the wheel.
       </Text>
     );
 
@@ -35,13 +42,19 @@ export function WheelOfLife({ slices }: { slices: WheelSlice[] }) {
     .map((s, i) => point(i, s.value))
     .map((p) => `${p.x},${p.y}`)
     .join(" ");
+  const before = slices.map((x) => previous.find((p) => p.area === x.area));
+  const outline = before.every((p) => p !== undefined)
+    ? before
+        .map((p, i) => point(i, p.value))
+        .map((p) => `${p.x},${p.y}`)
+        .join(" ")
+    : null;
   const rings = [25, 50, 75, 100];
 
   return (
     <div className="flex flex-col items-center gap-2">
       <svg
-        width={size}
-        height={size}
+        className="h-auto w-full max-w-sm"
         viewBox={`0 0 ${size} ${size}`}
         role="img"
         aria-label="Wheel of Life"
@@ -71,6 +84,15 @@ export function WheelOfLife({ slices }: { slices: WheelSlice[] }) {
             />
           );
         })}
+        {outline ? (
+          <polygon
+            points={outline}
+            fill="none"
+            stroke="var(--text-tertiary)"
+            strokeWidth={1.5}
+            strokeDasharray="4 4"
+          />
+        ) : null}
         <polygon
           points={polygon}
           fill="var(--accent)"
@@ -79,8 +101,8 @@ export function WheelOfLife({ slices }: { slices: WheelSlice[] }) {
           strokeWidth={2}
         />
         {slices.map((s, i) => {
-          const labelX = center + (radius + 18) * Math.cos((Math.PI * 2 * i) / n - Math.PI / 2);
-          const labelY = center + (radius + 18) * Math.sin((Math.PI * 2 * i) / n - Math.PI / 2);
+          const labelX = center + (radius + 26) * Math.cos((Math.PI * 2 * i) / n - Math.PI / 2);
+          const labelY = center + (radius + 26) * Math.sin((Math.PI * 2 * i) / n - Math.PI / 2);
           return (
             <g key={`${s.area}-label`}>
               <circle
@@ -92,7 +114,7 @@ export function WheelOfLife({ slices }: { slices: WheelSlice[] }) {
               <text
                 x={labelX}
                 y={labelY}
-                fontSize={10}
+                fontSize={12}
                 textAnchor="middle"
                 dominantBaseline="middle"
                 fill="var(--text-tertiary)"
@@ -102,20 +124,9 @@ export function WheelOfLife({ slices }: { slices: WheelSlice[] }) {
             </g>
           );
         })}
-        <text
-          x={center}
-          y={center}
-          fontSize={22}
-          fontWeight={600}
-          textAnchor="middle"
-          dominantBaseline="middle"
-          fill="var(--text-primary)"
-        >
-          {wheelFullness(slices)}
-        </text>
       </svg>
       <Text variant="caption" tone="subtle">
-        The average of the areas you have data for
+        {`${(wheelFullness(slices) / 10).toFixed(1)} out of 10 on average${outline ? ". The dashed line is last time." : ""}`}
       </Text>
     </div>
   );

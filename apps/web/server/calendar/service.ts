@@ -140,9 +140,16 @@ export async function importEvents(
   calendarId?: string,
 ): Promise<{ imported: number }> {
   const target = calendarId ?? (await repo.ensurePrimary(db));
-  const events = importIcs(ics, target);
-  for (const event of events) await repo.insertEvent(db, { ...event, calendarId: target });
-  return { imported: events.length };
+  const key = (e: CalendarEvent) => `${e.title}|${Date.parse(e.startAt)}|${Date.parse(e.endAt)}`;
+  const seen = new Set((await repo.listEvents(db)).map((r) => key(eventRowToEvent(r))));
+  let imported = 0;
+  for (const event of importIcs(ics, target)) {
+    if (seen.has(key(event))) continue; // importing the same file twice adds nothing
+    seen.add(key(event));
+    await repo.insertEvent(db, { ...event, calendarId: target });
+    imported += 1;
+  }
+  return { imported };
 }
 
 export async function exportEvents(db: Database, calendarId?: string): Promise<{ ics: string }> {

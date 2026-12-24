@@ -16,11 +16,20 @@ All notable changes to My OS are documented here. The format follows
 
 - Goals have steps: add them, tick them off, and progress follows. Before, nothing could move a goal off 0%.
 - Ready-made routines to start from, and a length for each routine step.
+- Automation really runs. Rules fire at a time of day, when a calendar event starts or ends, or when you
+  finish a task, a focus session or a plan. Make one by filling in a sentence, or tap a ready-made one.
+- Life balance: rate the eight parts of your life from 1 to 10 and compare with last time.
+- Habits: a week to tap between, ready-made sets, and habits on chosen days only.
+- Routines: tick the steps off, stays done for the day, can be deleted.
+- Analytics: the last seven days in plain counts against the week before.
+- Planner: shows the tasks and events it will work with, and takes new tasks right there.
 - Finance: add budgets, subscriptions and savings goals on the page. Before, there was no way to add them.
 - Knowledge: edit and delete notes.
 
 ### Changed
 
+- Focus has one timer instead of two, and shows the week once there are sessions.
+- Notes: list and note side by side, one at a time on a phone, with outlines to start from.
 - Goals, Knowledge, Routines & care, Resources and Analytics: zeros are hidden, rarely used tabs are under
   More, and an empty page says what to do first.
 - Analytics scores only what you log. Unused areas no longer show a red score or pull the overall one down.
@@ -35,6 +44,11 @@ All notable changes to My OS are documented here. The format follows
 
 ### Fixed
 
+- Every Google Calendar sync added all events again. Times are now compared as moments, copies from earlier
+  syncs are removed, and events deleted or moved in Google follow. If Google can't be reached, nothing changes
+  (it used to add made-up events).
+- The built-in automation rules were never set off by anything, and "Remind me" ignored its text.
+- Finished focus sessions were refused by Timeline, so the focus score in Analytics stayed empty.
 - The Add window was wider than the phone, which cut off its send button.
 - "Save something" in Inbox made a task instead of an inbox item.
 - The same alert popped up again each time the app was opened, and grouped alerts didn't say what about.

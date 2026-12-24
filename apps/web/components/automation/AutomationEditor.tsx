@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
 import {
   Button,
   Input,
@@ -13,140 +12,117 @@ import {
   Text,
 } from "@myos/ui";
 import {
-  ACTION_KINDS,
-  EXECUTION_POLICIES,
-  TRIGGER_KINDS,
-  summarizeAction,
-  type ActionKind,
+  RECIPE_ACTIONS,
+  RECIPE_TRIGGERS,
+  recipeDraft,
   type AutomationDraft,
-  type ExecutionPolicy,
-  type TriggerKind,
 } from "@myos/core/automation";
 
-/** Readable label from an enum token, e.g. "generate_notification" -> "Generate notification". */
-const label = (k: string) => {
-  const t = k.replace(/_/g, " ");
-  return `${t.charAt(0).toUpperCase()}${t.slice(1)}`;
-};
+/** "22:00".."07:00" wraps past midnight. */
+function within(time: string, quiet: { start: string; end: string }): boolean {
+  return quiet.start <= quiet.end
+    ? time >= quiet.start && time < quiet.end
+    : time >= quiet.start || time < quiet.end;
+}
 
-/**
- * AutomationEditor (Sprint 3.4). Editorial create form — readable top to bottom:
- * name → trigger → action → policy. No node graph, no drag-and-drop. Composable
- * conditions are added later via the inspector; new rules start with none (always run).
- */
+/** Make a rule by filling in one sentence: when something happens, do something. */
 export function AutomationEditor({
   onCreate,
   pending,
+  quietHours = null,
 }: {
   onCreate: (draft: AutomationDraft) => void;
   pending: boolean;
+  /** Set when quiet hours are on, to warn that a reminder at that time waits until they end. */
+  quietHours?: { start: string; end: string } | null;
 }) {
-  const [name, setName] = useState("");
-  const [trigger, setTrigger] = useState<TriggerKind>("planner");
-  const [event, setEvent] = useState("planner.generated");
-  const [action, setAction] = useState<ActionKind>("generate_notification");
-  const [policy, setPolicy] = useState<ExecutionPolicy>("run_always");
+  const [triggerKey, setTriggerKey] = useState("time");
+  const [time, setTime] = useState("20:00");
+  const [actionKey, setActionKey] = useState("remind");
+  const [text, setText] = useState("");
 
-  const submit = () => {
-    if (!name.trim()) return;
-    onCreate({
-      name: name.trim(),
-      trigger: { kind: trigger, event: event.trim() },
-      actions: [{ id: "a1", kind: action, params: {}, order: 0 }],
-      policy: { policy },
-    });
-    setName("");
-  };
+  const trigger = RECIPE_TRIGGERS.find((t) => t.key === triggerKey)!;
+  const actions = RECIPE_ACTIONS.filter((a) => !a.notAfter?.includes(trigger.kind));
+  const action = actions.find((a) => a.key === actionKey) ?? actions[0]!;
+  const draft = recipeDraft({ trigger: trigger.key, time, action: action.key, text });
+  const held =
+    trigger.key === "time" && action.key === "remind" && quietHours && within(time, quietHours);
 
   return (
-    <div className="border-border flex flex-col gap-3 rounded-lg border p-4">
-      <Text variant="heading-s">New automation</Text>
-
-      <label className="flex flex-col gap-1">
-        <Text variant="caption" tone="subtle">
-          Name
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!draft) return;
+        onCreate(draft);
+        setText("");
+      }}
+    >
+      <div className="flex flex-col gap-1.5">
+        <Text variant="body-s" tone="muted">
+          When
         </Text>
-        <Input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="e.g. Meeting → pause focus"
-        />
-      </label>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1">
-          <Text variant="caption" tone="subtle">
-            When (trigger)
-          </Text>
-          <Select value={trigger} onValueChange={(v) => v && setTrigger(v as TriggerKind)}>
-            <SelectTrigger aria-label="Trigger">
+        <div className="flex gap-2">
+          <Select value={triggerKey} onValueChange={setTriggerKey}>
+            <SelectTrigger aria-label="When" className="min-w-0 flex-1">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {TRIGGER_KINDS.map((k) => (
-                <SelectItem key={k} value={k}>
-                  {label(k)}
+              {RECIPE_TRIGGERS.map((t) => (
+                <SelectItem key={t.key} value={t.key}>
+                  {t.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <Text variant="caption" tone="subtle">
-            Event (blank = any)
-          </Text>
+          {trigger.key === "time" ? (
+            <Input
+              type="time"
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+              aria-label="Time"
+              className="w-32 shrink-0"
+            />
+          ) : null}
+        </div>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Text variant="body-s" tone="muted">
+          Do this
+        </Text>
+        <Select value={action.key} onValueChange={setActionKey}>
+          <SelectTrigger aria-label="Do this">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {actions.map((a) => (
+              <SelectItem key={a.key} value={a.key}>
+                {a.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {action.text !== null ? (
           <Input
-            value={event}
-            onChange={(e) => setEvent(e.target.value)}
-            placeholder="planner.generated"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={action.text}
+            aria-label={action.label}
+            maxLength={120}
           />
-        </label>
+        ) : null}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1">
-          <Text variant="caption" tone="subtle">
-            Then (action)
-          </Text>
-          <Select value={action} onValueChange={(v) => v && setAction(v as ActionKind)}>
-            <SelectTrigger aria-label="Action">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {ACTION_KINDS.map((k) => (
-                <SelectItem key={k} value={k}>
-                  {label(k)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </label>
-        <label className="flex flex-col gap-1">
-          <Text variant="caption" tone="subtle">
-            How often (policy)
-          </Text>
-          <Select value={policy} onValueChange={(v) => v && setPolicy(v as ExecutionPolicy)}>
-            <SelectTrigger aria-label="Policy">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {EXECUTION_POLICIES.map((k) => (
-                <SelectItem key={k} value={k}>
-                  {label(k)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </label>
-      </div>
+      {held ? (
+        <Text variant="body-s" className="text-warning">
+          That is inside your quiet hours, so the reminder waits until {quietHours.end}.
+        </Text>
+      ) : null}
 
-      <Text variant="caption" tone="subtle">
-        {summarizeAction({ id: "a1", kind: action, params: {}, order: 0 })}
-      </Text>
-
-      <Button onClick={submit} disabled={pending || !name.trim()}>
-        <Plus size={14} aria-hidden /> Create automation
+      <Button type="submit" disabled={pending || !draft}>
+        Add automation
       </Button>
-    </div>
+    </form>
   );
 }

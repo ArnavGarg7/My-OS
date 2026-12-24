@@ -53,9 +53,6 @@ export function FocusWorkspace({ focus }: { focus: UseFocus }) {
   if (!active || active.status === "idle") {
     return (
       <div className="flex flex-col gap-6">
-        <div className="flex justify-end">
-          <FullscreenToggle focus={focus} />
-        </div>
         {focus.readiness && focus.readiness.sleepMinutes > 0 ? (
           <ReadinessCard readiness={focus.readiness} />
         ) : null}
@@ -71,7 +68,8 @@ export function FocusWorkspace({ focus }: { focus: UseFocus }) {
           }
           pending={focus.pending}
         />
-        <Recommendations items={focus.recommendations} />
+        {/* "Start a session" is what this whole panel is for; only show advice that adds something. */}
+        <Recommendations items={focus.recommendations.filter((r) => r.action !== "continue")} />
       </div>
     );
   }

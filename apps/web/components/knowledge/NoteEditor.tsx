@@ -8,15 +8,23 @@ import { Button, Input, Text, Textarea } from "@myos/ui";
  * field + a markdown textarea. No custom rich editor; wiki links + tags are parsed
  * deterministically on save by the engine.
  */
+/** Text to begin a note with. */
+export interface NoteStart {
+  title: string;
+  content: string;
+}
+
 export function NoteEditor({
   onCreate,
   pending,
+  start,
 }: {
   onCreate: (input: { title?: string; content?: string }) => void;
   pending: boolean;
+  start?: NoteStart;
 }) {
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
+  const [title, setTitle] = useState(start?.title ?? "");
+  const [content, setContent] = useState(start?.content ?? "");
 
   const submit = () => {
     if (!title.trim() && !content.trim()) return;
@@ -37,10 +45,10 @@ export function NoteEditor({
         value={content}
         onChange={(e) => setContent(e.target.value)}
         placeholder="Write something down…"
-        rows={6}
+        rows={12}
         aria-label="Note content"
       />
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Text variant="caption" tone="subtle">
           Add #tags to group notes, or [[a title]] to link one.
         </Text>

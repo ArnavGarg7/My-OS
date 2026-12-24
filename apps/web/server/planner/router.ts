@@ -6,6 +6,7 @@ import {
   plannerHistorySchema,
 } from "@myos/core/planner";
 import { protectedProcedure, router } from "../trpc";
+import { emit } from "../automation/clock";
 import * as service from "./service";
 
 /**
@@ -22,11 +23,12 @@ function prefs(ctx: {
 }
 
 export const plannerRouter = router({
-  generate: protectedProcedure
-    .input(generatePlannerSchema)
-    .mutation(({ ctx, input }) =>
-      service.generate(ctx.db, ctx.identity.preferences.timezone, prefs(ctx), input.date),
-    ),
+  generate: protectedProcedure.input(generatePlannerSchema).mutation(async ({ ctx, input }) => {
+    const tz = ctx.identity.preferences.timezone;
+    const plan = await service.generate(ctx.db, tz, prefs(ctx), input.date);
+    emit(ctx.db, { ...prefs(ctx), timezone: tz }, "planner", "planner.generated");
+    return plan;
+  }),
 
   get: protectedProcedure
     .input(plannerDaySchema)

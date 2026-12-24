@@ -165,6 +165,9 @@ export async function insertRoutine(db: Database, r: Routine): Promise<Routine> 
   }
   return (await getRoutine(db, row!.id))!;
 }
+export async function deleteRoutine(db: Database, id: string): Promise<void> {
+  await db.delete(routines).where(eq(routines.id, id));
+}
 export async function completeRoutine(
   db: Database,
   routineId: string,

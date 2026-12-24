@@ -82,6 +82,8 @@ async function fetchGoogleCalendar(
 
     for (const e of data.items) {
       if (!e.id || !e.updated) continue;
+      // updatedMin is inclusive, so the newest event would come back as "new" on every sync.
+      if (checkpoint && Date.parse(e.updated) <= Date.parse(checkpoint)) continue;
       const cancelled = e.status === "cancelled";
       const start = e.start?.dateTime ?? e.start?.date ?? null;
       const end = e.end?.dateTime ?? e.end?.date ?? null;

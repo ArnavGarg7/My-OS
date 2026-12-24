@@ -22,6 +22,7 @@ import {
   Dumbbell,
   Zap,
   type LucideIcon,
+  Timer,
 } from "lucide-react";
 import type { MemoryType, TimelineEvent, TimelineSource } from "@myos/core/timeline";
 
@@ -45,6 +46,7 @@ export const SOURCE_ICON: Record<TimelineSource, LucideIcon> = {
   resource: Wallet,
   dashboard: LayoutDashboard,
   ai: Bot,
+  focus: Timer,
 };
 
 export const SOURCE_LABEL: Record<TimelineSource, string> = {
@@ -66,6 +68,7 @@ export const SOURCE_LABEL: Record<TimelineSource, string> = {
   resource: "Resources",
   dashboard: "Dashboard",
   ai: "AI",
+  focus: "Focus",
 };
 
 export const SOURCE_COLOR: Record<TimelineSource, string> = {
@@ -87,6 +90,7 @@ export const SOURCE_COLOR: Record<TimelineSource, string> = {
   resource: "var(--accent)",
   dashboard: "var(--accent)",
   ai: "var(--accent)",
+  focus: "var(--accent)",
 };
 
 /** More specific icons for well-known event types (falls back to source icon). */

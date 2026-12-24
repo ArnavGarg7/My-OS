@@ -49,7 +49,7 @@ describe("end-to-end automation flow", () => {
 
   it("built-in meeting-starts rule pauses focus only when a session is active", () => {
     const engine = createAutomationEngine(makeCounterId(), () => new Date("2026-07-15T10:00:00Z"));
-    const draft = BUILTIN_AUTOMATIONS.find((b) => b.name.includes("Meeting starts"))!;
+    const draft = BUILTIN_AUTOMATIONS.find((b) => b.name.includes("event starts"))!;
     const rule = engine.enable(engine.createRule(draft));
     const event = makeEvent({ kind: "calendar", event: "calendar.meeting_started" });
 
@@ -71,9 +71,12 @@ describe("end-to-end automation flow", () => {
     expect(active.actions[0]?.kind).toBe("pause_focus");
   });
 
-  it("cooldown built-in does not re-run within the window", () => {
+  it("a cooldown rule does not re-run within the window", () => {
     const engine = createAutomationEngine(makeCounterId(), () => new Date("2026-07-15T10:00:00Z"));
-    const draft = BUILTIN_AUTOMATIONS.find((b) => b.name.includes("Water goal"))!;
+    const draft = {
+      ...BUILTIN_AUTOMATIONS[0]!,
+      policy: { policy: "cooldown" as const, cooldownMinutes: 120 },
+    };
     const rule = engine.enable(engine.createRule(draft));
     const history: ExecutionRecord[] = [
       makeRecord({ ruleId: rule.id, outcome: "completed", triggeredAt: "2026-07-15T09:30:00Z" }),

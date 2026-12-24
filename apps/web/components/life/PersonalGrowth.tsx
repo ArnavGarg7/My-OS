@@ -81,7 +81,7 @@ export function PersonalGrowth({
           <EmptyState
             icon={Target}
             title="No vision yet"
-            description="Define who you're becoming across life areas."
+            description="Write a line about who you want to be, one part of life at a time."
           />
         ) : (
           <ul className="flex flex-col gap-1">

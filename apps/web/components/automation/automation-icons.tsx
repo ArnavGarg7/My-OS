@@ -29,27 +29,6 @@ import type {
  * Automation icon + tone maps (Sprint 3.4). Pure presentation lookups shared by the
  * editor, list, history and status indicator.
  */
-/** Built-in rules are stored under technical names; people see these. */
-const BUILT_IN_TITLE: Record<string, string> = {
-  "planner.generated": "Tell me when my plan is ready",
-  "focus.completed": "Add finished focus sessions to Timeline",
-  "health.water_overdue": "Remind me to drink water",
-  "tomorrow.not_planned": "Remind me to plan tomorrow",
-  "finance.budget_exceeded": "Warn me when I go over a budget",
-  "calendar.meeting_started": "Pause focus when a meeting starts",
-  "calendar.meeting_ended": "Resume focus when a meeting ends",
-  "inbox.overflow": "Remind me when the inbox piles up",
-  "focus.planner_drift": "Notice when I drift from my plan",
-};
-
-export function ruleTitle(rule: {
-  name: string;
-  builtIn: boolean;
-  trigger: { event: string };
-}): string {
-  return (rule.builtIn && BUILT_IN_TITLE[rule.trigger.event]) || rule.name;
-}
-
 export const TRIGGER_ICON: Record<TriggerKind, LucideIcon> = {
   planner: Sparkles,
   task: ListChecks,
