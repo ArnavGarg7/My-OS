@@ -32,7 +32,7 @@ export function SupplementTracker({
         <Input
           value={dosage}
           onChange={(e) => setDosage(e.target.value)}
-          placeholder="Dosage"
+          placeholder="Dose"
           aria-label="Supplement dosage"
           className="w-28"
         />
@@ -50,7 +50,11 @@ export function SupplementTracker({
         </Button>
       </div>
       {supplements.length === 0 ? (
-        <EmptyState icon={Pill} title="No supplements" description="Track your supplement stack." />
+        <EmptyState
+          icon={Pill}
+          title="No supplements"
+          description="Vitamins, protein, anything you take regularly."
+        />
       ) : (
         <ul className="flex flex-col gap-1">
           {supplements.map((s) => (

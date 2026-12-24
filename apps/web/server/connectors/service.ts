@@ -414,7 +414,7 @@ export async function calendarActivity(db: Database, limit = 20) {
   );
   const connectedCalendar = accounts.filter((a) => calendarProviderIds.has(a.providerId));
   if (connectedCalendar.length === 0)
-    return { connected: false, items: [] as CalendarActivityItem[] };
+    return { connected: false, lastSyncAt: null, items: [] as CalendarActivityItem[] };
 
   const rows = await repo.listEvents(db, undefined, 100).catch(() => []);
   const items: CalendarActivityItem[] = rows
@@ -428,7 +428,13 @@ export async function calendarActivity(db: Database, limit = 20) {
       providerKey: r.providerKey,
       sample: !providerLiveAvailable(r.providerKey),
     }));
-  return { connected: true, items };
+  const lastSyncAt =
+    connectedCalendar
+      .map((a) => a.lastSyncAt)
+      .filter((at) => at !== null)
+      .sort()
+      .at(-1) ?? null;
+  return { connected: true, lastSyncAt, items };
 }
 
 export interface CalendarActivityItem {

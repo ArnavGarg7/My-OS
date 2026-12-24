@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { makeRule } from "@myos/core/automation";
+import { BUILTIN_AUTOMATIONS, makeRule } from "@myos/core/automation";
 
 // AutomationService is server-only; mock the repository + action executor + stats.
 const h = vi.hoisted(() => ({
@@ -205,13 +205,21 @@ describe("fire + seed", () => {
   it("seedBuiltins inserts the built-in rules once", async () => {
     h.list.mockResolvedValue([]);
     const created = await service.seedBuiltins(db);
-    expect(created).toBe(9);
-    expect(h.insert).toHaveBeenCalledTimes(9);
+    expect(created).toBe(2);
+    expect(h.insert).toHaveBeenCalledTimes(2);
   });
 
-  it("seedBuiltins is idempotent", async () => {
-    h.list.mockResolvedValue([makeRule({ builtIn: true })]);
+  it("seedBuiltins keeps what is there and clears out retired built-ins only", async () => {
+    h.list.mockResolvedValue([
+      ...BUILTIN_AUTOMATIONS.map((b, i) =>
+        makeRule({ id: `b${i}`, name: b.name, builtIn: true, status: "disabled" }),
+      ),
+      makeRule({ id: "old", name: "Water goal missed → hydration reminder", builtIn: true }),
+      makeRule({ id: "mine", name: "My own", builtIn: false }),
+    ]);
     expect(await service.seedBuiltins(db)).toBe(0);
+    expect(h.remove).toHaveBeenCalledTimes(1);
+    expect(h.remove).toHaveBeenCalledWith(db, "old");
   });
 
   it("summary reflects enabled rules", async () => {

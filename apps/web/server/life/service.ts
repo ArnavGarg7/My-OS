@@ -54,8 +54,17 @@ export async function uncompleteHabit(db: Database, id: string, date?: string) {
 }
 
 /* Routines */
-export function listRoutines(db: Database) {
-  return repo.listRoutines(db);
+export async function listRoutines(db: Database, day = today()) {
+  const [routines, completions] = await Promise.all([
+    repo.listRoutines(db),
+    repo.listRoutineCompletions(db),
+  ]);
+  const done = new Set(completions.filter((c) => c.date === day).map((c) => c.routineId));
+  return routines.map((r) => ({ ...r, doneToday: done.has(r.id) }));
+}
+export async function deleteRoutine(db: Database, id: string) {
+  await repo.deleteRoutine(db, id);
+  return { id };
 }
 export function createRoutine(db: Database, input: Parameters<typeof engine.makeRoutine>[0]) {
   return repo.insertRoutine(db, engine.makeRoutine(input));

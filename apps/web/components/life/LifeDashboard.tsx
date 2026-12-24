@@ -3,7 +3,7 @@
 import { Badge, PageHeader, Text } from "@myos/ui";
 import { PageContainer, PageLoading, PageTabs, QuickStats } from "@/components/framework";
 import { useLife } from "./use-life";
-import { RoutinePage } from "./RoutinePage";
+import { RoutinesPanel } from "./RoutinesPanel";
 import { MedicationTracker } from "./MedicationTracker";
 import { SupplementTracker } from "./SupplementTracker";
 import { WorkoutPrograms } from "./WorkoutPrograms";
@@ -69,7 +69,7 @@ export function LifeDashboard() {
 
       <PageTabs
         main={[
-          { value: "routines", label: "Routines", content: <RoutinePage life={life} /> },
+          { value: "routines", label: "Routines", content: <RoutinesPanel life={life} /> },
           {
             value: "workouts",
             label: "Workouts",
@@ -80,7 +80,7 @@ export function LifeDashboard() {
                 </div>
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                   <WorkoutPrograms workouts={life.workouts} onLog={life.logWorkout} />
-                  <ExerciseLibrary workouts={life.workouts} />
+                  {life.workouts.length > 0 ? <ExerciseLibrary workouts={life.workouts} /> : null}
                 </div>
               </>
             ),

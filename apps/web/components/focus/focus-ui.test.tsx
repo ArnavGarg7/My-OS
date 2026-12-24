@@ -175,13 +175,19 @@ describe("Recommendations", () => {
 });
 
 describe("SessionSummary", () => {
-  it("shows derived metrics", () => {
-    const metrics = computeMetrics(
-      [completedSession("a", "deep_work", 50), completedSession("b", "shallow_work", 25)],
-      NOW,
-    );
-    render(<SessionSummary metrics={metrics} />);
-    expect(screen.getByText("Deep work")).toBeInTheDocument();
+  it("adds up the week and stays hidden without sessions", () => {
+    const now = new Date().toISOString();
+    const session = completedSession("a", "deep_work", 50);
+    const shifted = {
+      ...session,
+      startedAt: new Date(Date.parse(now) - 50 * 60_000).toISOString(),
+      endedAt: now,
+      pausedDurationMs: 0,
+    };
+    const { container, rerender } = render(<SessionSummary metrics={null} sessions={[]} />);
+    expect(container).toBeEmptyDOMElement();
+    rerender(<SessionSummary metrics={computeMetrics([shifted], NOW)} sessions={[shifted]} />);
+    expect(screen.getByText("Last 7 days")).toBeInTheDocument();
     expect(screen.getAllByText("50m").length).toBeGreaterThan(0);
   });
 });
@@ -198,9 +204,11 @@ describe("FocusHistory", () => {
     expect(screen.getByText("Deep Work")).toBeInTheDocument();
     expect(screen.getByText("Completed")).toBeInTheDocument();
   });
-  it("shows an empty message when nothing finished", () => {
-    render(<FocusHistory sessions={[makeSession({ status: "running", endedAt: null })]} />);
-    expect(screen.getByText(/No sessions logged yet/)).toBeInTheDocument();
+  it("shows nothing when nothing finished", () => {
+    const { container } = render(
+      <FocusHistory sessions={[makeSession({ status: "running", endedAt: null })]} />,
+    );
+    expect(container).toBeEmptyDOMElement();
   });
 });
 
@@ -209,20 +217,27 @@ describe("StartPanel", () => {
     const onStart = vi.fn();
     render(<StartPanel onStart={onStart} pending={false} />);
     await userEvent.click(screen.getByText("25m"));
-    await userEvent.click(screen.getByText("Start Deep Work"));
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(onStart).toHaveBeenCalledWith({ type: "deep_work", minutes: 25 });
+  });
+  it("adjusts the length in steps of five", async () => {
+    const onStart = vi.fn();
+    render(<StartPanel onStart={onStart} pending={false} />);
+    await userEvent.click(screen.getByRole("button", { name: "5 minutes less" }));
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
+    expect(onStart).toHaveBeenCalledWith({ type: "deep_work", minutes: 45 });
   });
   it("switches session type", async () => {
     const onStart = vi.fn();
     render(<StartPanel onStart={onStart} pending={false} />);
     await userEvent.click(screen.getByText("Review"));
-    await userEvent.click(screen.getByText("Start Review"));
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(onStart).toHaveBeenCalledWith({ type: "review", minutes: 50 });
   });
   it("defaults to deep work at 50m", async () => {
     const onStart = vi.fn();
     render(<StartPanel onStart={onStart} pending={false} />);
-    await userEvent.click(screen.getByText("Start Deep Work"));
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(onStart).toHaveBeenCalledWith({ type: "deep_work", minutes: 50 });
   });
   it("anchors the session to a chosen task", async () => {
@@ -236,7 +251,7 @@ describe("StartPanel", () => {
     );
     await userEvent.click(screen.getByRole("combobox", { name: "Focus on a task" }));
     await userEvent.click(screen.getByText("Finish the report"));
-    await userEvent.click(screen.getByText("Start Deep Work"));
+    await userEvent.click(screen.getByRole("button", { name: "Start" }));
     expect(onStart).toHaveBeenCalledWith({ type: "deep_work", minutes: 50, taskId: "task-1" });
   });
   it("hides the task picker when there are no open tasks", () => {
@@ -250,7 +265,7 @@ describe("StartPanel", () => {
   });
   it("disables start while pending", () => {
     render(<StartPanel onStart={vi.fn()} pending />);
-    expect(screen.getByText("Start Deep Work").closest("button")).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Start" }).closest("button")).toBeDisabled();
   });
 });
 

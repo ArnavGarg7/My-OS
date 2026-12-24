@@ -6,14 +6,17 @@ import {
   dashboardPreferencesSchema,
   generateReportSchema,
   generateReviewSchema,
+  lifeCheckInSchema,
   updateCollectionSchema,
   type Collection,
   type DashboardWidget,
 } from "@myos/core/intelligence";
+import { todayInTimeZone } from "@myos/core/today";
 import { protectedProcedure, router } from "../trpc";
 import * as dashboardView from "./dashboard";
 import * as priorities from "./priorities";
 import * as reviews from "./reviews";
+import * as repo from "./repository";
 import * as rollups from "./rollups";
 import * as service from "./service";
 import * as summaryView from "./summary";
@@ -73,6 +76,15 @@ export const intelligenceRouter = router({
 
   milestones: protectedProcedure.query(({ ctx }) => rollups.milestonesView(ctx.db)),
   achievements: protectedProcedure.query(({ ctx }) => rollups.achievementsView(ctx.db)),
+
+  /* ── Your own ratings ─────────────────────────────────────────────────── */
+  checkIns: protectedProcedure.query(({ ctx }) => repo.listCheckIns(ctx.db)),
+  checkIn: protectedProcedure.input(lifeCheckInSchema).mutation(({ ctx, input }) =>
+    repo.saveCheckIn(ctx.db, {
+      date: todayInTimeZone(ctx.identity.preferences.timezone),
+      ratings: input.ratings,
+    }),
+  ),
 
   /* ── Dashboard config ─────────────────────────────────────────────────── */
   preferences: protectedProcedure.query(({ ctx }) => service.preferences(ctx.db)),

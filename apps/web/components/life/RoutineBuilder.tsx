@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Button, Input, Text } from "@myos/ui";
 
-const STARTERS = [
+/** Whole routines to add with one tap. */
+export const ROUTINE_STARTERS = [
   {
     name: "Morning routine",
     steps: [
@@ -56,26 +57,6 @@ export function RoutineBuilder({
 
   return (
     <div className="flex flex-col gap-3">
-      {name || steps.length > 0 ? null : (
-        <div className="flex flex-wrap items-center gap-2">
-          <Text variant="body-s" tone="muted">
-            Start from:
-          </Text>
-          {STARTERS.map((s) => (
-            <Button
-              key={s.name}
-              size="sm"
-              variant="secondary"
-              onClick={() => {
-                setName(s.name);
-                setSteps(s.steps);
-              }}
-            >
-              {s.name}
-            </Button>
-          ))}
-        </div>
-      )}
       <Input
         value={name}
         onChange={(e) => setName(e.target.value)}

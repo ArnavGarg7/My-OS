@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, SkipForward, Timer } from "lucide-react";
-import { Badge, Button, Card, MonoLabel, Text } from "@myos/ui";
+import { Pause, Play, SkipForward } from "lucide-react";
+import { Button, Text } from "@myos/ui";
 import {
   DEFAULT_POMODORO,
   advance,
-  phaseLabel,
   phaseMinutes,
   startState,
   type PomodoroState,
 } from "@myos/core/interaction";
 import { trpc } from "@/lib/trpc/client";
 import { useToaster } from "@/lib/framework";
+import { useOptionalTimeline } from "@/lib/timeline";
 import type { UseFocus } from "./use-focus";
 
 /**
@@ -32,6 +32,7 @@ const config = DEFAULT_POMODORO;
 export function PomodoroCard({ focus }: { focus: UseFocus }) {
   const toaster = useToaster();
   const utils = trpc.useUtils();
+  const timeline = useOptionalTimeline();
   const [pomo, setPomo] = useState<PomodoroState>(startState);
   const [deadline, setDeadline] = useState<number | null>(null); // epoch ms
   const [pausedRemaining, setPausedRemaining] = useState<number | null>(null); // ms, when paused
@@ -107,7 +108,18 @@ export function PomodoroCard({ focus }: { focus: UseFocus }) {
         { sessionId: sessionIdRef.current },
         { onSuccess: () => void utils.focus.invalidate() },
       );
-      toaster.success("Focus session recorded");
+      // From the deadline, not `remaining`: the timer calls this with an old copy of the state.
+      const left = pausedRemaining ?? (deadline === null ? 0 : Math.max(0, deadline - Date.now()));
+      const minutes = Math.round((config.workMinutes * 60_000 - left) / 60_000);
+      if (minutes > 0) {
+        timeline.emit({
+          kind: "focus.completed",
+          source: "focus",
+          title: `Focused for ${minutes}m`,
+          meta: { focusMinutes: minutes },
+        });
+      }
+      toaster.success("Round done", "Time for a break.");
     }
     const next = advance(pomo, config);
     setPomo(next);
@@ -139,72 +151,47 @@ export function PomodoroCard({ focus }: { focus: UseFocus }) {
   const idle = deadline === null && pausedRemaining === null;
 
   return (
-    <Card variant="standard" padding="lg" className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Timer size={14} className="text-fg-subtle" aria-hidden />
-          <MonoLabel tone="subtle">Pomodoro</MonoLabel>
-        </div>
-        <Badge size="sm" variant={pomo.phase === "work" ? "accent" : "neutral"}>
-          {phaseLabel(pomo.phase)}
-        </Badge>
-      </div>
-
-      <div className="flex items-baseline gap-2" aria-live="polite">
-        <Text variant="display-l" className="tabular-nums tracking-tight">
+    <div className="mx-auto flex w-full max-w-md flex-col items-center gap-5 text-center">
+      <div className="flex flex-col items-center gap-1" aria-live="polite">
+        <Text variant="body-m" tone={pomo.phase === "work" ? "default" : "muted"}>
+          {pomo.phase === "work" ? `Round ${pomo.completedWorkCycles + 1}` : "Break"}
+        </Text>
+        <Text variant="display-l" className="tabular-nums">
           {String(mm).padStart(2, "0")}:{String(ss).padStart(2, "0")}
         </Text>
-        <Text variant="caption" tone="subtle">
-          cycle {pomo.completedWorkCycles} · {config.workMinutes}/{config.shortBreakMinutes}/
-          {config.longBreakMinutes}
-        </Text>
       </div>
-
-      <div className="flex flex-wrap items-center gap-1.5">
+      <Text variant="body-s" tone="muted">
+        {externalActive
+          ? "A session is already running. Finish it first."
+          : `${config.workMinutes} minutes of work, ${config.shortBreakMinutes} minutes off, and a longer ${config.longBreakMinutes}-minute break now and then.`}
+      </Text>
+      <div className="flex w-full items-center gap-2">
         {idle ? (
           <Button
-            size="sm"
-            variant="primary"
+            size="lg"
+            className="flex-1"
             onClick={() => beginPhase(pomo)}
             disabled={start.isPending || externalActive}
-            leftIcon={<Play size={13} aria-hidden />}
           >
-            Start {phaseLabel(pomo.phase)}
-          </Button>
-        ) : running ? (
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={pause}
-            leftIcon={<Pause size={13} aria-hidden />}
-          >
-            Pause
+            <Play size={16} aria-hidden /> {pomo.phase === "work" ? "Start" : "Start break"}
           </Button>
         ) : (
-          <Button
-            size="sm"
-            variant="primary"
-            onClick={resume}
-            leftIcon={<Play size={13} aria-hidden />}
-          >
-            Resume
-          </Button>
+          <>
+            <Button
+              size="lg"
+              className="flex-1"
+              variant={running ? "secondary" : "primary"}
+              onClick={running ? pause : resume}
+            >
+              {running ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}
+              {running ? "Pause" : "Resume"}
+            </Button>
+            <Button size="lg" variant="ghost" onClick={skip}>
+              <SkipForward size={16} aria-hidden /> Skip
+            </Button>
+          </>
         )}
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={skip}
-          disabled={idle}
-          leftIcon={<SkipForward size={13} aria-hidden />}
-        >
-          Skip
-        </Button>
       </div>
-      <Text variant="caption" tone="subtle">
-        {externalActive
-          ? "A focus session is already running above — finish it before starting a Pomodoro."
-          : "Work phases record real Focus sessions. Breaks are local."}
-      </Text>
-    </Card>
+    </div>
   );
 }

@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import type { NotificationType, ReminderWindow } from "@myos/core/notification";
 import { useToaster } from "@/lib/framework";
 import { trpc } from "@/lib/trpc/client";
-import { useOptionalTimeline } from "@/lib/timeline";
 import { useOptionalAnalytics } from "@/lib/analytics";
 
 /**
@@ -17,7 +16,6 @@ export type NotificationFilter = "active" | "unread" | "queued" | "all";
 export function useNotification() {
   const utils = trpc.useUtils();
   const toaster = useToaster();
-  const timeline = useOptionalTimeline();
   const analytics = useOptionalAnalytics();
 
   const [filter, setFilter] = useState<NotificationFilter>("active");
@@ -42,32 +40,24 @@ export function useNotification() {
     onSuccess: (r) => {
       refresh();
       toaster.success(r.created > 0 ? `${r.created} new` : "Nothing new");
-      timeline.emit({
-        kind: "notification.generated",
-        source: "notification",
-        title: "Notifications generated",
-      });
       analytics.track({ kind: "notifications.generated", value: r.created });
     },
   });
   const dismissM = trpc.notification.dismiss.useMutation({
     onSuccess: () => {
       refresh();
-      timeline.emit({ kind: "notification.dismissed", source: "notification", title: "Dismissed" });
       analytics.track({ kind: "notifications.dismissed", value: 1 });
     },
   });
   const completeM = trpc.notification.complete.useMutation({
     onSuccess: () => {
       refresh();
-      timeline.emit({ kind: "notification.completed", source: "notification", title: "Completed" });
       analytics.track({ kind: "notifications.completed", value: 1 });
     },
   });
   const snoozeM = trpc.notification.snooze.useMutation({
     onSuccess: () => {
       refresh();
-      timeline.emit({ kind: "notification.snoozed", source: "notification", title: "Snoozed" });
       analytics.track({ kind: "notifications.snoozed", value: 1 });
     },
   });

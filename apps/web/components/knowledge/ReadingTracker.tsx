@@ -26,7 +26,7 @@ export function ReadingTracker({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-end gap-2">
+      <div className="flex max-w-xl items-end gap-2">
         <Input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -57,10 +57,10 @@ export function ReadingTracker({
         <EmptyState
           icon={BookOpen}
           title="No books yet"
-          description="Add a book to start tracking your reading."
+          description="Add the one you are reading and update the page as you go."
         />
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {books.map((b) => (
             <BookCard key={b.id} book={b} onFinish={onFinish} onAdvance={onAdvance} />
           ))}

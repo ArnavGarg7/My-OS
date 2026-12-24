@@ -34,7 +34,7 @@ const engine = createAutomationEngine(
   () => new Date(),
 );
 
-interface Prefs {
+export interface AutomationPrefs {
   preferredStartOfDay: string;
   preferredEndOfDay: string;
   timezone: string;
@@ -89,7 +89,7 @@ export async function disable(db: Database, id: string): Promise<AutomationRule>
   return (await repo.getById(db, id))!;
 }
 
-async function buildContext(db: Database, prefs: Prefs, now: Date) {
+async function buildContext(db: Database, prefs: AutomationPrefs, now: Date) {
   const [focusActive, planner] = await Promise.all([
     focusActiveSafe(db),
     plannerGeneratedSafe(db, prefs.timezone),
@@ -127,7 +127,7 @@ async function plannerGeneratedSafe(db: Database, tz: string): Promise<boolean> 
 export async function execute(
   db: Database,
   id: string,
-  prefs: Prefs,
+  prefs: AutomationPrefs,
   payload: Record<string, unknown> = {},
   now = new Date(),
 ): Promise<ExecutionRecord> {
@@ -138,7 +138,7 @@ export async function execute(
     origin: "manual",
   });
   const context = await buildContext(db, prefs, now);
-  const history = await repo.allHistory(db);
+  const history = (await repo.allHistory(db)).reverse(); // the scheduler reads oldest → newest
   const plan = planExecution({ rule, event, context, history });
 
   let record = startRecord(randomUUID(), rule.id, now);
@@ -165,7 +165,7 @@ export async function execute(
 export async function fire(
   db: Database,
   event: TriggerEvent,
-  prefs: Prefs,
+  prefs: AutomationPrefs,
   now = new Date(),
 ): Promise<ExecutionRecord[]> {
   const rules = await repo.list(db);
@@ -173,7 +173,7 @@ export async function fire(
     rules,
     event,
     await buildContext(db, prefs, now),
-    await repo.allHistory(db),
+    (await repo.allHistory(db)).reverse(),
   );
   const records: ExecutionRecord[] = [];
   for (const { rule } of plans) {
@@ -199,7 +199,11 @@ export async function fireForConnectorEvents(
     (r) => r.status === "enabled" && r.trigger.kind === "connector",
   );
   if (!hasConnectorRule || events.length === 0) return 0;
-  const prefs: Prefs = { preferredStartOfDay: "09:00", preferredEndOfDay: "18:00", timezone: tz };
+  const prefs: AutomationPrefs = {
+    preferredStartOfDay: "09:00",
+    preferredEndOfDay: "18:00",
+    timezone: tz,
+  };
   let fired = 0;
   for (const e of events) {
     const event = makeTrigger(randomUUID(), "connector", e.kind, now, e.payload, {
@@ -227,7 +231,7 @@ export async function validate(db: Database, draft: AutomationDraft) {
 export async function preview(
   db: Database,
   input: { id?: string; draft?: AutomationDraft; payload?: Record<string, unknown> },
-  prefs: Prefs,
+  prefs: AutomationPrefs,
   now = new Date(),
 ): Promise<AutomationPreview> {
   let rule: AutomationRule | null = null;
@@ -255,14 +259,19 @@ export async function summary(
   return buildSummary(rules, hist, now, tz);
 }
 
-/** Seed the built-in automations if none exist yet (idempotent). */
+/**
+ * Keep the stored built-ins in step with the shipped ones. Earlier versions seeded nine that nothing ever
+ * set off; those go, and a switch the person flipped on one that stays is left alone.
+ */
 export async function seedBuiltins(db: Database): Promise<number> {
-  const existing = await repo.list(db);
-  if (existing.some((r) => r.builtIn)) return 0;
+  const stored = (await repo.list(db)).filter((r) => r.builtIn);
+  for (const rule of stored) {
+    if (!BUILTIN_AUTOMATIONS.some((b) => b.name === rule.name)) await repo.remove(db, rule.id);
+  }
   let created = 0;
   for (const draft of BUILTIN_AUTOMATIONS) {
-    const rule = engine.enable(engine.createRule(draft));
-    await repo.insert(db, rule);
+    if (stored.some((r) => r.name === draft.name)) continue;
+    await repo.insert(db, engine.enable(engine.createRule(draft)));
     created += 1;
   }
   return created;

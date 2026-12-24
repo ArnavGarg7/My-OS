@@ -11,7 +11,7 @@ import {
 
 describe("timeline constants", () => {
   it("declares all 16 sources including orchestration/knowledge/life/ai", () => {
-    expect(TIMELINE_SOURCES).toHaveLength(18);
+    expect(TIMELINE_SOURCES).toHaveLength(19);
     expect(TIMELINE_SOURCES).toContain("today");
     expect(TIMELINE_SOURCES).toContain("orchestration");
     expect(TIMELINE_SOURCES).toContain("knowledge");
@@ -19,6 +19,7 @@ describe("timeline constants", () => {
     expect(TIMELINE_SOURCES).toContain("resource");
     expect(TIMELINE_SOURCES).toContain("dashboard");
     expect(TIMELINE_SOURCES).toContain("ai");
+    expect(TIMELINE_SOURCES).toContain("focus");
   });
 
   it("orders importance bands ascending", () => {

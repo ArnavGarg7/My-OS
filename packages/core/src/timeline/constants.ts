@@ -25,6 +25,7 @@ export const TIMELINE_SOURCES = [
   "resource",
   "dashboard",
   "ai",
+  "focus",
 ] as const;
 export type TimelineSource = (typeof TIMELINE_SOURCES)[number];
 

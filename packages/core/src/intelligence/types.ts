@@ -75,6 +75,12 @@ export interface IntelligenceInput {
   reviewsDue: Record<ReviewPeriod, number | null>;
 }
 
+/** The person's own 1–10 rating per area, taken on a date. */
+export interface LifeCheckIn {
+  date: string;
+  ratings: Partial<Record<LifeArea, number>>;
+}
+
 /** A structural echo of the Analytics ScoreBoard — intelligence never imports analytics. */
 export interface ScoreBoardLike {
   productivity: number;

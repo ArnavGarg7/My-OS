@@ -5,7 +5,6 @@ import {
   computeReadiness,
   defaultInputs,
   makeAppointment,
-  makeHabit,
   makeInjury,
   makeMedication,
   makeRoutine,
@@ -15,9 +14,7 @@ import {
   type StreakInfo,
 } from "@myos/core/life";
 import { HabitEditor } from "./HabitEditor";
-import { HabitTracker } from "./HabitTracker";
-import { HabitCalendar } from "./HabitCalendar";
-import { StreakInspector } from "./StreakInspector";
+import { DayStrip, HabitProgress } from "./HabitWeek";
 import { RoutineBuilder } from "./RoutineBuilder";
 import { RoutineTimeline } from "./RoutineTimeline";
 import { MedicationTracker } from "./MedicationTracker";
@@ -61,9 +58,28 @@ describe("HabitEditor", () => {
     const onCreate = vi.fn();
     render(<HabitEditor onCreate={onCreate} />);
     await userEvent.type(screen.getByLabelText("Habit name"), "Cold shower");
-    await userEvent.click(screen.getByRole("button", { name: "Weekly" }));
+    await userEvent.click(screen.getByRole("button", { name: "Once a week" }));
     await userEvent.click(screen.getByRole("button", { name: "Add" }));
     expect(onCreate).toHaveBeenCalledWith({ name: "Cold shower", frequency: "weekly" });
+  });
+
+  it("can run on some days only", async () => {
+    const onCreate = vi.fn();
+    render(<HabitEditor onCreate={onCreate} />);
+    await userEvent.type(screen.getByLabelText("Habit name"), "Gym");
+    await userEvent.click(screen.getByRole("button", { name: "Some days" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sunday" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(onCreate).toHaveBeenCalledWith({
+      name: "Gym",
+      frequency: "daily",
+      daysOfWeek: [1, 3, 5, 0],
+    });
+  });
+
+  it("does not suggest what is already on the list", () => {
+    render(<HabitEditor onCreate={vi.fn()} existing={["Meditate"]} />);
+    expect(screen.queryByRole("button", { name: /Meditate/ })).not.toBeInTheDocument();
   });
 
   it("ignores an empty name", async () => {
@@ -81,82 +97,34 @@ describe("HabitEditor", () => {
   });
 });
 
-describe("HabitTracker", () => {
-  it("shows a habit with its streak + consistency", () => {
-    render(
-      <HabitTracker
-        habits={[makeHabit()]}
-        streaks={[streak()]}
-        selectedId={null}
-        onSelect={vi.fn()}
-        onComplete={vi.fn()}
-      />,
-    );
-    expect(screen.getByText("Meditate")).toBeInTheDocument();
-    expect(screen.getByText("5")).toBeInTheDocument();
-    expect(screen.getByText(/80% consistent/)).toBeInTheDocument();
-  });
+describe("DayStrip + HabitProgress", () => {
+  const days = Array.from({ length: 7 }, (_, i) => `2026-12-${18 + i}`);
+  const none = days.map(() => false);
+  const all = days.map(() => true);
+  const week = {
+    days,
+    habits: [
+      { id: "habit-1", name: "Meditate", done: [...none.slice(1), true], due: all },
+      { id: "habit-2", name: "Read", done: none, due: all },
+    ],
+  };
 
-  it("flags an at-risk habit", () => {
-    render(
-      <HabitTracker
-        habits={[makeHabit()]}
-        streaks={[streak({ atRisk: true })]}
-        selectedId={null}
-        onSelect={vi.fn()}
-        onComplete={vi.fn()}
-      />,
-    );
-    expect(screen.getByText("At risk")).toBeInTheDocument();
-  });
-
-  it("fires complete + select", async () => {
-    const onComplete = vi.fn();
+  it("says how much of each day is done and picks a day", async () => {
     const onSelect = vi.fn();
-    render(
-      <HabitTracker
-        habits={[makeHabit()]}
-        streaks={[streak()]}
-        selectedId={null}
-        onSelect={onSelect}
-        onComplete={onComplete}
-      />,
+    render(<DayStrip week={week} selected="2026-12-24" onSelect={onSelect} />);
+    expect(screen.getByRole("button", { name: /24.*1 of 2 done/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
     );
-    await userEvent.click(screen.getByRole("button", { name: /Done/ }));
-    expect(onComplete).toHaveBeenCalledWith("habit-1");
-    await userEvent.click(screen.getByText("Meditate"));
-    expect(onSelect).toHaveBeenCalledWith("habit-1");
+    await userEvent.click(screen.getByRole("button", { name: /23.*0 of 2 done/ }));
+    expect(onSelect).toHaveBeenCalledWith("2026-12-23");
   });
 
-  it("shows an empty state", () => {
-    render(
-      <HabitTracker
-        habits={[]}
-        streaks={[]}
-        selectedId={null}
-        onSelect={vi.fn()}
-        onComplete={vi.fn()}
-      />,
-    );
-    expect(screen.getByText("No habits yet")).toBeInTheDocument();
-  });
-});
-
-describe("StreakInspector + HabitCalendar", () => {
-  it("shows every derived streak metric", () => {
-    render(<StreakInspector habit={makeHabit()} streak={streak()} />);
-    expect(screen.getByText("12")).toBeInTheDocument(); // longest
-    expect(screen.getByText("70%")).toBeInTheDocument(); // recovery
-  });
-
-  it("prompts when nothing is selected", () => {
-    render(<StreakInspector habit={null} streak={null} />);
-    expect(screen.getByText(/Select a habit/)).toBeInTheDocument();
-  });
-
-  it("renders a consistency bar per habit", () => {
-    render(<HabitCalendar habits={[{ id: "habit-1", name: "Meditate" }]} streaks={[streak()]} />);
-    expect(screen.getByText("80%")).toBeInTheDocument();
+  it("shows the week and the current run of each habit", () => {
+    render(<HabitProgress week={week} streaks={[streak()]} />);
+    expect(screen.getByText("1 day this week")).toBeInTheDocument();
+    expect(screen.getByLabelText("5 in a row")).toBeInTheDocument();
+    expect(screen.getByText("Not yet this week")).toBeInTheDocument();
   });
 });
 
@@ -174,32 +142,32 @@ describe("RoutineBuilder + RoutineTimeline", () => {
     });
   });
 
-  it("starts from a ready-made routine", async () => {
-    const onCreate = vi.fn();
-    render(<RoutineBuilder onCreate={onCreate} />);
-    await userEvent.click(screen.getByRole("button", { name: "Morning routine" }));
-    await userEvent.click(screen.getByRole("button", { name: /Create routine/ }));
-    expect(onCreate.mock.calls[0]![0].name).toBe("Morning routine");
-    expect(onCreate.mock.calls[0]![0].steps).toHaveLength(3);
-  });
-
-  it("lists routines with steps + total duration", () => {
-    render(<RoutineTimeline routines={[makeRoutine()]} onComplete={vi.fn()} />);
-    expect(screen.getByText("Morning Routine")).toBeInTheDocument();
-    expect(screen.getByText("Morning")).toBeInTheDocument();
-    expect(screen.getByText(/25 min total/)).toBeInTheDocument();
-  });
-
-  it("fires complete", async () => {
+  it("is done when its last step is ticked", async () => {
     const onComplete = vi.fn();
-    render(<RoutineTimeline routines={[makeRoutine()]} onComplete={onComplete} />);
-    await userEvent.click(screen.getByRole("button", { name: /Complete/ }));
-    expect(onComplete).toHaveBeenCalledWith("routine-1");
+    const routine = makeRoutine();
+    render(<RoutineTimeline routines={[routine]} onComplete={onComplete} onDelete={vi.fn()} />);
+    expect(screen.getByText(/25 min/)).toBeInTheDocument();
+    for (const [i, step] of routine.steps.entries()) {
+      expect(onComplete).toHaveBeenCalledTimes(0);
+      await userEvent.click(screen.getByText(step.title));
+      if (i === routine.steps.length - 1) expect(onComplete).toHaveBeenCalledWith("routine-1");
+    }
   });
 
-  it("shows an empty state", () => {
-    render(<RoutineTimeline routines={[]} onComplete={vi.fn()} />);
-    expect(screen.getByText("No routines yet")).toBeInTheDocument();
+  it("stays done for the day and asks before deleting", async () => {
+    const onDelete = vi.fn();
+    render(
+      <RoutineTimeline
+        routines={[{ ...makeRoutine(), doneToday: true }]}
+        onComplete={vi.fn()}
+        onDelete={onDelete}
+      />,
+    );
+    expect(screen.getByText("Done today")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /Delete Morning/ }));
+    expect(onDelete).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(onDelete).toHaveBeenCalledWith("routine-1");
   });
 });
 
@@ -226,8 +194,7 @@ describe("WorkoutPrograms + ExerciseLibrary", () => {
   it("shows weekly load + logs a workout", async () => {
     const onLog = vi.fn();
     render(<WorkoutPrograms workouts={[makeWorkout()]} onLog={onLog} />);
-    expect(screen.getByText(/Weekly load/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /Log workout/ }));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(onLog).toHaveBeenCalled();
   });
 

@@ -11,6 +11,7 @@ import {
 import { useToaster } from "@/lib/framework";
 import { useShellStore } from "@/lib/shell/store";
 import { trpc } from "@/lib/trpc/client";
+import { formatMinutes } from "./format";
 import { useOptionalTimeline } from "@/lib/timeline";
 import { useOptionalAnalytics } from "@/lib/analytics";
 
@@ -35,7 +36,7 @@ export function useFocus() {
   const recommendationsQuery = trpc.focus.recommendations.useQuery(undefined, {
     refetchInterval: 60_000,
   });
-  const historyQuery = trpc.focus.history.useQuery({ limit: 20 });
+  const historyQuery = trpc.focus.history.useQuery({ limit: 100 });
   const summaryQuery = trpc.focus.summary.useQuery(undefined, { refetchInterval: 60_000 });
 
   const active = activeQuery.data ?? null;
@@ -65,13 +66,11 @@ export function useFocus() {
     onSuccess: () => {
       refresh();
       toaster.success("Focus session started");
-      timeline.emit({ kind: "focus.started", source: "focus", title: "Focus started" });
     },
   });
   const pauseM = trpc.focus.pause.useMutation({
     onSuccess: () => {
       refresh();
-      timeline.emit({ kind: "focus.paused", source: "focus", title: "Focus paused" });
     },
   });
   const resumeM = trpc.focus.resume.useMutation({ onSuccess: refresh });
@@ -79,8 +78,17 @@ export function useFocus() {
     onSuccess: (s) => {
       refresh();
       toaster.success("Session complete 🎯");
-      timeline.emit({ kind: "focus.completed", source: "focus", title: "Focus completed" });
       const mins = timer ? Math.round(timer.focusMs / 60_000) : s.plannedMinutes;
+      // A session stopped straight away is not part of the day's story.
+      if (mins > 0) {
+        timeline.emit({
+          kind: "focus.completed",
+          source: "focus",
+          title: `Focused for ${formatMinutes(mins)}`,
+          // The focus score in Analytics is added up from this.
+          meta: { focusMinutes: mins },
+        });
+      }
       analytics.track({ kind: "focus.minutes", value: mins });
       if (s.type === "deep_work" || s.type === "focus") {
         analytics.track({ kind: "deep_work.minutes", value: mins });
@@ -92,13 +100,11 @@ export function useFocus() {
   const breakM = trpc.focus.break.useMutation({
     onSuccess: () => {
       refresh();
-      timeline.emit({ kind: "focus.break", source: "focus", title: "Break taken" });
     },
   });
   const interruptM = trpc.focus.addInterruption.useMutation({
     onSuccess: () => {
       refresh();
-      timeline.emit({ kind: "focus.interruption", source: "focus", title: "Interruption" });
       analytics.track({ kind: "focus.interruptions", value: 1 });
     },
   });

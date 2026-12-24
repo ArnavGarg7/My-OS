@@ -1,72 +1,45 @@
 "use client";
 
-import { Play, Power, Trash2 } from "lucide-react";
-import { Badge, Button, Text } from "@myos/ui";
-import type { AutomationRule } from "@myos/core/automation";
-import { ruleTitle, STATUS_BADGE, STATUS_LABEL, TRIGGER_ICON } from "./automation-icons";
+import { Trash2 } from "lucide-react";
+import { IconButton, Switch, Text } from "@myos/ui";
+import { describeRule, type AutomationRule } from "@myos/core/automation";
+import { TRIGGER_ICON } from "./automation-icons";
 
-/**
- * AutomationCard (Sprint 3.4). Editorial list item — trigger, name, action count,
- * status, priority, with enable/disable, execute and (custom-only) delete actions.
- */
+/** One rule: what it does in a sentence, and a switch. Rules the person made can also be deleted. */
 export function AutomationCard({
   rule,
-  selected,
-  onSelect,
   onToggle,
-  onExecute,
   onDelete,
 }: {
   rule: AutomationRule;
-  selected: boolean;
-  onSelect: () => void;
   onToggle: () => void;
-  onExecute: () => void;
   onDelete: () => void;
 }) {
   const Icon = TRIGGER_ICON[rule.trigger.kind];
-  const enabled = rule.status === "enabled";
+  const on = rule.status === "enabled";
+  const sentence = describeRule(rule);
+  const title = rule.name || sentence;
   return (
-    <article
-      className={`border-border flex flex-col gap-2 rounded-lg border p-3 ${
-        selected ? "ring-accent ring-1" : ""
-      }`}
-    >
-      <button type="button" onClick={onSelect} className="flex items-start gap-2 text-left">
-        <Icon size={16} aria-hidden className="text-fg-subtle mt-0.5 shrink-0" />
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Text variant="body-m" className="font-medium">
-              {ruleTitle(rule)}
-            </Text>
-            <Badge size="sm" variant={STATUS_BADGE[rule.status]}>
-              {STATUS_LABEL[rule.status]}
-            </Badge>
-            {rule.builtIn ? (
-              <Badge size="sm" variant="info">
-                Built-in
-              </Badge>
-            ) : null}
-          </div>
-          <Text variant="caption" tone="subtle">
-            {rule.description ||
-              `Does ${rule.actions.length} thing${rule.actions.length === 1 ? "" : "s"}`}
+    <li className="flex min-h-16 items-center gap-3 py-3">
+      <span className="bg-elevated text-fg-muted flex size-9 shrink-0 items-center justify-center rounded-full">
+        <Icon size={16} aria-hidden />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <Text variant="body-m" tone={on ? "default" : "muted"}>
+          {title}
+        </Text>
+        {rule.description || sentence !== title ? (
+          <Text variant="body-s" tone="subtle">
+            {rule.description || sentence}
           </Text>
-        </div>
-      </button>
-      <div className="flex flex-wrap items-center gap-1.5 pl-6">
-        <Button size="sm" variant="secondary" onClick={onExecute}>
-          <Play size={12} aria-hidden /> Run
-        </Button>
-        <Button size="sm" variant="ghost" onClick={onToggle}>
-          <Power size={12} aria-hidden /> {enabled ? "Disable" : "Enable"}
-        </Button>
-        {!rule.builtIn ? (
-          <Button size="sm" variant="ghost" onClick={onDelete}>
-            <Trash2 size={12} aria-hidden /> Delete
-          </Button>
         ) : null}
-      </div>
-    </article>
+      </span>
+      {rule.builtIn ? null : (
+        <IconButton variant="ghost" aria-label={`Delete ${title}`} onClick={onDelete}>
+          <Trash2 size={15} aria-hidden />
+        </IconButton>
+      )}
+      <Switch checked={on} onCheckedChange={onToggle} aria-label={title} />
+    </li>
   );
 }

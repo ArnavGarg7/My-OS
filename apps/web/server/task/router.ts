@@ -11,6 +11,7 @@ import {
   updateTaskSchema,
 } from "@myos/core/task";
 import { protectedProcedure, router } from "../trpc";
+import { emit } from "../automation/clock";
 import * as service from "./service";
 
 /**
@@ -34,9 +35,11 @@ export const taskRouter = router({
     .input(updateTaskSchema)
     .mutation(({ ctx, input }) => service.update(ctx.db, input)),
 
-  complete: protectedProcedure
-    .input(taskActionSchema)
-    .mutation(({ ctx, input }) => service.complete(ctx.db, input.id)),
+  complete: protectedProcedure.input(taskActionSchema).mutation(async ({ ctx, input }) => {
+    const task = await service.complete(ctx.db, input.id);
+    emit(ctx.db, ctx.identity.preferences, "task", "task.completed");
+    return task;
+  }),
 
   archive: protectedProcedure
     .input(taskActionSchema)

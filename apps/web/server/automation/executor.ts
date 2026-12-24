@@ -49,8 +49,31 @@ async function run(action: Action, ctx: DispatchContext): Promise<string | undef
   switch (action.kind) {
     case "generate_notification":
     case "create_reminder": {
-      const r = await notificationService.generate(db, tz);
-      return `notifications: +${r.created}`;
+      const title = (action.params.title as string) || "Reminder";
+      const minute = new Date().toISOString().slice(0, 16);
+      await notificationService.ingest(
+        db,
+        [
+          {
+            type: "reminder",
+            priority: "medium",
+            title,
+            reason:
+              typeof payload.eventTitle === "string"
+                ? `From your automation, for “${payload.eventTitle}”.`
+                : "From your automation.",
+            source: "automation",
+            trigger: "automation.rule",
+            condition: title,
+            // One per run: yesterday's unread reminder must not swallow today's.
+            dedupeKey: `automation:${title}:${minute}`.toLowerCase(),
+            sourceHref: "/automation",
+            ttlMinutes: 720,
+          },
+        ],
+        tz,
+      );
+      return `reminded: ${title}`;
     }
     case "start_focus": {
       const type = (action.params.type as string) ?? "focus";
@@ -59,13 +82,13 @@ async function run(action: Action, ctx: DispatchContext): Promise<string | undef
     }
     case "pause_focus": {
       const active = await focusService.active(db);
-      if (!active) return "no active focus session";
+      if (active?.status !== "running") return "no active focus session";
       await focusService.pause(db, tz, active.id);
       return "focus paused";
     }
     case "resume_focus": {
       const active = await focusService.active(db);
-      if (!active) return "no session to resume";
+      if (active?.status !== "paused") return "no session to resume";
       await focusService.resume(db, tz, active.id);
       return "focus resumed";
     }

@@ -78,7 +78,16 @@ export function useCalendar() {
     onSuccess: (r) => {
       refresh();
       utils.calendar.providers.invalidate();
-      toaster.success(`Synced ${r.provider}`, `${r.imported} new, ${r.updated} updated`);
+      utils.connectors.calendarActivity.invalidate();
+      if (r.status === "error") {
+        toaster.error("Couldn't sync", r.error);
+        return;
+      }
+      const changes = [
+        r.imported > 0 ? `${r.imported} added` : "",
+        r.deleted > 0 ? `${r.deleted} removed` : "",
+      ].filter(Boolean);
+      toaster.success("Calendar synced", changes.join(", ") || "Nothing new.");
     },
     onError: (e) => toaster.error("Sync failed", e.message),
   });

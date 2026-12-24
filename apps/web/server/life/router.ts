@@ -80,7 +80,9 @@ export const lifeRouter = router({
     .query(({ ctx, input }) => summaryService.checklist(ctx.db, tzOf(ctx), input?.date)),
 
   // Routines
-  listRoutines: protectedProcedure.query(({ ctx }) => service.listRoutines(ctx.db)),
+  listRoutines: protectedProcedure.query(({ ctx }) =>
+    service.listRoutines(ctx.db, todayInTimeZone(tzOf(ctx))),
+  ),
   createRoutine: protectedProcedure
     .input(routineInputSchema)
     .mutation(({ ctx, input }) =>
@@ -89,8 +91,16 @@ export const lifeRouter = router({
   completeRoutine: protectedProcedure
     .input(completeRoutineSchema)
     .mutation(({ ctx, input }) =>
-      service.completeRoutine(ctx.db, input.id, input.completedSteps, input.date),
+      service.completeRoutine(
+        ctx.db,
+        input.id,
+        input.completedSteps,
+        input.date ?? todayInTimeZone(tzOf(ctx)),
+      ),
     ),
+  deleteRoutine: protectedProcedure
+    .input(z.object({ id: z.string().uuid() }))
+    .mutation(({ ctx, input }) => service.deleteRoutine(ctx.db, input.id)),
   routineBlocks: protectedProcedure.query(({ ctx }) => routineBlocks(ctx.db)),
 
   // Medications / Supplements
@@ -178,6 +188,7 @@ export const lifeRouter = router({
   readiness: protectedProcedure.query(async ({ ctx }) =>
     (await measuredReadiness(ctx.db)).length > 0 ? summaryService.readiness(ctx.db) : null,
   ),
+  habitWeek: protectedProcedure.query(({ ctx }) => summaryService.habitWeek(ctx.db, tzOf(ctx))),
   habitStreaks: protectedProcedure.query(({ ctx }) =>
     summaryService.habitStreaks(ctx.db, tzOf(ctx)),
   ),

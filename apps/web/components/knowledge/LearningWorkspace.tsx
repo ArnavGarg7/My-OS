@@ -26,7 +26,7 @@ export function LearningWorkspace({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-end gap-2">
+      <div className="flex max-w-xl items-end gap-2">
         <Input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -57,10 +57,10 @@ export function LearningWorkspace({
         <EmptyState
           icon={GraduationCap}
           title="No courses yet"
-          description="Add a course to track your learning."
+          description="Add one you are taking and tick off its modules."
         />
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {courses.map((c) => (
             <CourseCard key={c.id} course={c} onComplete={onComplete} onAdvance={onAdvance} />
           ))}

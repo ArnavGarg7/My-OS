@@ -57,7 +57,7 @@ export function InjuryLog({
         <EmptyState
           icon={Bandage}
           title="No injuries logged"
-          description="Track injuries to inform readiness + recovery."
+          description="Note one and training advice takes it into account."
         />
       ) : (
         <ul className="flex flex-col gap-1.5">

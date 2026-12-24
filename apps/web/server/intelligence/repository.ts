@@ -4,6 +4,7 @@ import type { Database } from "@myos/db";
 import {
   dashboardPreferences,
   executiveReports,
+  lifeCheckIns,
   reviewSnapshots,
   savedCollections,
 } from "@myos/db/schema";
@@ -11,6 +12,7 @@ import type {
   Collection,
   DashboardPreferences,
   GeneratedReport,
+  LifeCheckIn,
   ReviewSnapshot,
 } from "@myos/core/intelligence";
 import * as m from "./mapper";
@@ -128,4 +130,21 @@ export async function insertReport(
     })
     .returning();
   return m.reportRowTo(row!);
+}
+
+/* ── Life check-ins ─────────────────────────────────────────────────────── */
+
+export async function listCheckIns(db: Database, limit = 12): Promise<LifeCheckIn[]> {
+  const rows = await db.select().from(lifeCheckIns).orderBy(desc(lifeCheckIns.date)).limit(limit);
+  return rows.map((r) => ({ date: r.date, ratings: r.ratings }));
+}
+
+/** Rating again on the same day replaces that day's answer. */
+export async function saveCheckIn(db: Database, checkIn: LifeCheckIn): Promise<LifeCheckIn> {
+  const ratings = checkIn.ratings as Record<string, number>;
+  await db
+    .insert(lifeCheckIns)
+    .values({ date: checkIn.date, ratings })
+    .onConflictDoUpdate({ target: lifeCheckIns.date, set: { ratings } });
+  return checkIn;
 }

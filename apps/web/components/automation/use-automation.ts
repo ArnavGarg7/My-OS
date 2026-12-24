@@ -38,7 +38,7 @@ export function useAutomation() {
   const createM = trpc.automation.create.useMutation({
     onSuccess: () => {
       refresh();
-      toaster.success("Automation created");
+      toaster.success("Rule added", "It is on from now.");
       timeline.emit({
         kind: "automation.created",
         source: "automation",

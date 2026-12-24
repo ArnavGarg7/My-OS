@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DASHBOARD_WIDGETS, REPORT_FORMATS, REVIEW_PERIODS } from "./constants";
+import { DASHBOARD_WIDGETS, LIFE_AREAS, REPORT_FORMATS, REVIEW_PERIODS } from "./constants";
 
 /**
  * Intelligence zod schemas (Sprint 4.4). Validate the tRPC surface. The only inputs are
@@ -25,6 +25,14 @@ export const updateCollectionSchema = collectionInputSchema.partial().extend({ i
 export const collectionRefSchema = z.object({
   id,
   ref: z.object({ module: z.string().max(40), id: z.string().max(64) }),
+});
+
+const rating = z.number().int().min(1).max(10);
+/** Every area is optional: a person may only want to rate some of them. */
+export const lifeCheckInSchema = z.object({
+  ratings: z
+    .record(z.enum(LIFE_AREAS), rating)
+    .refine((r) => Object.keys(r).length > 0, "Rate at least one area."),
 });
 
 export const generateReviewSchema = z.object({

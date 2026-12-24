@@ -28,13 +28,13 @@ export function MedicationTracker({
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Medication…"
+          placeholder="Medicine…"
           aria-label="Medication name"
         />
         <Input
           value={dosage}
           onChange={(e) => setDosage(e.target.value)}
-          placeholder="Dosage"
+          placeholder="Dose"
           aria-label="Dosage"
           className="w-28"
         />
@@ -54,8 +54,8 @@ export function MedicationTracker({
       {medications.length === 0 ? (
         <EmptyState
           icon={MedicationIcon}
-          title="No medications"
-          description="Track your medications + doses."
+          title="No medicines"
+          description="Add what you take, then tap when you have taken it."
         />
       ) : (
         <ul className="flex flex-col gap-1.5">

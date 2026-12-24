@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { Minus, Play, Plus } from "lucide-react";
 import {
   Button,
+  IconButton,
   Select,
   SelectContent,
   SelectItem,
@@ -57,57 +59,43 @@ export function StartPanel({
   const [taskId, setTaskId] = useState<string>(NO_TASK);
 
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-6 py-10 text-center">
-      <div className="flex flex-col gap-1">
-        <Text variant="heading-m">Ready to focus?</Text>
-        <Text variant="body-s" tone="subtle">
-          {tasks.length > 0
-            ? "Anchor a task if you like, pick a mode and length, then start deep work."
-            : "Pick a mode and length, then start deep work."}
-        </Text>
+    <div className="mx-auto flex w-full max-w-md flex-col items-center gap-6 text-center">
+      <div className="flex items-center gap-4">
+        <IconButton
+          variant="secondary"
+          aria-label="5 minutes less"
+          disabled={minutes <= 5}
+          onClick={() => setMinutes(Math.max(5, minutes - 5))}
+          className="size-11 rounded-full"
+        >
+          <Minus size={18} aria-hidden />
+        </IconButton>
+        <span className="flex w-36 flex-col" aria-live="polite">
+          <Text variant="display-l" className="tabular-nums">
+            {minutes}
+          </Text>
+          <Text variant="body-s" tone="muted">
+            minutes
+          </Text>
+        </span>
+        <IconButton
+          variant="secondary"
+          aria-label="5 minutes more"
+          disabled={minutes >= 180}
+          onClick={() => setMinutes(Math.min(180, minutes + 5))}
+          className="size-11 rounded-full"
+        >
+          <Plus size={18} aria-hidden />
+        </IconButton>
       </div>
-
-      {/* What are you working on? (optional — anchors the session to real work) */}
-      {tasks.length > 0 ? (
-        <div className="w-full">
-          <Select value={taskId} onValueChange={setTaskId}>
-            <SelectTrigger aria-label="Focus on a task" className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={NO_TASK}>Just focus — no task</SelectItem>
-              {tasks.map((t) => (
-                <SelectItem key={t.id} value={t.id}>
-                  {t.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      ) : null}
 
       <div className="flex flex-wrap justify-center gap-2">
-        {STARTABLE.map((t) => {
-          const Icon = SESSION_TYPE_ICON[t];
-          return (
-            <Button
-              key={t}
-              size="sm"
-              variant={type === t ? "primary" : "secondary"}
-              onClick={() => setType(t)}
-            >
-              <Icon size={13} aria-hidden /> {SESSION_TYPE_LABEL[t]}
-            </Button>
-          );
-        })}
-      </div>
-
-      <div className="flex items-center gap-2">
         {durations.map((d) => (
           <Button
             key={d}
             size="sm"
             variant={minutes === d ? "subtle" : "ghost"}
+            aria-pressed={minutes === d}
             onClick={() => setMinutes(d)}
           >
             {d}m
@@ -115,13 +103,52 @@ export function StartPanel({
         ))}
       </div>
 
+      {tasks.length > 0 ? (
+        <Select value={taskId} onValueChange={setTaskId}>
+          <SelectTrigger aria-label="Focus on a task" className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NO_TASK}>No particular task</SelectItem>
+            {tasks.map((t) => (
+              <SelectItem key={t.id} value={t.id}>
+                {t.title}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : null}
+
       <Button
         size="lg"
+        className="w-full"
         onClick={() => onStart({ type, minutes, ...(taskId !== NO_TASK ? { taskId } : {}) })}
         disabled={pending}
       >
-        Start {SESSION_TYPE_LABEL[type]}
+        <Play size={16} aria-hidden /> Start
       </Button>
+
+      <details className="w-full">
+        <summary className="text-fg-muted hover:text-fg text-body-s cursor-pointer">
+          Type: {SESSION_TYPE_LABEL[type]}
+        </summary>
+        <div className="flex flex-wrap justify-center gap-2 pt-3">
+          {STARTABLE.map((t) => {
+            const Icon = SESSION_TYPE_ICON[t];
+            return (
+              <Button
+                key={t}
+                size="sm"
+                variant={type === t ? "secondary" : "ghost"}
+                aria-pressed={type === t}
+                onClick={() => setType(t)}
+              >
+                <Icon size={13} aria-hidden /> {SESSION_TYPE_LABEL[t]}
+              </Button>
+            );
+          })}
+        </div>
+      </details>
     </div>
   );
 }

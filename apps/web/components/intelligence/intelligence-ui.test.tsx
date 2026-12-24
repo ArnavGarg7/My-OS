@@ -1,10 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
   buildDashboard,
   executiveSummary,
-  lifeAreas,
   milestones,
   priorityMatrix,
   scorecards,
@@ -21,7 +20,7 @@ import {
 } from "@myos/core/intelligence";
 import { ExecutiveSummary } from "./ExecutiveSummary";
 import { AttentionPanel } from "./AttentionPanel";
-import { LifeAreas } from "./LifeAreas";
+import { LifeOverview } from "./LifeOverview";
 import { Scorecards } from "./Scorecards";
 import { Trends } from "./Trends";
 import { PriorityMatrix } from "./PriorityMatrix";
@@ -74,11 +73,33 @@ describe("AttentionPanel — explainable", () => {
   });
 });
 
-describe("LifeAreas + Scorecards + Trends", () => {
-  it("renders all eight areas", () => {
-    render(<LifeAreas areas={lifeAreas(makeInput())} />);
-    expect(screen.getByText("Health")).toBeInTheDocument();
-    expect(screen.getByText("Personal Growth")).toBeInTheDocument();
+describe("LifeOverview + Scorecards + Trends", () => {
+  it("asks for ratings first, and saves only the areas that were rated", async () => {
+    const onSave = vi.fn(async () => undefined);
+    render(<LifeOverview checkIns={[]} onSave={onSave} pending={false} />);
+    const health = screen.getByRole("group", { name: "Health" });
+    await userEvent.click(within(health).getByRole("button", { name: "7 out of 10" }));
+    await userEvent.click(screen.getByRole("button", { name: "Save 1 of 8" }));
+    expect(onSave).toHaveBeenCalledWith({ health: 7 });
+  });
+
+  it("points at the lowest areas and shows what moved", () => {
+    render(
+      <LifeOverview
+        checkIns={[
+          { date: "2026-12-24", ratings: { health: 3, finance: 6, career: 8 } },
+          { date: "2026-11-24", ratings: { health: 2, finance: 6, career: 9 } },
+        ]}
+        onSave={vi.fn()}
+        pending={false}
+      />,
+    );
+    expect(screen.getByRole("link", { name: "Log how you slept" })).toHaveAttribute(
+      "href",
+      "/health",
+    );
+    expect(screen.getByText("+1")).toBeInTheDocument();
+    expect(screen.getByText("-1")).toBeInTheDocument();
   });
 
   it("renders six scorecards", () => {

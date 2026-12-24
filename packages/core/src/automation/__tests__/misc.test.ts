@@ -108,8 +108,8 @@ describe("parser", () => {
 });
 
 describe("built-in automations", () => {
-  it("ships 9 valid built-in rules", () => {
-    expect(BUILTIN_AUTOMATIONS).toHaveLength(9);
+  it("ships only rules that something really sets off", () => {
+    expect(BUILTIN_AUTOMATIONS).toHaveLength(2);
     for (const b of BUILTIN_AUTOMATIONS) {
       expect(b.builtIn).toBe(true);
       expect(validateAutomation(b).valid).toBe(true);
@@ -117,7 +117,6 @@ describe("built-in automations", () => {
   });
   it("built-ins call existing services (no business logic)", () => {
     const kinds = BUILTIN_AUTOMATIONS.flatMap((b) => b.actions.map((a) => a.kind));
-    expect(kinds).toContain("generate_notification");
     expect(kinds).toContain("pause_focus");
     expect(kinds).toContain("resume_focus");
   });

@@ -28,15 +28,23 @@ export function FlashcardDeck({
   const [deckTitle, setDeckTitle] = useState("");
   const [front, setFront] = useState("");
   const [back, setBack] = useState("");
-  const [deckId, setDeckId] = useState<string | null>(decks[0]?.id ?? null);
+  const [opened, setDeckId] = useState<string | null>(null);
+  // The first deck is open until another is picked, also when it was only just made.
+  const deckId = opened ?? decks[0]?.id ?? null;
 
   return (
     <div className="flex flex-col gap-3">
+      {decks.length === 0 ? (
+        <Text variant="body-m" tone="muted" className="block">
+          Make a deck for a subject, add a question and its answer on each card, and the app brings
+          them back just before you&rsquo;d forget.
+        </Text>
+      ) : null}
       <div className="flex items-end gap-2">
         <Input
           value={deckTitle}
           onChange={(e) => setDeckTitle(e.target.value)}
-          placeholder="New deck…"
+          placeholder="New deck, like DSA or German…"
           aria-label="Deck title"
         />
         <Button
@@ -74,13 +82,13 @@ export function FlashcardDeck({
                 <Input
                   value={front}
                   onChange={(e) => setFront(e.target.value)}
-                  placeholder="Front"
+                  placeholder="Question"
                   aria-label="Card front"
                 />
                 <Input
                   value={back}
                   onChange={(e) => setBack(e.target.value)}
-                  placeholder="Back"
+                  placeholder="Answer"
                   aria-label="Card back"
                 />
                 <Button
