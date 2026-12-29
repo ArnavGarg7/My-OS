@@ -1,274 +1,50 @@
-<div align="center">
+<img src="hero.svg" width="100%" alt="Arnav Garg, AI and full stack developer at UPES Dehradun. Builds AI that cites its sources, puts it live and keeps it running, and fixes bugs in open-source code.">
 
-![My OS Hero](apps/web/public/readme-hero.jpg)
+**This profile cites its sources.** I build AI that has to prove its answers, so I hold this page to the same rule. Every numbered claim links to something you can open.
 
-# My OS
+[Portfolio](https://arnavgarg07.vercel.app) &nbsp;/&nbsp; [Resume](https://arnavgarg07.vercel.app/Curriculum%20Vitae.pdf) &nbsp;/&nbsp; [LinkedIn](https://www.linkedin.com/in/arnavgarg7115/) &nbsp;/&nbsp; [Email](mailto:arnavgargdps@gmail.com)
 
-**The Operating System for My Life.**
+### Can you build AI that doesn't just make things up?
 
-*A single-user, self-hosted, AI-augmented personal operating system built with production-quality engineering.*
+That's what I work on most. **[Proxima](https://proxima-arnav.duckdns.org)** answers questions about your documents and removes any citation it can't match to the evidence it retrieved.[^1] **[DIRIS](https://diris-arnav.duckdns.org)** turns documents into a knowledge graph, so it can follow connections that plain vector search misses.[^2]
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Next.js](https://img.shields.io/badge/Next.js-15-black?style=flat-square&logo=next.js)](https://nextjs.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
-[![Status](https://img.shields.io/badge/Status-v1.0.0%20Live-orange?style=flat-square)](#)
+### Do your projects leave your laptop?
 
-</div>
+Yes. Both of those are live, and so are two more. **[Apex](https://apex-92c8d.web.app)** maps Formula 1 telemetry and compares drivers lap by lap.[^3] **[My OS](https://myosarnav.duckdns.org)** puts tasks, habits, health and money in one daily planner.[^4] **[Inroad](https://github.com/ArnavGarg7/Inroad)** stays on my laptop by design: it's an agent that finds internships each morning and drafts a resume for each.[^5]
 
----
+### Has anyone else accepted your code?
 
-## What is My OS?
+Yes. I fixed a colour conversion bug in **kornia**, the PyTorch computer vision library.[^6] Fixes for **Continue** and **DeepChem** are in review.[^7]
 
-Most people run their lives across ten disconnected apps — a calendar here, a todo list there, a habit tracker, a notes app, a finance spreadsheet. Context lives in the gaps between them and is constantly lost.
+### Can you work in a team?
 
-**My OS replaces all of that with one private, intelligent system.**
+Six of us built **[VoiceShield](https://github.com/ArnavGarg7/VoiceShield)**, which detects voice-cloning scam calls, for Smart India Hackathon 2026. I worked on the scam-intent classifier and the evidence certificates.[^8] I've also interned at TagTaste Foods and Mirai School of Technology, and worked as a full stack developer at Unified Mentor.[^9]
 
-It answers a single question better than anything else:
+### What do you work with?
 
-> **"What should I be doing right now?"**
+| | |
+|:--|:--|
+| **AI** | PyTorch, scikit-learn, XGBoost, RAG, knowledge graphs, agents |
+| **Backend** | Python, FastAPI, Node.js, Celery, Redis |
+| **Frontend** | TypeScript, React, Next.js, Tailwind CSS |
+| **Data** | PostgreSQL, pgvector, Neo4j, MongoDB, MySQL |
 
-Every screen, every background job, every AI recommendation exists to make that answer more accurate, more timely, and more trustworthy. Think of it as mission control for your life — a calm, precise chief of staff that organizes, prioritizes, and recommends, but never acts without your explicit approval.
+### What can't this page prove?
 
----
+That I used to play tennis at national level, that I paint, or that I'll finish the novel I'm reading tonight. No source found. You'll have to ask me.
 
-## The Philosophy
+### Are you available?
 
-| Principle | What it means in practice |
-|-----------|--------------------------|
-| **Decisions, not dashboards** | Every stat arrives with its next action. Not "8 overdue tasks" — "Finish 3 · Ignore 5." |
-| **Capture is sacred** | Logging anything takes ≤ 3 interactions. Quick-capture is one shortcut away from anywhere. |
-| **Data compounds** | A water log is trivial. A year of sleep, mood, workout, and nutrition data is self-knowledge. |
-| **AI proposes, you decide** | Every AI-originated change to tasks, events, plans, or health records is a proposal you explicitly accept or reject. The AI never silently mutates important data. |
-| **Calm technology** | Notifications are a scarce resource. Quiet hours are respected absolutely. Focus Mode makes the whole system go quiet on command. |
-| **Beautiful is functional** | Density, typography, and speed (Linear/Arc/Raycast lineage) aren't decoration — they're what makes a daily-driver tool livable. |
+Yes, for AI/ML and full stack internships: remote now, or anywhere in summer 2027. [Email me](mailto:arnavgargdps@gmail.com).
 
----
+### Sources
 
-## Features
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### 🧠 Intelligence
-- **Today Briefing** — morning mission control: priorities, energy, schedule, and one recommended focus block
-- **AI Chief of Staff** — answers questions over your own data with citations ("When did I last work on X?")
-- **Predictive signals** — deadline risk, habit slippage, budget overrun, before they happen
-- **Adaptive seasons** — reweights plans for exam week, internship crunch, gym cut, or travel without reconfiguration
-
-### ✅ Productivity
-- **Tasks & Projects** — priority scoring, deadline tracking, blocking relationships
-- **Planner** — AI-generated daily plan you review and accept in under 60 seconds
-- **Calendar** — events, time blocks, free-time awareness
-- **Focus Mode** — Pomodoro-style deep work with the whole system going quiet
-- **Inbox** — anything that has no home yet lands here to be organized later
-
-</td>
-<td width="50%" valign="top">
-
-### 💚 Health
-- **Sleep** — duration, score, debt, consistency — daily-scoped, date-navigable
-- **Nutrition** — calorie and macro tracking with meal logging
-- **Hydration** — water intake vs. goal with quick-add shortcuts
-- **Workouts** — type, duration, RPE, calories burned
-- **Readiness score** — deterministic daily score synthesizing sleep, recovery, and energy
-- **History view** — browse any past day's complete health picture
-
-### 💰 Finance & Life
-- **Finance** — expenses, budgets, savings tracking
-- **Journal** — daily reflections with AI pattern detection
-- **Life Timeline** — a written record of your life you'll value in ten years
-- **Goals** — long-horizon targets with progress tracking
-- **Knowledge vault** — notes, resources, and references
-
-</td>
-</tr>
-</table>
-
----
-
-## Screenshots
-
-<div align="center">
-
-### Health — Daily Wellness Dashboard
-*Navigate any past day to review sleep, food, water, and exercise history*
-
-![Health Dashboard](apps/web/public/readme-health.jpg)
-
-</div>
-
----
-
-## Stack
-
-```
-Language      TypeScript 5.7
-Frontend      Next.js 15 (App Router) · React 19 · Tailwind CSS v4
-API           tRPC v11 (end-to-end type-safe)
-Database      PostgreSQL 16 + pgvector · Drizzle ORM
-Jobs          pg-boss (Postgres-backed queue — no Redis)
-AI            Anthropic Claude · OpenAI · Gemini · Groq · Local (provider-agnostic)
-Auth          Auth.js (NextAuth v5) · Clerk
-Infra         Docker Compose · Caddy · Cloudflare Tunnel (optional)
-Tooling       pnpm workspaces · Turborepo · ESLint · Prettier · Vitest
-```
-
-**Import direction** (enforced by ESLint):
-`ui → ∅ · shared → ∅ · core → shared · db → shared · ai → core/db/shared · apps → all`
-
----
-
-## Repository Layout
-
-```
-apps/
-  web/          Next.js app — UI, tRPC API, SSE, 35+ page sections
-  mobile/       Capacitor Android shell (WebView → deployed web app)
-  worker/       Node worker — scheduled jobs and notifications
-
-packages/
-  ui/           Design system — tokens, components, animations
-  db/           Drizzle schema, migrations, query helpers
-  core/         Pure domain logic (no IO) — 25+ deterministic modules
-  shared/       Zod schemas, env validation, constants
-  ai/           Provider-agnostic AI platform
-
-infra/          Docker Compose, Caddy, Dockerfiles, runbooks, backup scripts
-docs/           Architecture specs, ADRs, design system, release notes
-scripts/        Ops scripts — update, backup, restore, status
-```
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- **Node ≥ 22** — `node --version`
-- **pnpm ≥ 9** — `corepack enable`
-- **Docker + Docker Compose** — for local Postgres
-
-### Local Development
-
-```bash
-# 1. Clone and install
-git clone https://github.com/ArnavGarg7/My-OS.git
-cd My-OS
-corepack enable
-pnpm install
-
-# 2. Configure environment
-cp .env.example .env
-# Edit .env — defaults work for local dev out of the box
-
-# 3. Start Postgres
-docker compose -f infra/compose.dev.yml up -d
-
-# 4. Run migrations
-pnpm db:migrate
-pnpm db:check           # verify connectivity
-
-# 5. Start the app (two terminals)
-pnpm dev                # → http://localhost:3000
-pnpm worker:dev         # background jobs + notifications
-```
-
-### Common Scripts
-
-| Command | Description |
-|---------|-------------|
-| `pnpm dev` | Web app in watch mode |
-| `pnpm worker:dev` | Worker process in watch mode |
-| `pnpm build` | Build all packages and apps |
-| `pnpm lint` | ESLint across the workspace |
-| `pnpm typecheck` | `tsc --noEmit` across the workspace |
-| `pnpm format` | Prettier (write) |
-| `pnpm format:check` | Prettier (check only) |
-| `pnpm db:migrate` | Apply Drizzle migrations |
-| `pnpm db:check` | Verify database connectivity |
-| `pnpm db:studio` | Open Drizzle Studio |
-
----
-
-## Production Deployment
-
-Single-VPS self-hosted deployment with Docker Compose + Caddy.
-
-```bash
-# 1. Copy and fill in secrets
-cp .env.example .env
-
-# 2. Deploy (includes DB backup → image build → migrate → health check)
-powershell -ExecutionPolicy Bypass -File scripts\ops\update.ps1
-```
-
-The update script is a safe rolling deploy:
-1. `git pull` the latest
-2. Backup the database (safety net)
-3. Build updated Docker images
-4. Run migrations
-5. Start all services
-6. Wait for the health endpoint to confirm success
-
-For remote public access via Cloudflare Tunnel (no open inbound ports):
-```bash
-# Add MYOS_TUNNEL_TOKEN to .env, then:
-docker compose --env-file .env -f infra/docker-compose.yml --profile tunnel up -d --build
-```
-
-### Ops Scripts
-
-| Script | Purpose |
-|--------|---------|
-| `scripts/ops/update.ps1` | Full safe update workflow |
-| `scripts/ops/backup.ps1` | Database backup to `./backups/` |
-| `scripts/ops/restore.ps1` | Restore from a backup |
-| `scripts/ops/status.ps1` | Check container + DB health |
-
----
-
-## Architecture Highlights
-
-- **No Redis** — job queue runs on pg-boss (Postgres-backed), keeping the stack minimal
-- **No multi-tenancy complexity** — optimized for exactly one user, clean enough to scale later
-- **AI is optional infrastructure** — the app is fully usable with AI disabled; AI multiplies value but is never a single point of failure
-- **Schema-first design** — every feature is designed database-first; `docs/specs/05_Database_Design.md` is the source of truth
-- **Boring technology, deliberate exceptions** — proven mainstream stack; only "exotic" dependencies are pgvector and AI SDKs, both isolated behind interfaces
-- **Autonomous Intelligence stack** — Event Intelligence → Predictive Intelligence → Proposal-First Automation → External Connectors → Adaptive Personal Intelligence
-
----
-
-## Documentation
-
-Full design and architecture is specified across nine documents in [`docs/specs/`](docs/specs/):
-
-| Document | Contents |
-|----------|----------|
-| `01_Vision.md` | Why it exists, philosophy, product identity |
-| `02_Product_Requirements_Document.md` | Every feature, workflow, interaction, edge case |
-| `03_Design_Requirements_Document.md` | Design system, every page/component/state/animation |
-| `04_System_Architecture.md` | Frontend, backend, workers, scheduling, notifications, auth |
-| `05_Database_Design.md` | Complete relational schema, indexes, data flow, backups |
-| `06_AI_Architecture.md` | Planner, context engine, prioritizer, memory, prompts |
-| `07_Implementation_Roadmap.md` | Staged build plan — each stage independently testable |
-| `08_Developer_Guidelines.md` | Folder structure, naming, git standards, testing |
-| `09_Future_Versions.md` | Deliberately excluded ideas for V2+ |
-
----
-
-## Privacy
-
-- **Single user. Self-hosted.** Your data lives in your database on infrastructure you control.
-- The only data that leaves the system goes to your chosen AI provider (scoped to minimum context per request).
-- **No analytics, no telemetry, no third-party trackers.**
-- A local-only mode toggle disables all external AI calls and degrades gracefully.
-
----
-
-<div align="center">
-
-*Built with the conviction that your life deserves better software than a collection of disconnected apps.*
-
-</div>
+[^1]: Proxima: [live app](https://proxima-arnav.duckdns.org), [code](https://github.com/ArnavGarg7/Proxima). FastAPI, pgvector, Celery, React.
+[^2]: DIRIS: [live app](https://diris-arnav.duckdns.org), [code](https://github.com/ArnavGarg7/Diris). FastAPI, Neo4j, ChromaDB, React.
+[^3]: Apex: [live app](https://apex-92c8d.web.app), [code](https://github.com/ArnavGarg7/Apex). FastAPI, FastF1, D3.js, Three.js.
+[^4]: My OS: [live app](https://myosarnav.duckdns.org), [code](https://github.com/ArnavGarg7/My-OS). Next.js, TypeScript, PostgreSQL.
+[^5]: Inroad: [code](https://github.com/ArnavGarg7/Inroad). Python, Gemini, Groq, Tavily.
+[^6]: [kornia pull request #3677](https://github.com/kornia/kornia/pull/3677), merged.
+[^7]: [Continue #12886](https://github.com/continuedev/continue/pull/12886) and [DeepChem #4910](https://github.com/deepchem/deepchem/pull/4910).
+[^8]: [VoiceShield team contributions](https://github.com/ArnavGarg7/VoiceShield/blob/main/TEAM_CONTRIBUTIONS.md).
+[^9]: [Resume](https://arnavgarg07.vercel.app/Curriculum%20Vitae.pdf).
