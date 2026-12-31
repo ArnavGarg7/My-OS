@@ -264,6 +264,10 @@ Full design and architecture is specified across nine documents in [`docs/specs/
 - **No analytics, no telemetry, no third-party trackers.**
 - A local-only mode toggle disables all external AI calls and degrades gracefully.
 
+## License
+
+The code is under the [MIT License](LICENSE).
+
 ---
 
 <div align="center">
